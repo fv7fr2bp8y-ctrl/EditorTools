@@ -1,4 +1,4 @@
-const CACHE_NAME = 'editortools-v15';
+const CACHE_NAME = 'editortools-v16';
 const CORE_ASSETS = ['/', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   // Other sites (Google Analytics, fonts): leave to the browser.
   if (url.origin !== self.location.origin) return;
   // Никога не кеширай API повикванията — винаги мрежа
-  if (['/transcribe', '/tts', '/stream', '/pro', '/track', '/stats'].some((p) => url.pathname.startsWith(p))) {
+  if (['/transcribe', '/tts', '/stream', '/pro', '/track', '/stats', '/upload', '/burn'].some((p) => url.pathname.startsWith(p))) {
     return;
   }
   // Pages: network first so updates show up at once; cache only when offline.

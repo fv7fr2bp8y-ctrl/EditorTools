@@ -319,6 +319,11 @@
   }
   .invert-btn:hover { background: var(--et-invert-hover); }
 
+  .burn-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 24px; border-bottom: 1px solid var(--et-border); background: var(--et-panel); }
+  .burn-title { font-size: 13px; font-weight: 600; }
+  .burn-style { width: auto; min-width: 0; padding: 7px 28px 7px 10px; font-size: 13px; }
+  .burn-status { font-size: 13px; color: var(--et-muted-2); }
+  #burn-dl { text-decoration: none; }
   .stats-strip { display: flex; gap: 28px; padding: 12px 24px; border-bottom: 1px solid var(--et-border); background: var(--et-panel); flex-wrap: wrap; }
   .stat { display: flex; flex-direction: column; gap: 1px; }
   .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--et-faint-2); }
@@ -605,6 +610,16 @@
             <div class="stat"><span class="stat-label" id="stat-label-count">Сегменти</span><span class="stat-val" id="info-count">—</span></div>
           </div>
 
+          <div class="burn-bar" id="burn-bar" style="display:none;">
+            <span class="burn-title" id="burn-title">Видео със субтитри</span>
+            <select class="select-dd burn-style" id="burn-style">
+              <option value="classic" id="burn-opt-classic">Класически, долу</option>
+              <option value="reels" id="burn-opt-reels">Едри, за Reels и TikTok</option>
+            </select>
+            <button class="toolbar-btn" id="burn-btn">Направи видео</button>
+            <span class="burn-status" id="burn-status"></span>
+            <a class="invert-btn" id="burn-dl" style="display:none;" href="#"></a>
+          </div>
           <div class="tab-content" id="segment-list-wrap"><div id="segment-list"></div></div>
           <div class="tab-content" id="srt-list" style="display:none;"></div>
         </div>
@@ -708,6 +723,16 @@ const I18N = {
     freeTtsBtn: 'Прочети текста',
     freeTtsBtnStop: 'Спри',
     freeTtsBtnLoading: 'Зареждам…',
+    burnTitle: 'Видео със субтитри',
+    burnClassic: 'Класически, долу',
+    burnReels: 'Едри, за Reels и TikTok',
+    burnBtn: 'Направи видео',
+    burnUploading: 'Качване…',
+    burnQueued: 'Чака ред…',
+    burnWorking: 'Вграждане на субтитрите…',
+    burnDownload: 'Изтегли видеото (MP4)',
+    burnError: 'Видеото не можа да се направи. Опитай пак.',
+    progUploadingBig: 'Качване на файла…',
     ttsDownload: 'Изтегли аудио (WAV)',
     sampleBtn: "Нямаш файл? Пробвай с примерен запис (12 сек.)", slowStart: "Сървърът се събужда. Първият файл отнема до минута, не затваряй страницата.",
     ttsSample: "Здравей! Това е примерен глас от EditorTools. Изтрий този текст, постави своя и натисни бутона, за да го чуеш.",
@@ -721,6 +746,9 @@ const I18N = {
     progDone: 'Готово',
     progError: 'Грешка',
     progConnError: 'Грешка при връзката',
+    errLimit: 'Дневният безплатен лимит е изчерпан. Опитай пак утре или вземи Pro.',
+    errTooBig: 'Файлът е твърде голям (до 500 MB).',
+    burnRules: 'Видеото трябва да е до 15 минути и да се отваря като видео файл.',
     errRequestFailed: 'Грешка при заявката.',
     errTtsFailed: 'Грешка при генериране на глас.',
     langAuto: 'Автоматично',
@@ -768,6 +796,16 @@ const I18N = {
     freeTtsBtn: 'Read text',
     freeTtsBtnStop: 'Stop',
     freeTtsBtnLoading: 'Loading…',
+    burnTitle: 'Video with subtitles',
+    burnClassic: 'Classic, at the bottom',
+    burnReels: 'Big, for Reels and TikTok',
+    burnBtn: 'Make video',
+    burnUploading: 'Uploading…',
+    burnQueued: 'Waiting in line…',
+    burnWorking: 'Adding the subtitles…',
+    burnDownload: 'Download video (MP4)',
+    burnError: 'The video could not be made. Try again.',
+    progUploadingBig: 'Uploading the file…',
     ttsDownload: 'Download audio (WAV)',
     sampleBtn: "No file at hand? Try a sample recording (Bulgarian, 12 sec)", slowStart: "The server is waking up. The first file takes up to a minute, please keep this page open.",
     ttsSample: "Hi! This is a sample voice from EditorTools. Delete this text, paste your own and press the button to hear it.",
@@ -781,6 +819,9 @@ const I18N = {
     progDone: 'Done',
     progError: 'Error',
     progConnError: 'Connection error',
+    errLimit: "You have used today's free limit. Try again tomorrow or get Pro.",
+    errTooBig: 'The file is too big (up to 500 MB).',
+    burnRules: 'The video must be up to 15 minutes long and a normal video file.',
     errRequestFailed: 'Request error.',
     errTtsFailed: 'Error generating voice.',
     langAuto: 'Automatic',
@@ -828,6 +869,16 @@ const I18N = {
     freeTtsBtn: 'Text vorlesen',
     freeTtsBtnStop: 'Stopp',
     freeTtsBtnLoading: 'Lädt…',
+    burnTitle: 'Video mit Untertiteln',
+    burnClassic: 'Klassisch, unten',
+    burnReels: 'Groß, für Reels und TikTok',
+    burnBtn: 'Video erstellen',
+    burnUploading: 'Hochladen…',
+    burnQueued: 'Wartet…',
+    burnWorking: 'Untertitel werden eingefügt…',
+    burnDownload: 'Video herunterladen (MP4)',
+    burnError: 'Das Video konnte nicht erstellt werden. Versuch es noch einmal.',
+    progUploadingBig: 'Datei wird hochgeladen…',
     ttsDownload: 'Audio herunterladen (WAV)',
     sampleBtn: "Keine Datei zur Hand? Probiere eine Beispielaufnahme (Bulgarisch, 12 Sek.)", slowStart: "Der Server startet gerade. Die erste Datei dauert bis zu einer Minute, bitte lass die Seite offen.",
     ttsSample: "Hallo! Das ist eine Beispielstimme von EditorTools. Lösche diesen Text, füge deinen eigenen ein und drücke den Knopf, um ihn zu hören.",
@@ -841,6 +892,9 @@ const I18N = {
     progDone: 'Fertig',
     progError: 'Fehler',
     progConnError: 'Verbindungsfehler',
+    errLimit: 'Das kostenlose Tageslimit ist aufgebraucht. Versuch es morgen wieder oder hol dir Pro.',
+    errTooBig: 'Die Datei ist zu groß (bis 500 MB).',
+    burnRules: 'Das Video darf höchstens 15 Minuten lang sein und muss eine normale Videodatei sein.',
     errRequestFailed: 'Anfragefehler.',
     errTtsFailed: 'Fehler bei der Sprachgenerierung.',
     langAuto: 'Automatisch',
@@ -888,6 +942,16 @@ const I18N = {
     freeTtsBtn: 'Lire le texte',
     freeTtsBtnStop: 'Arrêter',
     freeTtsBtnLoading: 'Chargement…',
+    burnTitle: 'Vidéo avec sous-titres',
+    burnClassic: 'Classique, en bas',
+    burnReels: 'Grands, pour Reels et TikTok',
+    burnBtn: 'Créer la vidéo',
+    burnUploading: 'Envoi…',
+    burnQueued: 'En attente…',
+    burnWorking: 'Ajout des sous-titres…',
+    burnDownload: 'Télécharger la vidéo (MP4)',
+    burnError: 'La vidéo n’a pas pu être créée. Réessaie.',
+    progUploadingBig: 'Envoi du fichier…',
     ttsDownload: 'Télécharger l’audio (WAV)',
     sampleBtn: "Pas de fichier sous la main ? Essaie un enregistrement d’exemple (bulgare, 12 s)", slowStart: "Le serveur démarre. Le premier fichier prend jusqu’à une minute, garde la page ouverte.",
     ttsSample: "Bonjour ! Voici une voix d’exemple d’EditorTools. Efface ce texte, colle le tien et appuie sur le bouton pour l’écouter.",
@@ -901,6 +965,9 @@ const I18N = {
     progDone: 'Terminé',
     progError: 'Erreur',
     progConnError: 'Erreur de connexion',
+    errLimit: 'La limite gratuite du jour est atteinte. Réessaie demain ou passe à Pro.',
+    errTooBig: 'Le fichier est trop volumineux (500 Mo max).',
+    burnRules: 'La vidéo doit durer 15 minutes maximum et être un fichier vidéo normal.',
     errRequestFailed: 'Erreur de la requête.',
     errTtsFailed: 'Erreur lors de la génération vocale.',
     langAuto: 'Automatique',
@@ -948,6 +1015,16 @@ const I18N = {
     freeTtsBtn: 'Leer el texto',
     freeTtsBtnStop: 'Detener',
     freeTtsBtnLoading: 'Cargando…',
+    burnTitle: 'Vídeo con subtítulos',
+    burnClassic: 'Clásicos, abajo',
+    burnReels: 'Grandes, para Reels y TikTok',
+    burnBtn: 'Crear vídeo',
+    burnUploading: 'Subiendo…',
+    burnQueued: 'En espera…',
+    burnWorking: 'Añadiendo los subtítulos…',
+    burnDownload: 'Descargar vídeo (MP4)',
+    burnError: 'No se pudo crear el vídeo. Inténtalo de nuevo.',
+    progUploadingBig: 'Subiendo el archivo…',
     ttsDownload: 'Descargar audio (WAV)',
     sampleBtn: "¿No tienes un archivo? Prueba una grabación de ejemplo (búlgaro, 12 s)", slowStart: "El servidor se está activando. El primer archivo tarda hasta un minuto, no cierres la página.",
     ttsSample: "¡Hola! Esta es una voz de ejemplo de EditorTools. Borra este texto, pega el tuyo y pulsa el botón para escucharlo.",
@@ -961,6 +1038,9 @@ const I18N = {
     progDone: 'Listo',
     progError: 'Error',
     progConnError: 'Error de conexión',
+    errLimit: 'Has usado el límite gratuito de hoy. Vuelve mañana o hazte Pro.',
+    errTooBig: 'El archivo es demasiado grande (hasta 500 MB).',
+    burnRules: 'El vídeo debe durar como máximo 15 minutos y ser un archivo de vídeo normal.',
     errRequestFailed: 'Error en la solicitud.',
     errTtsFailed: 'Error al generar la voz.',
     langAuto: 'Automático',
@@ -994,6 +1074,11 @@ function applyI18n() {
   document.documentElement.lang = currentUiLang;
   document.title = `EditorTools — ${t('brandSub')}`;
   document.getElementById('brand-sub').textContent = t('brandSub');
+  document.getElementById('burn-title').textContent = t('burnTitle');
+  document.getElementById('burn-opt-classic').textContent = t('burnClassic');
+  document.getElementById('burn-opt-reels').textContent = t('burnReels');
+  document.getElementById('burn-btn').textContent = t('burnBtn');
+  document.getElementById('burn-dl').textContent = t('burnDownload');
   const themeBtn = document.getElementById('theme-toggle');
   themeBtn.title = t('themeToggleTitle');
   document.getElementById('scroll-tts-label').textContent = t('ttsNavLabel');
@@ -1311,7 +1396,28 @@ btn.addEventListener('click', async () => {
   btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="spin"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg> ' + t('btnProcessing');
 
   const fd = new FormData();
-  fd.append('file', currentFile);
+  if (currentFile.size > BIG_FILE) {
+    // Cloud Run takes at most 32 MB per request: send big files in pieces.
+    try {
+      const uid = await uploadInPieces(currentFile, pct => {
+        progLabel.textContent = `${t('progUploadingBig')} ${pct}%`;
+        progBar.style.width = pct + '%'; progPct.textContent = pct + '%';
+      });
+      fd.append('upload_id', uid);
+    } catch (e) {
+      skeletonWrap.classList.remove('show');
+      emptyState.style.display = 'flex';
+      progressWrap.classList.remove('show');
+      errorMsg.textContent = '❌ ' + (e.message || t('errRequestFailed'));
+      errorMsg.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = t('btnTranscribe');
+      return;
+    }
+    progBar.style.width = '0%'; progPct.textContent = '0%';
+  } else {
+    fd.append('file', currentFile);
+  }
   fd.append('model', selectedModel);
   fd.append('language', selectedLang);
   fd.append('word_timestamps', wordTsOn ? 'true' : 'false');
@@ -1322,7 +1428,7 @@ btn.addEventListener('click', async () => {
     skeletonWrap.classList.remove('show');
     emptyState.style.display = 'flex';
     progressWrap.classList.remove('show');
-    errorMsg.textContent = '❌ ' + (errData.detail || t('errRequestFailed'));
+    errorMsg.textContent = '❌ ' + errText(res.status, currentUiLang === 'bg' ? errData.detail : '');
     errorMsg.style.display = 'block';
     btn.disabled = false;
     btn.textContent = t('btnTranscribe');
@@ -1371,6 +1477,7 @@ btn.addEventListener('click', async () => {
       } else if (segments.length > 0) {
         resultView.style.display = 'flex';
         renderOutput();
+        showBurnBar();
         track('result', runKind);
         markTried();
       } else {
@@ -1405,6 +1512,99 @@ document.getElementById('dl-btn').addEventListener('click', () => {
   URL.revokeObjectURL(url);
   track('download', ext);
 });
+
+// Server messages are in one language; show our own in the visitor's language.
+function errText(status, fallback) {
+  if (status === 429) return t('errLimit');
+  if (status === 413) return t('errTooBig');
+  return fallback || t('errRequestFailed');
+}
+
+/* ---------- Big files in pieces ---------- */
+const BIG_FILE = 24 * 1024 * 1024;
+const PIECE = 8 * 1024 * 1024;
+async function uploadInPieces(file, onProgress) {
+  const start = new FormData();
+  start.append('name', file.name || 'file');
+  const r = await fetch('/upload/start', { method: 'POST', body: start });
+  if (!r.ok) throw new Error(t('errRequestFailed'));
+  const { upload_id } = await r.json();
+  let offset = 0, tries = 0;
+  while (offset < file.size) {
+    const piece = file.slice(offset, offset + PIECE);
+    let res;
+    try {
+      res = await fetch(`/upload/${upload_id}?offset=${offset}`, {
+        method: 'POST', body: piece, headers: { 'Content-Type': 'application/octet-stream' } });
+    } catch (e) { res = null; }
+    if (!res || !res.ok) {
+      if (res && res.status !== 500 && res.status !== 502 && res.status !== 503) {
+        throw new Error(errText(res.status));
+      }
+      if (++tries > 4) throw new Error(t('errRequestFailed'));
+      await new Promise(ok => setTimeout(ok, 1500 * tries));
+      continue;
+    }
+    tries = 0;
+    offset = (await res.json()).size;
+    onProgress(Math.round(offset / file.size * 100));
+  }
+  return upload_id;
+}
+
+/* ---------- Video with burned-in subtitles ---------- */
+const burnBar = document.getElementById('burn-bar');
+const burnBtn = document.getElementById('burn-btn');
+const burnStatus = document.getElementById('burn-status');
+const burnDl = document.getElementById('burn-dl');
+function isVideoFile(f) {
+  return !!f && (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name || ''));
+}
+function showBurnBar() {
+  burnBar.style.display = isVideoFile(currentFile) && !isSampleRun ? 'flex' : 'none';
+  burnStatus.textContent = '';
+  burnDl.style.display = 'none';
+  burnBtn.disabled = false;
+}
+burnBtn.addEventListener('click', async () => {
+  if (!currentFile || !segments.length) return;
+  burnBtn.disabled = true;
+  burnDl.style.display = 'none';
+  const fail = msg => { burnStatus.textContent = '❌ ' + (msg || t('burnError')); burnBtn.disabled = false; };
+  try {
+    const fd = new FormData();
+    fd.append('segments', JSON.stringify(segments));
+    fd.append('style', document.getElementById('burn-style').value);
+    fd.append('name', currentFile.name || 'video');
+    if (currentFile.size > BIG_FILE) {
+      const uid = await uploadInPieces(currentFile, pct => { burnStatus.textContent = `${t('burnUploading')} ${pct}%`; });
+      fd.append('upload_id', uid);
+    } else {
+      burnStatus.textContent = t('burnUploading');
+      fd.append('file', currentFile);
+    }
+    const res = await fetch('/burn', { method: 'POST', body: fd });
+    if (!res.ok) return fail(errText(res.status, res.status === 400 ? t('burnRules') : t('burnError')));
+    const { burn_id } = await res.json();
+    track('try', 'burn');
+    while (true) {
+      await new Promise(ok => setTimeout(ok, 1500));
+      const st = await fetch(`/burn/${burn_id}`).then(r => r.json()).catch(() => null);
+      if (!st || st.status === 'error' || st.detail) return fail(t('burnError'));
+      if (st.status === 'queued') burnStatus.textContent = t('burnQueued');
+      if (st.status === 'working') burnStatus.textContent = `${t('burnWorking')} ${st.progress || 0}%`;
+      if (st.status === 'done') {
+        burnStatus.textContent = '';
+        burnDl.href = `/burn/${burn_id}/file`;
+        burnDl.style.display = 'inline-flex';
+        burnBtn.disabled = false;
+        track('result', 'burn');
+        return;
+      }
+    }
+  } catch (e) { fail(e.message); }
+});
+burnDl.addEventListener('click', () => track('download', 'mp4'));
 
 /* ---------- Text-to-speech ---------- */
 let currentAudio = null;
@@ -1446,7 +1646,7 @@ async function fetchTTS(text) {
   const res = await fetch('/tts', { method: 'POST', body: fd });
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.detail || 'tts failed');
+    throw new Error(errText(res.status, currentUiLang === 'bg' ? errData.detail : '') || 'tts failed');
   }
   const blob = await res.blob();
   return URL.createObjectURL(blob);
@@ -1824,12 +2024,13 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url;
-    if ((url === '/transcribe' || url === '/tts') && token()) {
+    const metered = url === '/transcribe' || url === '/tts' || url === '/burn';
+    if (metered && token()) {
       init.headers = new Headers(init.headers || {});
       init.headers.set('X-Pro-Token', token());
     }
     const res = await origFetch(input, init);
-    if ((url === '/transcribe' || url === '/tts') && res.status === 429 && (!inApp || play.price) && !state.active) openModal();
+    if (metered && res.status === 429 && (!inApp || play.price) && !state.active) openModal();
     return res;
   };
 

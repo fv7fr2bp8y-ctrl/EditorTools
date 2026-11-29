@@ -39,6 +39,13 @@ DAILY_TTS_LIMIT = 3
 # EditorTools Pro (1.99 €/month): fair-use daily limits per subscriber
 PRO_TRANSCRIBE_LIMIT = 100
 PRO_TTS_LIMIT = 100
+DAILY_BURN_LIMIT = 1     # videos with burned-in subtitles per day, free
+PRO_BURN_LIMIT = 20
+QUOTA_LIMITS = {  # kind: (free per day, Pro per day)
+    "transcribe": (DAILY_TRANSCRIBE_LIMIT, PRO_TRANSCRIBE_LIMIT),
+    "tts": (DAILY_TTS_LIMIT, PRO_TTS_LIMIT),
+    "burn": (DAILY_BURN_LIMIT, PRO_BURN_LIMIT),
+}
 QUOTA_FILE = DATA_DIR / "quota.json"
 quota_lock = threading.Lock()
 
@@ -72,12 +79,15 @@ import atexit
 import persist
 import pro
 import seo
+import media
+from media import take_upload
 PRO_DB = DATA_DIR / "pro.db"
 persist.restore(QUOTA_FILE, ANALYTICS_DB, PRO_DB)
 init_analytics()
 pro.init(DATA_DIR)
 app.include_router(pro.router)
 app.include_router(seo.router)
+app.include_router(media.router)
 persist.start(QUOTA_FILE, ANALYTICS_DB, PRO_DB)
 atexit.register(persist.sync, QUOTA_FILE, ANALYTICS_DB, PRO_DB)
 
@@ -188,11 +198,9 @@ def check_quota(request: Request, kind: str):
     """Free users are counted per IP, Pro subscribers per subscription token."""
     token = request.headers.get("x-pro-token", "")
     if pro.is_pro(token):
-        limit = PRO_TRANSCRIBE_LIMIT if kind == "transcribe" else PRO_TTS_LIMIT
-        check_and_increment("pro:" + token, kind, limit)
+        check_and_increment("pro:" + token, kind, QUOTA_LIMITS[kind][1])
     else:
-        limit = DAILY_TRANSCRIBE_LIMIT if kind == "transcribe" else DAILY_TTS_LIMIT
-        check_and_increment(get_client_ip(request), kind, limit)
+        check_and_increment(get_client_ip(request), kind, QUOTA_LIMITS[kind][0])
 
 
 def check_and_increment(ip: str, kind: str, limit: int):
@@ -343,27 +351,41 @@ MAX_FILE_MB = 500
 @app.post("/transcribe")
 async def transcribe(
     request: Request,
-    file: UploadFile = File(...),
+    file: UploadFile | None = File(None),
+    upload_id: str = Form(""),
     model: str = Form("small"),
     language: str = Form(""),
     word_timestamps: str = Form("false"),
 ):
     import uuid
 
-    content = await file.read()
-    is_sample = bool(SAMPLE_SHA) and hashlib.sha256(content).hexdigest() == SAMPLE_SHA
+    if upload_id:
+        # Big files come in pieces through /upload (Cloud Run takes at most 32 MB per request).
+        audio_path = take_upload(upload_id)
+        is_sample = False
+    else:
+        if file is None:
+            raise HTTPException(400, "Няма файл")
+        content = await file.read()
+        if len(content) > MAX_FILE_MB * 1024 * 1024:
+            raise HTTPException(413, f"Файлът е по-голям от {MAX_FILE_MB}MB")
+        is_sample = bool(SAMPLE_SHA) and hashlib.sha256(content).hexdigest() == SAMPLE_SHA
     if not is_sample:
-        check_quota(request, "transcribe")
+        try:
+            check_quota(request, "transcribe")
+        except HTTPException:
+            if upload_id:
+                os.unlink(audio_path)
+            raise
     log_event(request, "transcribe", ui_lang=language, extra=("sample:" if is_sample else "") + model)
 
     job_id = uuid.uuid4().hex
-    suffix = Path(file.filename or "audio").suffix or ".tmp"
-    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
-    if len(content) > MAX_FILE_MB * 1024 * 1024:
-        from fastapi import HTTPException
-        raise HTTPException(413, f"Файлът е по-голям от {MAX_FILE_MB}MB")
-    tmp.write(content)
-    tmp.close()
+    if not upload_id:
+        suffix = Path(file.filename or "audio").suffix or ".tmp"
+        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+        tmp.write(content)
+        tmp.close()
+        audio_path = tmp.name
 
     lang = language if language else None
     if is_sample:
@@ -373,14 +395,14 @@ async def transcribe(
     sample_key = (model, word_ts) if is_sample else None  # the sample is always Bulgarian
     if sample_key and sample_key in sample_results:
         cached = sample_results[sample_key]
-        os.unlink(tmp.name)
+        os.unlink(audio_path)
         jobs[job_id] = {"segments": list(cached["segments"]), "done": True, "error": None,
                         "info": dict(cached["info"])}
         return {"job_id": job_id}
     jobs[job_id] = {"segments": [], "done": False, "error": None, "info": {}}
     t = threading.Thread(
         target=run_transcription,
-        args=(job_id, tmp.name, model, lang, word_ts, sample_key),
+        args=(job_id, audio_path, model, lang, word_ts, sample_key),
         daemon=True,
     )
     t.start()
@@ -498,6 +520,8 @@ async def index():
 
 
 pro.on_event = log_event
+media.log_event = log_event
+media.check_quota = check_quota
 
 TRACK_EVENTS = {"pageview", "live", "download", "copy", "read_all", "seo_cta",
                 "pro_view", "pro_checkout_start", "try", "result", "slow_start"}
@@ -543,7 +567,7 @@ async def stats(request: Request, key: str = ""):
         by_browser = q("SELECT browser, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' GROUP BY browser ORDER BY n DESC")
         by_lang = q("SELECT ui_lang, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND ui_lang<>'' GROUP BY ui_lang ORDER BY n DESC")
         by_country = q("SELECT country, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND country<>'' GROUP BY country ORDER BY n DESC LIMIT 15")
-        feat = {k: totals.get(k, 0) for k in ("transcribe", "tts", "live", "download", "copy", "read_all")}
+        feat = {k: totals.get(k, 0) for k in ("transcribe", "tts", "burn", "live", "download", "copy", "read_all")}
 
         # A visit = one visitor on one day (ip_hash is salted per day, no cookies).
         # Its source and landing page come from that day's first pageview.
@@ -663,6 +687,7 @@ async def stats(request: Request, key: str = ""):
   <div class="cards">
     <div class="card"><div class="n">{feat['transcribe']}</div><div class="l">Транскрипции</div></div>
     <div class="card"><div class="n">{feat['tts']}</div><div class="l">TTS генерации</div></div>
+    <div class="card"><div class="n">{feat['burn']}</div><div class="l">Видеа със субтитри</div></div>
     <div class="card"><div class="n">{feat['live']}</div><div class="l">Live записи</div></div>
     <div class="card"><div class="n">{feat['download']}</div><div class="l">Изтегляния</div></div>
   </div>
