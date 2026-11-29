@@ -1045,6 +1045,7 @@ uiLangSelect.value = currentUiLang;
 uiLangSelect.addEventListener('change', () => {
   currentUiLang = uiLangSelect.value;
   localStorage.setItem(UI_LANG_KEY, currentUiLang);
+  selectedLang = defaultTransLang();  // follows the interface unless chosen by hand
   applyI18n();
 });
 
@@ -1092,7 +1093,16 @@ const LANGS = [
 ];
 
 let selectedModel = 'small';
-let selectedLang = 'bg';
+// Transcription language: the visitor's own choice if they made one,
+// otherwise the interface language (Bulgarian for Bulgarian, English for English...).
+const TRANS_LANG_KEY = 'et-trans-lang';
+function defaultTransLang() {
+  let saved = null;
+  try { saved = localStorage.getItem(TRANS_LANG_KEY); } catch (e) {}
+  if (saved !== null && LANGS.some(l => l.id === saved)) return saved;
+  return LANGS.some(l => l.id === currentUiLang) ? currentUiLang : 'bg';
+}
+let selectedLang = defaultTransLang();
 let wordTsOn = false;
 
 const modelSelect = document.getElementById('model-select');
@@ -1120,7 +1130,10 @@ function rebuildLangOptions() {
     langSelect.appendChild(opt);
   });
 }
-langSelect.addEventListener('change', () => { selectedLang = langSelect.value; });
+langSelect.addEventListener('change', () => {
+  selectedLang = langSelect.value;
+  try { localStorage.setItem(TRANS_LANG_KEY, selectedLang); } catch (e) {}
+});
 
 const wordSwitch = document.getElementById('word-switch');
 document.getElementById('word-toggle-row').addEventListener('click', () => {

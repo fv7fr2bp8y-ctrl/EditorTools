@@ -366,6 +366,8 @@ async def transcribe(
     tmp.close()
 
     lang = language if language else None
+    if is_sample:
+        lang = "bg"  # the sample recording is Bulgarian, whatever the interface language
     word_ts = word_timestamps.lower() == "true"
 
     sample_key = (model, word_ts) if is_sample else None  # the sample is always Bulgarian
