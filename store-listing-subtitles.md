@@ -14,7 +14,7 @@ AAB: `~/editortools-subs-build/VideoSubtitles-1.0.0.aab`
 
 Как работи:
 1. Избери видео от телефона.
-2. Натисни „Транскрибирай“. Текстът се появява с времена.
+2. Натисни „Направи субтитри“. Текстът се появява с времена.
 3. Избери стил и натисни „Направи видео“.
 
 Два стила:
@@ -37,8 +37,8 @@ Upload a video and the app recognizes what is said. Then it burns the subtitles 
 
 How it works:
 1. Pick a video from your phone.
-2. Tap "Transcribe". The text appears with timings.
-3. Choose a style and tap "Make video".
+2. Tap "Make subtitles". The text appears with timings.
+3. Pick a style and tap "Make video".
 
 Two styles:
 • Big captions in the middle, for Reels, TikTok and Shorts
@@ -58,7 +58,7 @@ Lade ein Video hoch und die App erkennt, was gesagt wird. Dann brennt sie die Un
 
 So geht's:
 1. Wähle ein Video vom Handy.
-2. Tippe auf „Transkribieren“. Der Text erscheint mit Zeitangaben.
+2. Tippe auf „Untertitel erstellen“. Der Text erscheint mit Zeitangaben.
 3. Wähle einen Stil und tippe auf „Video erstellen“.
 
 Zwei Stile:
@@ -79,7 +79,7 @@ Ajoute une vidéo et l'app reconnaît ce qui est dit. Ensuite elle incruste les 
 
 Comment ça marche :
 1. Choisis une vidéo sur ton téléphone.
-2. Appuie sur « Transcrire ». Le texte s'affiche avec les temps.
+2. Appuie sur « Créer les sous-titres ». Le texte s'affiche avec les temps.
 3. Choisis un style et appuie sur « Créer la vidéo ».
 
 Deux styles :
@@ -100,7 +100,7 @@ Sube un vídeo y la app reconoce lo que se dice. Después incrusta los subtítul
 
 Cómo funciona:
 1. Elige un vídeo del móvil.
-2. Pulsa «Transcribir». El texto aparece con tiempos.
+2. Pulsa «Crear subtítulos». El texto aparece con tiempos.
 3. Elige un estilo y pulsa «Crear vídeo».
 
 Dos estilos:
