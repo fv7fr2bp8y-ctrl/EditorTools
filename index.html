@@ -375,6 +375,14 @@
     background: var(--et-surface); border: 1px solid var(--et-border-strong); border-radius: 20px;
     box-shadow: var(--et-shadow); padding: 24px; display: flex; flex-direction: column; gap: 14px;
   }
+  .tools-card { margin-bottom: 16px; }
+  .tools-tabs { align-self: flex-start; }
+  .tools-hint { font-size: 13px; color: var(--et-muted-2); }
+  .tools-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tools-pick { cursor: pointer; }
+  .tools-file { font-size: 13px; color: var(--et-muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+  .tools-opt { width: auto; min-width: 0; padding: 7px 28px 7px 10px; font-size: 13px; }
+  .tools-status { font-size: 13px; color: var(--et-muted-2); }
   .free-tts-title { font-size: 14px; font-weight: 700; color: var(--et-ink); display: flex; align-items: center; gap: 8px; }
   #free-text {
     width: 100%; min-height: 100px; background: var(--et-panel); border: 1px solid var(--et-border);
@@ -652,6 +660,31 @@
     </div>
   </div>
 
+  <div class="free-tts-card tools-card" id="tools-anchor">
+    <div class="free-tts-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path></svg>
+      <span id="tools-title">Още инструменти</span>
+    </div>
+    <div class="tab-group tools-tabs">
+      <button class="tab-btn active" data-tool="mp3" id="tool-tab-mp3">Видео в MP3</button>
+      <button class="tab-btn" data-tool="compress" id="tool-tab-compress">Компресирай видео</button>
+    </div>
+    <div class="tools-hint" id="tool-hint"></div>
+    <div class="tools-row">
+      <label class="toolbar-btn tools-pick"><input type="file" id="tool-file" accept="video/*,audio/*" hidden><span id="tool-pick-label">Избери файл</span></label>
+      <span class="tools-file" id="tool-file-name">Няма избран файл</span>
+    </div>
+    <div class="tools-row">
+      <span class="field-label" id="tool-opt-label">Качество</span>
+      <select class="select-dd tools-opt" id="tool-opt"></select>
+      <button class="toolbar-btn" id="tool-run" disabled>Започни</button>
+    </div>
+    <div class="tools-row">
+      <span class="tools-status" id="tool-status"></span>
+      <a class="invert-btn" id="tool-dl" style="display:none; text-decoration:none;" href="#"></a>
+    </div>
+  </div>
+
   <div class="free-tts-card" id="free-tts-anchor">
     <div class="free-tts-title">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
@@ -733,6 +766,22 @@ const I18N = {
     burnDownload: 'Изтегли видеото (MP4)',
     burnError: 'Видеото не можа да се направи. Опитай пак.',
     progUploadingBig: 'Качване на файла…',
+    toolsTitle: 'Още инструменти',
+    toolMp3: 'Видео в MP3',
+    toolCompress: 'Компресирай видео',
+    toolPick: 'Избери файл',
+    toolNoFile: 'Няма избран файл',
+    mp3Quality: 'Качество',
+    compressLevel: 'Компресия',
+    lvlLight: 'Леко (до 1080p)',
+    lvlMedium: 'Средно (до 720p)',
+    lvlStrong: 'Силно (до 480p)',
+    toolRun: 'Започни',
+    toolWorking: 'Обработка…',
+    toolDownload: 'Изтегли',
+    toolSaved: 'По-малък с',
+    toolHintMp3: 'Вади звука от видео и го записва като MP3.',
+    toolHintCompress: 'Намалява размера на видео, за да го пратиш по-лесно.',
     ttsDownload: 'Изтегли аудио (WAV)',
     sampleBtn: "Нямаш файл? Пробвай с примерен запис (12 сек.)", slowStart: "Сървърът се събужда. Първият файл отнема до минута, не затваряй страницата.",
     ttsSample: "Здравей! Това е примерен глас от EditorTools. Изтрий този текст, постави своя и натисни бутона, за да го чуеш.",
@@ -806,6 +855,22 @@ const I18N = {
     burnDownload: 'Download video (MP4)',
     burnError: 'The video could not be made. Try again.',
     progUploadingBig: 'Uploading the file…',
+    toolsTitle: 'More tools',
+    toolMp3: 'Video to MP3',
+    toolCompress: 'Compress video',
+    toolPick: 'Choose file',
+    toolNoFile: 'No file chosen',
+    mp3Quality: 'Quality',
+    compressLevel: 'Compression',
+    lvlLight: 'Light (up to 1080p)',
+    lvlMedium: 'Medium (up to 720p)',
+    lvlStrong: 'Strong (up to 480p)',
+    toolRun: 'Start',
+    toolWorking: 'Working…',
+    toolDownload: 'Download',
+    toolSaved: 'Smaller by',
+    toolHintMp3: 'Takes the sound out of a video and saves it as MP3.',
+    toolHintCompress: 'Makes a video smaller so it is easier to send.',
     ttsDownload: 'Download audio (WAV)',
     sampleBtn: "No file at hand? Try a sample recording (Bulgarian, 12 sec)", slowStart: "The server is waking up. The first file takes up to a minute, please keep this page open.",
     ttsSample: "Hi! This is a sample voice from EditorTools. Delete this text, paste your own and press the button to hear it.",
@@ -879,6 +944,22 @@ const I18N = {
     burnDownload: 'Video herunterladen (MP4)',
     burnError: 'Das Video konnte nicht erstellt werden. Versuch es noch einmal.',
     progUploadingBig: 'Datei wird hochgeladen…',
+    toolsTitle: 'Weitere Tools',
+    toolMp3: 'Video in MP3',
+    toolCompress: 'Video komprimieren',
+    toolPick: 'Datei wählen',
+    toolNoFile: 'Keine Datei gewählt',
+    mp3Quality: 'Qualität',
+    compressLevel: 'Komprimierung',
+    lvlLight: 'Leicht (bis 1080p)',
+    lvlMedium: 'Mittel (bis 720p)',
+    lvlStrong: 'Stark (bis 480p)',
+    toolRun: 'Start',
+    toolWorking: 'Wird bearbeitet…',
+    toolDownload: 'Herunterladen',
+    toolSaved: 'Kleiner um',
+    toolHintMp3: 'Holt den Ton aus einem Video und speichert ihn als MP3.',
+    toolHintCompress: 'Macht ein Video kleiner, damit du es leichter verschicken kannst.',
     ttsDownload: 'Audio herunterladen (WAV)',
     sampleBtn: "Keine Datei zur Hand? Probiere eine Beispielaufnahme (Bulgarisch, 12 Sek.)", slowStart: "Der Server startet gerade. Die erste Datei dauert bis zu einer Minute, bitte lass die Seite offen.",
     ttsSample: "Hallo! Das ist eine Beispielstimme von EditorTools. Lösche diesen Text, füge deinen eigenen ein und drücke den Knopf, um ihn zu hören.",
@@ -952,6 +1033,22 @@ const I18N = {
     burnDownload: 'Télécharger la vidéo (MP4)',
     burnError: 'La vidéo n’a pas pu être créée. Réessaie.',
     progUploadingBig: 'Envoi du fichier…',
+    toolsTitle: 'Autres outils',
+    toolMp3: 'Vidéo en MP3',
+    toolCompress: 'Compresser une vidéo',
+    toolPick: 'Choisir un fichier',
+    toolNoFile: 'Aucun fichier choisi',
+    mp3Quality: 'Qualité',
+    compressLevel: 'Compression',
+    lvlLight: 'Légère (jusqu’à 1080p)',
+    lvlMedium: 'Moyenne (jusqu’à 720p)',
+    lvlStrong: 'Forte (jusqu’à 480p)',
+    toolRun: 'Démarrer',
+    toolWorking: 'Traitement…',
+    toolDownload: 'Télécharger',
+    toolSaved: 'Plus léger de',
+    toolHintMp3: 'Extrait le son d’une vidéo et l’enregistre en MP3.',
+    toolHintCompress: 'Réduit la taille d’une vidéo pour l’envoyer plus facilement.',
     ttsDownload: 'Télécharger l’audio (WAV)',
     sampleBtn: "Pas de fichier sous la main ? Essaie un enregistrement d’exemple (bulgare, 12 s)", slowStart: "Le serveur démarre. Le premier fichier prend jusqu’à une minute, garde la page ouverte.",
     ttsSample: "Bonjour ! Voici une voix d’exemple d’EditorTools. Efface ce texte, colle le tien et appuie sur le bouton pour l’écouter.",
@@ -1025,6 +1122,22 @@ const I18N = {
     burnDownload: 'Descargar vídeo (MP4)',
     burnError: 'No se pudo crear el vídeo. Inténtalo de nuevo.',
     progUploadingBig: 'Subiendo el archivo…',
+    toolsTitle: 'Más herramientas',
+    toolMp3: 'Vídeo a MP3',
+    toolCompress: 'Comprimir vídeo',
+    toolPick: 'Elegir archivo',
+    toolNoFile: 'Ningún archivo elegido',
+    mp3Quality: 'Calidad',
+    compressLevel: 'Compresión',
+    lvlLight: 'Ligera (hasta 1080p)',
+    lvlMedium: 'Media (hasta 720p)',
+    lvlStrong: 'Fuerte (hasta 480p)',
+    toolRun: 'Empezar',
+    toolWorking: 'Procesando…',
+    toolDownload: 'Descargar',
+    toolSaved: 'Más pequeño en',
+    toolHintMp3: 'Saca el sonido de un vídeo y lo guarda como MP3.',
+    toolHintCompress: 'Reduce el tamaño de un vídeo para enviarlo más fácil.',
     ttsDownload: 'Descargar audio (WAV)',
     sampleBtn: "¿No tienes un archivo? Prueba una grabación de ejemplo (búlgaro, 12 s)", slowStart: "El servidor se está activando. El primer archivo tarda hasta un minuto, no cierres la página.",
     ttsSample: "¡Hola! Esta es una voz de ejemplo de EditorTools. Borra este texto, pega el tuyo y pulsa el botón para escucharlo.",
@@ -1075,6 +1188,7 @@ function applyI18n() {
   document.title = `EditorTools — ${t('brandSub')}`;
   document.getElementById('brand-sub').textContent = t('brandSub');
   document.getElementById('burn-title').textContent = t('burnTitle');
+  if (window.etToolsReady) renderTools();
   document.getElementById('burn-opt-classic').textContent = t('burnClassic');
   document.getElementById('burn-opt-reels').textContent = t('burnReels');
   document.getElementById('burn-btn').textContent = t('burnBtn');
@@ -1606,6 +1720,96 @@ burnBtn.addEventListener('click', async () => {
 });
 burnDl.addEventListener('click', () => track('download', 'mp4'));
 
+/* ---------- More tools: video to MP3, compress video ---------- */
+let toolKind = 'mp3', toolFile = null;
+const TOOL_OPTS = {
+  mp3: () => [['192', '192 kbps'], ['128', '128 kbps'], ['320', '320 kbps']],
+  compress: () => [['medium', t('lvlMedium')], ['light', t('lvlLight')], ['strong', t('lvlStrong')]],
+};
+function fmtMB(n) { return (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB'; }
+function renderTools() {
+  document.getElementById('tools-title').textContent = t('toolsTitle');
+  document.getElementById('tool-tab-mp3').textContent = t('toolMp3');
+  document.getElementById('tool-tab-compress').textContent = t('toolCompress');
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === toolKind));
+  document.getElementById('tool-hint').textContent = toolKind === 'mp3' ? t('toolHintMp3') : t('toolHintCompress');
+  document.getElementById('tool-pick-label').textContent = t('toolPick');
+  document.getElementById('tool-file-name').textContent = toolFile ? `${toolFile.name} · ${fmtMB(toolFile.size)}` : t('toolNoFile');
+  document.getElementById('tool-opt-label').textContent = toolKind === 'mp3' ? t('mp3Quality') : t('compressLevel');
+  const sel = document.getElementById('tool-opt'), keep = sel.dataset.kind === toolKind ? sel.value : null;
+  sel.innerHTML = '';
+  TOOL_OPTS[toolKind]().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
+  if (keep) sel.value = keep;
+  sel.dataset.kind = toolKind;
+  const run = document.getElementById('tool-run');
+  run.textContent = t('toolRun');
+  run.disabled = !toolFile || run.dataset.busy === '1';
+  document.getElementById('tool-dl').textContent = t('toolDownload');
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
+  toolKind = b.dataset.tool;
+  document.getElementById('tool-dl').style.display = 'none';
+  document.getElementById('tool-status').textContent = '';
+  renderTools();
+}));
+document.getElementById('tool-file').addEventListener('change', e => {
+  toolFile = e.target.files[0] || null;
+  document.getElementById('tool-dl').style.display = 'none';
+  document.getElementById('tool-status').textContent = '';
+  if (toolFile) track('try', 'tool_selected:' + toolKind);
+  renderTools();
+});
+document.getElementById('tool-run').addEventListener('click', async () => {
+  if (!toolFile) return;
+  const run = document.getElementById('tool-run'), status = document.getElementById('tool-status'), dl = document.getElementById('tool-dl');
+  const kind = toolKind;
+  run.dataset.busy = '1'; run.disabled = true; dl.style.display = 'none';
+  const done = msg => { status.textContent = msg || ''; run.dataset.busy = ''; renderTools(); };
+  try {
+    const fd = new FormData();
+    fd.append('kind', kind);
+    fd.append('option', document.getElementById('tool-opt').value);
+    fd.append('name', toolFile.name || 'file');
+    if (toolFile.size > BIG_FILE) {
+      fd.append('upload_id', await uploadInPieces(toolFile, pct => { status.textContent = `${t('burnUploading')} ${pct}%`; }));
+    } else {
+      status.textContent = t('burnUploading');
+      fd.append('file', toolFile);
+    }
+    const res = await fetch('/convert', { method: 'POST', body: fd });
+    if (!res.ok) return done('❌ ' + errText(res.status, t('errRequestFailed')));
+    const { job_id } = await res.json();
+    track('try', kind);
+    while (true) {
+      await new Promise(ok => setTimeout(ok, 1200));
+      const st = await fetch(`/burn/${job_id}`).then(r => r.json()).catch(() => null);
+      if (!st || st.status === 'error' || st.detail) return done('❌ ' + t('errRequestFailed'));
+      if (st.status === 'queued') status.textContent = t('burnQueued');
+      if (st.status === 'working') status.textContent = `${t('toolWorking')} ${st.progress || 0}%`;
+      if (st.status === 'done') {
+        dl.href = `/burn/${job_id}/file`;
+        dl.style.display = 'inline-flex';
+        track('result', kind);
+        markTried();
+        let msg = fmtMB(st.size_out);
+        if (kind === 'compress' && st.size_in > st.size_out) msg = `${fmtMB(st.size_in)} → ${fmtMB(st.size_out)} · ${t('toolSaved')} ${Math.round((1 - st.size_out / st.size_in) * 100)}%`;
+        return done(msg);
+      }
+    }
+  } catch (e) { done('❌ ' + (e.message || t('errRequestFailed'))); }
+});
+document.getElementById('tool-dl').addEventListener('click', () => track('download', toolKind === 'mp3' ? 'mp3' : 'mp4-compressed'));
+// /?tool=mp3 or /?tool=compress opens that tool (links from SEO pages and the Play listing).
+(() => {
+  const q = new URLSearchParams(location.search).get('tool');
+  if (q === 'mp3' || q === 'compress') {
+    toolKind = q;
+    setTimeout(() => document.getElementById('tools-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+  }
+})();
+renderTools();
+window.etToolsReady = true;
+
 /* ---------- Text-to-speech ---------- */
 let currentAudio = null;
 let readAllActive = false;
@@ -2024,7 +2228,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url;
-    const metered = url === '/transcribe' || url === '/tts' || url === '/burn';
+    const metered = url === '/transcribe' || url === '/tts' || url === '/burn' || url === '/convert';
     if (metered && token()) {
       init.headers = new Headers(init.headers || {});
       init.headers.set('X-Pro-Token', token());

@@ -41,10 +41,13 @@ PRO_TRANSCRIBE_LIMIT = 100
 PRO_TTS_LIMIT = 100
 DAILY_BURN_LIMIT = 1     # videos with burned-in subtitles per day, free
 PRO_BURN_LIMIT = 20
+DAILY_CONVERT_LIMIT = 3   # video to MP3 or compressed video per day, free
+PRO_CONVERT_LIMIT = 50
 QUOTA_LIMITS = {  # kind: (free per day, Pro per day)
     "transcribe": (DAILY_TRANSCRIBE_LIMIT, PRO_TRANSCRIBE_LIMIT),
     "tts": (DAILY_TTS_LIMIT, PRO_TTS_LIMIT),
     "burn": (DAILY_BURN_LIMIT, PRO_BURN_LIMIT),
+    "convert": (DAILY_CONVERT_LIMIT, PRO_CONVERT_LIMIT),
 }
 QUOTA_FILE = DATA_DIR / "quota.json"
 quota_lock = threading.Lock()
@@ -567,7 +570,7 @@ async def stats(request: Request, key: str = ""):
         by_browser = q("SELECT browser, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' GROUP BY browser ORDER BY n DESC")
         by_lang = q("SELECT ui_lang, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND ui_lang<>'' GROUP BY ui_lang ORDER BY n DESC")
         by_country = q("SELECT country, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND country<>'' GROUP BY country ORDER BY n DESC LIMIT 15")
-        feat = {k: totals.get(k, 0) for k in ("transcribe", "tts", "burn", "live", "download", "copy", "read_all")}
+        feat = {k: totals.get(k, 0) for k in ("transcribe", "tts", "burn", "convert", "live", "download", "copy", "read_all")}
 
         # A visit = one visitor on one day (ip_hash is salted per day, no cookies).
         # Its source and landing page come from that day's first pageview.
@@ -688,6 +691,7 @@ async def stats(request: Request, key: str = ""):
     <div class="card"><div class="n">{feat['transcribe']}</div><div class="l">Транскрипции</div></div>
     <div class="card"><div class="n">{feat['tts']}</div><div class="l">TTS генерации</div></div>
     <div class="card"><div class="n">{feat['burn']}</div><div class="l">Видеа със субтитри</div></div>
+    <div class="card"><div class="n">{feat['convert']}</div><div class="l">MP3 и компресиране</div></div>
     <div class="card"><div class="n">{feat['live']}</div><div class="l">Live записи</div></div>
     <div class="card"><div class="n">{feat['download']}</div><div class="l">Изтегляния</div></div>
   </div>

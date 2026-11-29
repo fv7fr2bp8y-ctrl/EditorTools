@@ -289,7 +289,7 @@ async def burn_status(bid: str):
     b = burns.get(bid)
     if not b:
         raise HTTPException(404, "Няма такова видео")
-    return {k: b.get(k) for k in ("status", "progress", "error")}
+    return {k: b.get(k) for k in ("status", "progress", "error", "size_in", "size_out")}
 
 
 @router.get("/burn/{bid}/file")
@@ -297,4 +297,121 @@ async def burn_file(bid: str):
     b = burns.get(bid)
     if not b or b.get("status") != "done" or not os.path.exists(b.get("out") or ""):
         raise HTTPException(404, "Видеото вече не е налично. Направи го отново.")
-    return FileResponse(b["out"], media_type="video/mp4", filename=b["name"])
+    return FileResponse(b["out"], media_type=b.get("mime", "video/mp4"), filename=b["name"])
+
+
+# ---------- simple conversions: video to MP3, compress video ----------
+
+COMPRESS = {  # level: (crf, longest side)
+    "light": (26, 1920),
+    "medium": (30, 1280),
+    "strong": (34, 854),
+}
+MP3_RATES = {"128": "128k", "192": "192k", "320": "320k"}
+CONVERT_MAX_SEC = 60 * 60
+
+
+def probe_any(path: str) -> dict:
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", path],
+        capture_output=True, text=True, timeout=60)
+    data = json.loads(r.stdout or "{}")
+    streams = data.get("streams", [])
+    if not streams:
+        raise HTTPException(400, "Файлът не се отваря")
+    info = {"dur": float((data.get("format") or {}).get("duration") or 0),
+            "audio": any(s.get("codec_type") == "audio" for s in streams), "w": 0, "h": 0, "video": False}
+    video = next((s for s in streams if s.get("codec_type") == "video"
+                  and not (s.get("disposition") or {}).get("attached_pic")), None)
+    if video:
+        info["video"] = True
+        info["w"], info["h"] = int(video.get("width") or 0), int(video.get("height") or 0)
+    return info
+
+
+def run_convert(cid: str, src: str, kind: str, opt: str, info: dict):
+    job = burns[cid]
+    work = tempfile.mkdtemp()
+    out = os.path.join(work, "out.mp3" if kind == "mp3" else "out.mp4")
+    try:
+        with _burn_slot:
+            job["status"] = "working"
+            if kind == "mp3":
+                cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-vn",
+                       "-c:a", "libmp3lame", "-b:a", MP3_RATES.get(opt, "192k")]
+            else:
+                crf, side = COMPRESS.get(opt, COMPRESS["medium"])
+                vf = f"scale='if(gt(iw,ih),min({side},iw),-2)':'if(gt(iw,ih),-2,min({side},ih))'"
+                cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-vf", vf,
+                       "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p"]
+                cmd += ["-c:a", "aac", "-b:a", "96k"] if info["audio"] else ["-an"]
+                cmd += ["-movflags", "+faststart"]
+            cmd += ["-progress", "pipe:1", "-nostats", out]
+            p = subprocess.Popen(cmd, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            started = time.time()
+            for line in p.stdout:
+                if line.startswith("out_time_us=") and info["dur"] > 0:
+                    try:
+                        job["progress"] = min(99, int(int(line.split("=")[1]) / 1e6 / info["dur"] * 100))
+                    except ValueError:
+                        pass
+                if time.time() - started > BURN_TIMEOUT:
+                    p.kill()
+            p.wait()
+            if p.returncode != 0 or not os.path.exists(out):
+                raise RuntimeError((p.stderr.read() or "")[-300:] or "ffmpeg failed")
+            job.update(status="done", progress=100, out=out,
+                       size_in=os.path.getsize(src), size_out=os.path.getsize(out))
+    except Exception as e:
+        job.update(status="error", error="Файлът не можа да се обработи.")
+        print("convert error:", e)
+        _rm(out)
+    finally:
+        job["finished"] = time.time()
+        _rm(src)
+
+
+@router.post("/convert")
+async def convert(
+    request: Request,
+    kind: str = Form(...),
+    option: str = Form(""),
+    name: str = Form("file"),
+    upload_id: str = Form(""),
+    file: UploadFile | None = File(None),
+):
+    _cleanup()
+    if kind not in ("mp3", "compress"):
+        raise HTTPException(400, "Непознат инструмент")
+    if upload_id:
+        src = take_upload(upload_id)
+    elif file is not None:
+        fd, src = tempfile.mkstemp(suffix=Path(file.filename or "f").suffix[:8] or ".bin")
+        with os.fdopen(fd, "wb") as f:
+            f.write(await file.read())
+    else:
+        raise HTTPException(400, "Няма файл")
+    try:
+        info = probe_any(src)
+        if kind == "mp3" and not info["audio"]:
+            raise HTTPException(400, "Във файла няма звук")
+        if kind == "compress" and not info["video"]:
+            raise HTTPException(400, "Във файла няма видео")
+        if info["dur"] > CONVERT_MAX_SEC:
+            raise HTTPException(400, "Файлът е по-дълъг от 60 минути.")
+        check_quota(request, "convert")
+    except HTTPException:
+        _rm(src)
+        raise
+    except Exception:
+        _rm(src)
+        raise HTTPException(400, "Файлът не се отваря")
+
+    log_event(request, "convert", extra=f"{kind}:{option}")
+    cid = uuid.uuid4().hex
+    base = re.sub(r"[^\w.-]+", "-", Path(name).stem, flags=re.UNICODE).strip("-")[:60] or "file"
+    out_name = f"{base}.mp3" if kind == "mp3" else f"{base}-compressed.mp4"
+    burns[cid] = {"status": "queued", "progress": 0, "name": out_name,
+                  "mime": "audio/mpeg" if kind == "mp3" else "video/mp4"}
+    threading.Thread(target=run_convert, args=(cid, src, kind, option, info), daemon=True).start()
+    return {"job_id": cid}
