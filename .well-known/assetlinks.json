@@ -20,6 +20,9 @@
       "namespace": "android_app",
       "package_name": "online.editortools.subtitles",
       "sha256_cert_fingerprints": [
+        "C5:8E:AC:87:F8:B8:47:25:88:13:04:B7:F9:9A:AB:F7:B3:42:19:D2:7B:CB:1A:DE:49:4E:9B:CA:AB:3A:2B:96",
+        "E6:B1:46:21:4C:6A:53:B7:68:6F:BC:BF:BF:E8:3A:73:3F:32:51:A5:B7:1D:A1:5B:07:F3:FF:A7:47:43:60:49",
+        "92:8C:D8:23:63:DA:9C:8C:45:74:58:B4:33:B9:F3:2D:4A:49:38:F5:45:79:2F:E7:E5:9F:76:E6:7E:F5:B2:0C",
         "EE:15:96:B7:70:BE:8B:12:DC:41:86:AB:13:87:27:7F:58:8A:95:A4:E5:48:C7:58:AA:E7:BA:1D:E1:89:DE:8F"
       ]
     }

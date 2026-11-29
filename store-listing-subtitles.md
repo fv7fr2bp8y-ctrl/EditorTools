@@ -1,6 +1,6 @@
 # Video Subtitles – EditorTools (Google Play)
 
-Пакет: `online.editortools.subtitles` · версия 1.0.0 (код 1) · target API 36
+Пакет: `online.editortools.subtitles` · версия 1.0.0 (код 1) · min API 24, target API 36 · Play Console app id 4972224233270404038
 AAB: `~/editortools-subs-build/VideoSubtitles-1.0.0.aab`
 Отваря: https://www.editortools.online/?app=subs (само видео със субтитри)
 Категория: Video Players & Editors · Цена: безплатно · Без реклами
