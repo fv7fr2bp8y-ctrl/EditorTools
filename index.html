@@ -452,6 +452,39 @@
   html.app-subs #tools-anchor, html.app-subs #free-tts-anchor, html.app-subs #scroll-tts-btn,
   html.app-subs [data-sample], html.app-subs .mic-divider, html.app-subs #mic-btn,
   html.app-subs .dz-chip:nth-child(n+4), html.app-subs #pro-card, html.app-subs #read-all-btn, html.app-subs .play-badge, html.app-subs #footer-links { display: none !important; }
+
+  /* "Субтитри за видео" app (/?app=subs): own colours, a simpler screen */
+  .subs-steps, .subs-styles { display: none; }
+  html.app-subs [data-et-theme="dark"] {
+    --et-accent:#FF7AA8; --et-accent-2:#FF9DC0; --et-accent-ink:#FFC2D8;
+    --et-accent-soft:rgba(255,122,168,0.14); --et-accent-tint:rgba(255,122,168,0.18); --et-accent-border:rgba(255,122,168,0.34);
+    --et-dz-border:rgba(255,122,168,0.45); --et-dz-bg:linear-gradient(180deg,rgba(255,122,168,0.10),rgba(91,75,232,0.05));
+  }
+  html.app-subs [data-et-theme="light"] {
+    --et-accent:#C93D73; --et-accent-2:#E0568A; --et-accent-ink:#A82D5E;
+    --et-accent-soft:#FFF1F6; --et-accent-tint:#FFEAF2; --et-accent-border:#F6D3E1;
+    --et-dz-border:#EDBFD2; --et-dz-bg:linear-gradient(180deg,#FFF8FB,#FFF1F6);
+  }
+  html.app-subs #btn, html.app-subs #burn-btn {
+    background: #FFD24A; color: #1A1726; box-shadow: 0 10px 24px -10px rgba(255,210,74,0.6); border: none;
+  }
+  html.app-subs #btn:disabled { background: var(--et-disabled); color: var(--et-muted); box-shadow: none; opacity: 1; }
+  html.app-subs #burn-btn { padding: 10px 18px; border-radius: 11px; font-weight: 700; }
+  html.app-subs .field:has(#model-select), html.app-subs #word-toggle-row, html.app-subs .burn-style { display: none !important; }
+  html.app-subs .subs-steps { display: flex; gap: 8px; list-style: none; margin-bottom: 14px; }
+  html.app-subs .subs-steps li { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
+  html.app-subs .subs-steps b { flex: none; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center;
+    background: var(--et-accent-soft); color: var(--et-accent); font-size: 12px; }
+  html.app-subs .subs-styles { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: 100%; }
+  .subs-style-label { width: 100%; font-size: 12px; font-weight: 700; color: var(--et-muted-2); }
+  .subs-style { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 12px;
+    border: 2px solid var(--et-border-strong); background: var(--et-surface); color: var(--et-body); font: 600 12.5px inherit; cursor: pointer; }
+  .subs-style.on { border-color: var(--et-accent); color: var(--et-ink); }
+  .sv { position: relative; display: block; width: 64px; height: 96px; border-radius: 8px; background: linear-gradient(160deg,#2b2350,#c0587a); font-style: normal; }
+  .sv em { position: absolute; left: 4px; right: 4px; text-align: center; color: #fff; font-style: normal; font-weight: 800;
+    text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  .sv-reels em { top: 56%; font-size: 14px; }
+  .sv-classic em { bottom: 8px; font-size: 8px; font-weight: 600; }
 </style>
 </head>
 <body data-et-theme="dark">
@@ -496,6 +529,11 @@
 
       <!-- LEFT: input + settings -->
       <div class="panel-left">
+        <ol class="subs-steps">
+          <li><b>1</b><span id="subs-step-1"></span></li>
+          <li><b>2</b><span id="subs-step-2"></span></li>
+          <li><b>3</b><span id="subs-step-3"></span></li>
+        </ol>
         <div id="drop">
           <input type="file" id="file-input" accept="audio/*,video/*">
           <div class="dz-icon">
@@ -627,6 +665,11 @@
               <option value="classic" id="burn-opt-classic">Класически, долу</option>
               <option value="reels" id="burn-opt-reels">Едри, за Reels и TikTok</option>
             </select>
+            <div class="subs-styles" role="radiogroup">
+              <span class="subs-style-label" id="subs-style-label"></span>
+              <button type="button" class="subs-style on" data-style="reels" role="radio" aria-checked="true"><i class="sv sv-reels"><em>ABC</em></i><span id="subs-card-reels"></span></button>
+              <button type="button" class="subs-style" data-style="classic" role="radio" aria-checked="false"><i class="sv sv-classic"><em>Abc def</em></i><span id="subs-card-classic"></span></button>
+            </div>
             <button class="toolbar-btn" id="burn-btn">Направи видео</button>
             <span class="burn-status" id="burn-status"></span>
             <a class="invert-btn" id="burn-dl" style="display:none;" href="#"></a>
@@ -738,6 +781,18 @@ const I18N = {
   bg: {
     brandSub: 'Аудио и видео в текст',
     subsBrand: 'Субтитри за видео',
+    subsEmptyTitle: 'Тук ще се появят субтитрите',
+    subsEmptySub: 'Качи видео и натисни „Направи субтитри“. После избери стил и изтегли готовото видео.',
+    subsBy: 'от EditorTools',
+    subsStep1: 'Избери видео',
+    subsStep2: 'Направи субтитри',
+    subsStep3: 'Изтегли видеото',
+    subsBtn: 'Направи субтитри',
+    subsBtnAgain: 'Направи субтитри отново',
+    subsStyle: 'Избери стил',
+    subsReels: 'Едри, за Reels',
+    subsClassic: 'Класически',
+    subsLang: 'Език на говора',
     subsDz: 'Пусни видео тук',
     subsNote: 'Безплатно: 1 видео със субтитри на ден, без регистрация.',
     themeToggleTitle: 'Смени темата',
@@ -830,6 +885,18 @@ const I18N = {
   en: {
     brandSub: 'Audio and video to text',
     subsBrand: 'Video subtitles',
+    subsEmptyTitle: 'Your subtitles will appear here',
+    subsEmptySub: 'Upload a video and tap "Make subtitles". Then pick a style and download the finished video.',
+    subsBy: 'by EditorTools',
+    subsStep1: 'Pick a video',
+    subsStep2: 'Make subtitles',
+    subsStep3: 'Download the video',
+    subsBtn: 'Make subtitles',
+    subsBtnAgain: 'Make subtitles again',
+    subsStyle: 'Pick a style',
+    subsReels: 'Big, for Reels',
+    subsClassic: 'Classic',
+    subsLang: 'Spoken language',
     subsDz: 'Drop a video here',
     subsNote: 'Free: 1 video with subtitles a day, no sign-up.',
     themeToggleTitle: 'Toggle theme',
@@ -922,6 +989,18 @@ const I18N = {
   de: {
     brandSub: 'Audio und Video in Text',
     subsBrand: 'Untertitel fürs Video',
+    subsEmptyTitle: 'Hier erscheinen deine Untertitel',
+    subsEmptySub: 'Lade ein Video hoch und tippe auf „Untertitel erstellen“. Dann Stil wählen und fertiges Video herunterladen.',
+    subsBy: 'von EditorTools',
+    subsStep1: 'Video wählen',
+    subsStep2: 'Untertitel erstellen',
+    subsStep3: 'Video herunterladen',
+    subsBtn: 'Untertitel erstellen',
+    subsBtnAgain: 'Untertitel neu erstellen',
+    subsStyle: 'Stil wählen',
+    subsReels: 'Groß, für Reels',
+    subsClassic: 'Klassisch',
+    subsLang: 'Gesprochene Sprache',
     subsDz: 'Video hier ablegen',
     subsNote: 'Kostenlos: 1 Video mit Untertiteln pro Tag, ohne Anmeldung.',
     themeToggleTitle: 'Design wechseln',
@@ -1014,6 +1093,18 @@ const I18N = {
   fr: {
     brandSub: 'Audio et vidéo en texte',
     subsBrand: 'Sous-titres vidéo',
+    subsEmptyTitle: 'Tes sous-titres apparaîtront ici',
+    subsEmptySub: 'Ajoute une vidéo et appuie sur « Créer les sous-titres ». Puis choisis un style et télécharge la vidéo.',
+    subsBy: 'par EditorTools',
+    subsStep1: 'Choisis une vidéo',
+    subsStep2: 'Crée les sous-titres',
+    subsStep3: 'Télécharge la vidéo',
+    subsBtn: 'Créer les sous-titres',
+    subsBtnAgain: 'Recréer les sous-titres',
+    subsStyle: 'Choisis un style',
+    subsReels: 'Gros, pour Reels',
+    subsClassic: 'Classique',
+    subsLang: 'Langue parlée',
     subsDz: 'Dépose une vidéo ici',
     subsNote: 'Gratuit : 1 vidéo sous-titrée par jour, sans inscription.',
     themeToggleTitle: 'Changer de thème',
@@ -1106,6 +1197,18 @@ const I18N = {
   es: {
     brandSub: 'Audio y vídeo a texto',
     subsBrand: 'Subtítulos para vídeo',
+    subsEmptyTitle: 'Aquí aparecerán tus subtítulos',
+    subsEmptySub: 'Sube un vídeo y pulsa «Crear subtítulos». Luego elige un estilo y descarga el vídeo listo.',
+    subsBy: 'por EditorTools',
+    subsStep1: 'Elige un vídeo',
+    subsStep2: 'Crea los subtítulos',
+    subsStep3: 'Descarga el vídeo',
+    subsBtn: 'Crear subtítulos',
+    subsBtnAgain: 'Crear subtítulos otra vez',
+    subsStyle: 'Elige un estilo',
+    subsReels: 'Grande, para Reels',
+    subsClassic: 'Clásico',
+    subsLang: 'Idioma hablado',
     subsDz: 'Suelta un vídeo aquí',
     subsNote: 'Gratis: 1 vídeo con subtítulos al día, sin registro.',
     themeToggleTitle: 'Cambiar tema',
@@ -1218,6 +1321,10 @@ function detectDefaultUiLang() {
 }
 let currentUiLang = detectDefaultUiLang();
 function t(key) {
+  if (SUBS_APP && key === 'btnTranscribe') key = 'subsBtn';
+  if (SUBS_APP && key === 'btnTranscribeAgain') key = 'subsBtnAgain';
+  if (SUBS_APP && key === 'emptyTitle') key = 'subsEmptyTitle';
+  if (SUBS_APP && key === 'emptySub') key = 'subsEmptySub';
   return (I18N[currentUiLang] && I18N[currentUiLang][key]) || I18N.bg[key] || key;
 }
 
@@ -1290,7 +1397,13 @@ function applyI18n() {
   document.getElementById('free-note').textContent = t('freeNote');
   if (SUBS_APP) {
     document.title = t('subsBrand');
-    document.getElementById('brand-sub').textContent = t('subsBrand');
+    document.querySelector('.brand-title').textContent = t('subsBrand');
+    document.getElementById('brand-sub').textContent = t('subsBy');
+    document.getElementById('label-lang').textContent = t('subsLang');
+    ['subsStep1', 'subsStep2', 'subsStep3'].forEach((k, i) => { document.getElementById('subs-step-' + (i + 1)).textContent = t(k); });
+    document.getElementById('subs-style-label').textContent = t('subsStyle');
+    document.getElementById('subs-card-reels').textContent = t('subsReels');
+    document.getElementById('subs-card-classic').textContent = t('subsClassic');
     document.getElementById('dz-title').textContent = t('subsDz');
     document.getElementById('free-note').textContent = t('subsNote');
   }
@@ -1412,6 +1525,12 @@ const fileInput = document.getElementById('file-input');
 if (SUBS_APP) {
   fileInput.accept = 'video/*';
   document.getElementById('burn-style').value = 'reels';
+  const mark = document.querySelector('.brand-mark img');
+  mark.src = '/icons/subs-192.png'; mark.alt = '';
+  document.querySelectorAll('.subs-style').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('burn-style').value = b.dataset.style;
+    document.querySelectorAll('.subs-style').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+  }));
 }
 const fileCard = document.getElementById('file-card');
 const fileNameEl = document.getElementById('file-name-el');
