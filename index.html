@@ -449,6 +449,9 @@
     .coffee-btn { width: 40px; height: 40px; padding: 0; justify-content: center; flex-shrink: 0; }
     .brand-mark { width: 48px; height: 48px; border-radius: 13px; }
   }
+  html.app-subs #tools-anchor, html.app-subs #free-tts-anchor, html.app-subs #scroll-tts-btn,
+  html.app-subs [data-sample], html.app-subs .mic-divider, html.app-subs #mic-btn,
+  html.app-subs .dz-chip:nth-child(n+4), html.app-subs .play-badge, html.app-subs #footer-links { display: none !important; }
 </style>
 </head>
 <body data-et-theme="dark">
@@ -722,10 +725,21 @@
 </div>
 
 <script>
+// The "Субтитри за видео" Play app opens /?app=subs: one focused tool, video with burned-in subtitles.
+const SUBS_APP = (() => {
+  try {
+    if (new URLSearchParams(location.search).get('app') === 'subs') sessionStorage.setItem('et-app', 'subs');
+    return sessionStorage.getItem('et-app') === 'subs';
+  } catch (e) { return new URLSearchParams(location.search).get('app') === 'subs'; }
+})();
+if (SUBS_APP) document.documentElement.classList.add('app-subs');
 /* ---------- I18N ---------- */
 const I18N = {
   bg: {
     brandSub: 'Аудио и видео в текст',
+    subsBrand: 'Субтитри за видео',
+    subsDz: 'Пусни видео тук',
+    subsNote: 'Безплатно: 1 видео със субтитри на ден, без регистрация.',
     themeToggleTitle: 'Смени темата',
     ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Пусни аудио/видео файл тук',
@@ -815,6 +829,9 @@ const I18N = {
   },
   en: {
     brandSub: 'Audio and video to text',
+    subsBrand: 'Video subtitles',
+    subsDz: 'Drop a video here',
+    subsNote: 'Free: 1 video with subtitles a day, no sign-up.',
     themeToggleTitle: 'Toggle theme',
     ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Drop an audio/video file here',
@@ -904,6 +921,9 @@ const I18N = {
   },
   de: {
     brandSub: 'Audio und Video in Text',
+    subsBrand: 'Untertitel fürs Video',
+    subsDz: 'Video hier ablegen',
+    subsNote: 'Kostenlos: 1 Video mit Untertiteln pro Tag, ohne Anmeldung.',
     themeToggleTitle: 'Design wechseln',
     ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Audio-/Videodatei hier ablegen',
@@ -993,6 +1013,9 @@ const I18N = {
   },
   fr: {
     brandSub: 'Audio et vidéo en texte',
+    subsBrand: 'Sous-titres vidéo',
+    subsDz: 'Dépose une vidéo ici',
+    subsNote: 'Gratuit : 1 vidéo sous-titrée par jour, sans inscription.',
     themeToggleTitle: 'Changer de thème',
     ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Dépose un fichier audio/vidéo ici',
@@ -1082,6 +1105,9 @@ const I18N = {
   },
   es: {
     brandSub: 'Audio y vídeo a texto',
+    subsBrand: 'Subtítulos para vídeo',
+    subsDz: 'Suelta un vídeo aquí',
+    subsNote: 'Gratis: 1 vídeo con subtítulos al día, sin registro.',
     themeToggleTitle: 'Cambiar tema',
     ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Suelta un archivo de audio/vídeo aquí',
@@ -1262,6 +1288,12 @@ function applyI18n() {
   document.getElementById('free-tts-dl').textContent = t('ttsDownload');
   document.querySelectorAll('[data-sample]').forEach(b => b.textContent = t('sampleBtn'));
   document.getElementById('free-note').textContent = t('freeNote');
+  if (SUBS_APP) {
+    document.title = t('subsBrand');
+    document.getElementById('brand-sub').textContent = t('subsBrand');
+    document.getElementById('dz-title').textContent = t('subsDz');
+    document.getElementById('free-note').textContent = t('subsNote');
+  }
   // Prefill the text-to-speech box with an example (until the visitor types their own).
   const ft = document.getElementById('free-text');
   const samples = Object.values(I18N).map(x => x.ttsSample);
@@ -1377,6 +1409,10 @@ document.getElementById('word-toggle-row').addEventListener('click', () => {
 /* ---------- File drop ---------- */
 const drop = document.getElementById('drop');
 const fileInput = document.getElementById('file-input');
+if (SUBS_APP) {
+  fileInput.accept = 'video/*';
+  document.getElementById('burn-style').value = 'reels';
+}
 const fileCard = document.getElementById('file-card');
 const fileNameEl = document.getElementById('file-name-el');
 const fileSubEl = document.getElementById('file-sub-el');
