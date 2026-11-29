@@ -1555,7 +1555,27 @@ const LANG_BCP47 = {
 let recognition = null;
 let recording = false;
 let liveFinalText = '';
+let liveBase = '';     // text from earlier recognition sessions (after auto-restart)
+let liveSession = '';  // final text of the current session
 let liveTimerInt = null;
+
+// Joins speech results. A result that repeats the text so far plus new words
+// (Android) replaces it; a repeat of what is already there is skipped.
+function mergeSpeech(parts) {
+  let text = '';
+  for (const p of parts) {
+    const tr = (p || '').trim();
+    if (!tr) continue;
+    const a = text.toLowerCase(), b = tr.toLowerCase();
+    if (!text || b.startsWith(a)) text = tr;
+    else if (a.endsWith(b)) continue;
+    else text += ' ' + tr;
+  }
+  return text;
+}
+function joinSpeech(base, add) {
+  return mergeSpeech([base, add]);
+}
 let liveStartTs = 0;
 
 function fmtTimer(sec) {
@@ -1584,15 +1604,31 @@ function startLiveRecording() {
   skeletonWrap.classList.remove('show');
   liveView.style.display = 'flex';
 
+  // Chrome on Android repeats the whole phrase so far in every result
+  // ("добре", "Добре ами", "Добре ами ти"...), so results are merged, not appended.
+  liveBase = '';
+  liveSession = '';
   recognition.onresult = (event) => {
-    let interim = '';
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const transcript = event.results[i][0].transcript;
-      if (event.results[i].isFinal) liveFinalText += transcript + ' ';
-      else interim += transcript;
+    const all = [], finals = [];
+    for (let i = 0; i < event.results.length; i++) {
+      const tr = event.results[i][0].transcript;
+      all.push(tr);
+      if (event.results[i].isFinal) finals.push(tr);
     }
+    const allText = mergeSpeech(all);
+    liveSession = mergeSpeech(finals);
+    let interim = '';
+    if (allText.toLowerCase().startsWith(liveSession.toLowerCase())) interim = allText.slice(liveSession.length).trim();
+    else liveSession = allText;
+    liveFinalText = joinSpeech(liveBase, liveSession);
     liveHint.style.display = 'none';
-    liveTextEl.innerHTML = liveFinalText + (interim ? `<span class="interim">${interim}</span>` : '');
+    liveTextEl.textContent = liveFinalText + (interim ? ' ' : '');
+    if (interim) {
+      const span = document.createElement('span');
+      span.className = 'interim';
+      span.textContent = interim;
+      liveTextEl.appendChild(span);
+    }
     document.getElementById('live-text-wrap').scrollTop = document.getElementById('live-text-wrap').scrollHeight;
   };
 
@@ -1607,7 +1643,11 @@ function startLiveRecording() {
   };
 
   recognition.onend = () => {
-    // auto-restart if still recording (continuous mode drops after silence)
+    // auto-restart if still recording (continuous mode drops after silence);
+    // the new session starts with empty results, so keep what we have.
+    liveBase = joinSpeech(liveBase, liveSession);
+    liveSession = '';
+    liveFinalText = liveBase;
     if (recording) { try { recognition.start(); } catch (err) {} }
   };
 
