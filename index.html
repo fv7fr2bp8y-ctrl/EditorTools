@@ -683,7 +683,7 @@
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.3.2-.5.6-.5 1.1v17.2c0 .5.2.9.5 1.1l.1.1L13.4 12v-.1L3.7 2.2l-.1.1z" fill="#00D0FF"/><path d="M17 15.3 13.4 12v-.1l3.6-3.3.1.1 4.3 2.4c1.2.7 1.2 1.8 0 2.5L17.1 15.2l-.1.1z" fill="#FFD500"/><path d="M17.1 15.2 13.4 12 3.6 21.7c.4.4 1 .5 1.8.1l11.7-6.6" fill="#FF3A44"/><path d="M17.1 8.8 5.4 2.2c-.8-.4-1.4-.4-1.8.1L13.4 12l3.7-3.2z" fill="#00E676"/></svg>
       <span class="play-badge-text"><span class="play-badge-top">Вземи го от</span><span class="play-badge-name">Google Play</span></span>
     </a>
-    <p class="footer-meta footer-links"><a href="/bg/audio-v-tekst">Аудио в текст</a> · <a href="/bg/subtitri-ot-video">Субтитри от видео</a> · <a href="/bg/tekst-v-govor">Озвучаване на текст</a></p>
+    <p class="footer-meta footer-links" id="footer-links"><a href="/bg/audio-v-tekst">Аудио в текст</a> · <a href="/bg/subtitri-ot-video">Субтитри от видео</a> · <a href="/bg/tekst-v-govor">Озвучаване на текст</a> · <a href="/bg/video-sas-subtitri">Видео със субтитри</a></p>
     <p class="footer-meta">© 2026 EditorTools. <span id="footer-rights">Всички права запазени.</span> · <a href="mailto:support@editortools.online">support@editortools.online</a> · <a href="/privacy.html">Поверителност</a> · <a href="#" onclick="etConsentOpen();return false">Бисквитки</a></p>
   </footer>
 </div>
@@ -1060,6 +1060,18 @@ const I18N = {
 
 const UI_LANG_KEY = 'et-ui-lang';
 function detectDefaultUiLang() {
+  // Landing pages open the tool as /?lang=de: that language wins and is remembered.
+  const q = new URLSearchParams(location.search);
+  const asked = (q.get('lang') || '').toLowerCase();
+  if (q.has('lang')) {
+    q.delete('lang');
+    const rest = q.toString();
+    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  }
+  if (I18N[asked]) {
+    try { localStorage.setItem(UI_LANG_KEY, asked); } catch (e) {}
+    return asked;
+  }
   const saved = localStorage.getItem(UI_LANG_KEY);
   if (saved && I18N[saved]) return saved;
   const nav = (navigator.language || 'bg').slice(0, 2).toLowerCase();
@@ -1068,6 +1080,27 @@ function detectDefaultUiLang() {
 let currentUiLang = detectDefaultUiLang();
 function t(key) {
   return (I18N[currentUiLang] && I18N[currentUiLang][key]) || I18N.bg[key] || key;
+}
+
+// Landing pages in the interface language (same slugs as seo_pages.py).
+const SEO_LINKS = {
+  bg: [['audio-v-tekst', 'Аудио в текст'], ['subtitri-ot-video', 'Субтитри от видео'], ['tekst-v-govor', 'Озвучаване на текст'], ['video-sas-subtitri', 'Видео със субтитри']],
+  en: [['audio-to-text', 'Audio to text'], ['subtitles-from-video', 'Subtitles from video'], ['text-to-speech', 'Text to speech'], ['add-subtitles-to-video', 'Add subtitles to video']],
+  de: [['audio-in-text', 'Audio in Text'], ['untertitel-erstellen', 'Untertitel erstellen'], ['text-in-sprache', 'Text in Sprache'], ['untertitel-ins-video', 'Untertitel ins Video']],
+  fr: [['transcription-audio-texte', 'Audio en texte'], ['sous-titres-video', 'Sous-titres vidéo'], ['synthese-vocale', 'Synthèse vocale'], ['incruster-sous-titres', 'Incruster des sous-titres']],
+  es: [['audio-a-texto', 'Audio a texto'], ['subtitulos-de-video', 'Subtítulos de vídeo'], ['texto-a-voz', 'Texto a voz'], ['video-con-subtitulos', 'Vídeo con subtítulos']],
+};
+function renderFooterLinks() {
+  const box = document.getElementById('footer-links');
+  const lang = SEO_LINKS[currentUiLang] ? currentUiLang : 'bg';
+  box.replaceChildren();
+  SEO_LINKS[lang].forEach(([slug, label], i) => {
+    if (i) box.append(' · ');
+    const a = document.createElement('a');
+    a.href = `/${lang}/${slug}`;
+    a.textContent = label;
+    box.append(a);
+  });
 }
 
 function applyI18n() {
@@ -1105,6 +1138,7 @@ function applyI18n() {
   document.getElementById('free-text').placeholder = t('freeTextPlaceholder');
   document.getElementById('footer-desc').textContent = t('footerDesc');
   document.getElementById('footer-rights').textContent = t('footerRights');
+  renderFooterLinks();
   document.getElementById('mic-divider-text').textContent = t('micDividerText');
   document.getElementById('mic-btn-label').textContent = recording ? t('micStop') : t('micBtn');
   document.getElementById('live-hint').textContent = t('liveHint');
