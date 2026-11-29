@@ -736,7 +736,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
       <span id="free-tts-title-text">Свободен текст (Text-to-Speech)</span>
     </div>
-    <textarea id="free-text" placeholder="Напиши или постави текст тук, за да го чуеш на глас..."></textarea>
+    <textarea id="free-text" maxlength="5000" placeholder="Напиши или постави текст тук, за да го чуеш на глас..."></textarea>
     <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px;">
       <select class="select-dd" id="voice-select" style="width:auto; min-width:150px;"></select>
       <button class="toolbar-btn" id="free-tts-btn">Прочети текста</button>
@@ -866,6 +866,7 @@ const I18N = {
     progConnError: 'Грешка при връзката',
     errLimit: 'Дневният безплатен лимит е изчерпан. Опитай пак утре или вземи Pro.',
     errTooBig: 'Файлът е твърде голям (до 500 MB).',
+    errTtsLong: 'Текстът е твърде дълъг (до 5000 знака).',
     burnRules: 'Видеото трябва да е до 15 минути и да се отваря като видео файл.',
     errRequestFailed: 'Грешка при заявката.',
     errTtsFailed: 'Грешка при генериране на глас.',
@@ -970,6 +971,7 @@ const I18N = {
     progConnError: 'Connection error',
     errLimit: "You have used today's free limit. Try again tomorrow or get Pro.",
     errTooBig: 'The file is too big (up to 500 MB).',
+    errTtsLong: 'The text is too long (up to 5000 characters).',
     burnRules: 'The video must be up to 15 minutes long and a normal video file.',
     errRequestFailed: 'Request error.',
     errTtsFailed: 'Error generating voice.',
@@ -1074,6 +1076,7 @@ const I18N = {
     progConnError: 'Verbindungsfehler',
     errLimit: 'Das kostenlose Tageslimit ist aufgebraucht. Versuch es morgen wieder oder hol dir Pro.',
     errTooBig: 'Die Datei ist zu groß (bis 500 MB).',
+    errTtsLong: 'Der Text ist zu lang (bis 5000 Zeichen).',
     burnRules: 'Das Video darf höchstens 15 Minuten lang sein und muss eine normale Videodatei sein.',
     errRequestFailed: 'Anfragefehler.',
     errTtsFailed: 'Fehler bei der Sprachgenerierung.',
@@ -1178,6 +1181,7 @@ const I18N = {
     progConnError: 'Erreur de connexion',
     errLimit: 'La limite gratuite du jour est atteinte. Réessaie demain ou passe à Pro.',
     errTooBig: 'Le fichier est trop volumineux (500 Mo max).',
+    errTtsLong: 'Le texte est trop long (5000 caractères max).',
     burnRules: 'La vidéo doit durer 15 minutes maximum et être un fichier vidéo normal.',
     errRequestFailed: 'Erreur de la requête.',
     errTtsFailed: 'Erreur lors de la génération vocale.',
@@ -1282,6 +1286,7 @@ const I18N = {
     progConnError: 'Error de conexión',
     errLimit: 'Has usado el límite gratuito de hoy. Vuelve mañana o hazte Pro.',
     errTooBig: 'El archivo es demasiado grande (hasta 500 MB).',
+    errTtsLong: 'El texto es demasiado largo (hasta 5000 caracteres).',
     burnRules: 'El vídeo debe durar como máximo 15 minutos y ser un archivo de vídeo normal.',
     errRequestFailed: 'Error en la solicitud.',
     errTtsFailed: 'Error al generar la voz.',
@@ -2039,7 +2044,7 @@ async function fetchTTS(text) {
   const res = await fetch('/tts', { method: 'POST', body: fd });
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}));
-    throw new Error(errText(res.status, currentUiLang === 'bg' ? errData.detail : '') || 'tts failed');
+    throw new Error(res.status === 413 ? t('errTtsLong') : errText(res.status, currentUiLang === 'bg' ? errData.detail : '') || 'tts failed');
   }
   const blob = await res.blob();
   return URL.createObjectURL(blob);

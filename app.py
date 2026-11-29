@@ -455,6 +455,36 @@ def pcm_to_wav(pcm: bytes, rate: int) -> bytes:
     return header + pcm
 
 
+TTS_MAX_CHARS = 5000
+TTS_CHUNK_CHARS = 400
+TTS_PARALLEL = 4
+
+
+def tts_chunks(text: str, size: int = TTS_CHUNK_CHARS) -> list[str]:
+    """Split text into pieces of up to `size` characters, at sentence ends where possible."""
+    sentences = re.split(r"(?<=[.!?…])\s+|\n+", text)
+    chunks, cur = [], ""
+    for s in (x.strip() for x in sentences):
+        if not s:
+            continue
+        while len(s) > size:  # one very long sentence: cut at the last space
+            cut = s.rfind(" ", 0, size)
+            cut = cut if cut > 0 else size
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            chunks.append(s[:cut].strip())
+            s = s[cut:].strip()
+        if cur and len(cur) + 1 + len(s) > size:
+            chunks.append(cur)
+            cur = s
+        else:
+            cur = f"{cur} {s}".strip()
+    if cur:
+        chunks.append(cur)
+    return chunks or [text]
+
+
 async def gemini_tts_once(text: str, voice: str) -> tuple[bytes, int] | None:
     import httpx
 
@@ -466,8 +496,11 @@ async def gemini_tts_once(text: str, voice: str) -> tuple[bytes, int] | None:
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
         },
     }
-    async with httpx.AsyncClient(timeout=30) as client:
-        res = await client.post(url, json=body)
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(75, connect=10)) as client:
+            res = await client.post(url, json=body)
+    except httpx.HTTPError:
+        return None
     if res.status_code != 200:
         return None
     data = res.json()
@@ -489,6 +522,8 @@ async def tts(request: Request, text: str = Form(...), voice: str = Form(TTS_VOI
     text = text.strip()
     if not text:
         raise HTTPException(400, "Празен текст")
+    if len(text) > TTS_MAX_CHARS:
+        raise HTTPException(413, f"Текстът е над {TTS_MAX_CHARS} знака")
     if voice not in TTS_VOICES:
         voice = TTS_VOICE
 
@@ -501,16 +536,29 @@ async def tts(request: Request, text: str = Form(...), voice: str = Form(TTS_VOI
         check_quota(request, "tts")
     log_event(request, "tts", extra=("sample:" if is_sample else "") + voice)
 
-    # Gemini понякога връща текст вместо аудио — до 4 опита свеждат провала под ~2%
-    result = None
-    for _ in range(4):
-        result = await gemini_tts_once(text, voice)
-        if result:
-            break
-    if not result:
+    # Long text takes Gemini too long in one go (and Cloudflare cuts a request at 100 s),
+    # so it is voiced in sentence chunks, a few at a time, and joined with short pauses.
+    async def one(chunk: str):
+        # Gemini sometimes returns text instead of audio; retries keep failures rare.
+        for _ in range(3):
+            r = await gemini_tts_once(chunk, voice)
+            if r:
+                return r
+        return None
+
+    gate = asyncio.Semaphore(TTS_PARALLEL)
+
+    async def gated(chunk: str):
+        async with gate:
+            return await one(chunk)
+
+    results = await asyncio.gather(*(gated(c) for c in tts_chunks(text)))
+    if not results or any(r is None for r in results):
         raise HTTPException(502, "Gemini TTS не върна аудио")
 
-    pcm, rate = result
+    rate = results[0][1]
+    pause = b"\x00\x00" * int(rate * 0.25)
+    pcm = pause.join(r[0] for r in results)
     wav = pcm_to_wav(pcm, rate)
     tts_cache[cache_key] = wav
     return Response(content=wav, media_type="audio/wav")
