@@ -10,7 +10,7 @@ import json
 from fastapi import APIRouter
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 
-from seo_pages import FREE, FREE_BURN, KEYS, LANG_NAME, LANGS, PAGES, UI
+from seo_pages import APP, SUBS_APP_URL, FREE, FREE_BURN, KEYS, LANG_NAME, LANGS, PAGES, UI
 
 SITE = "https://www.editortools.online"
 LASTMOD = "2026-11-29"
@@ -48,6 +48,14 @@ details p{margin-top:8px}
 .more{display:flex;flex-wrap:wrap;gap:10px}
 .more a{background:var(--accent-soft);color:var(--accent-ink);padding:9px 14px;border-radius:10px;
 text-decoration:none;font-weight:600;font-size:14px}
+.app{display:flex;align-items:center;gap:16px;margin-top:28px}
+.app img{width:56px;height:56px;border-radius:14px;flex:none}
+.app b{color:var(--ink);display:block;margin-bottom:2px}
+.app p{font-size:15px;margin-bottom:10px}
+.play{display:inline-flex;align-items:center;gap:8px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.25);
+border-radius:9px;padding:6px 14px 6px 10px;text-decoration:none;line-height:1.05}
+.play small{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#E8E8F0}
+.play span{font-size:16px;font-weight:600}
 footer{margin-top:56px;color:var(--muted);font-size:13px}
 footer a{color:var(--accent-ink)}
 footer p{margin-top:6px}
@@ -61,8 +69,8 @@ var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 f.append('country',tz);f.append('path',location.pathname);f.append('ref',document.referrer||'');
 ['utm_source','utm_medium','utm_campaign'].forEach(function(k){f.append(k,q.get(k)||'')});
 fetch('/track',{method:'POST',body:f,keepalive:true}).catch(function(){});
-document.querySelectorAll('a.cta').forEach(function(a){a.addEventListener('click',function(){
-var g=new FormData();g.append('event','seo_cta');g.append('ui_lang','__LANG__');g.append('extra',location.pathname);
+document.querySelectorAll('a.cta,a.play').forEach(function(a){a.addEventListener('click',function(){
+var g=new FormData();g.append('event','seo_cta');g.append('ui_lang','__LANG__');g.append('extra',(a.dataset.app?'play:':'')+location.pathname);
 g.append('path',location.pathname);fetch('/track',{method:'POST',body:g,keepalive:true}).catch(function(){})})})
 }catch(e){}})();
 """
@@ -119,6 +127,16 @@ def render(lang: str, key: str) -> str:
                        for l in LANGS if l != lang)
     note = ui[p.get("note", "note")]
     track = TRACK_JS.replace("__LANG__", lang)
+    app = ""
+    if key == "burn":
+        a = APP[lang]
+        app = (f'<div class="card app"><img src="/icons/subs-192.png" alt="" width="56" height="56">'
+               f'<div><b>{_e(a["title"])}</b><p>{_e(a["text"])}</p>'
+               f'<a class="play" href="{SUBS_APP_URL}&amp;hl={lang}" target="_blank" rel="noopener" data-app="subs">'
+               f'<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path fill="#34A853" d="M0 1v18l10-9z"/>'
+               f'<path fill="#FBBC04" d="M14 6 10 10l4 4 3.4-2c.8-.5.8-1.5 0-2z"/><path fill="#EA4335" d="M0 19l10-9 4 4-12 6.8c-.8.4-1.5.2-2-1.8z"/>'
+               f'<path fill="#4285F4" d="M0 1l10 9 4-4L2 .2C1.2-.2.4 0 0 1z"/></svg>'
+               f'<div><small>{_e(a["top"])}</small><span>{_e(a["name"])}</span></div></a></div></div>')
     return f"""<!DOCTYPE html>
 <html lang="{lang}"><head>
 <meta charset="UTF-8">
@@ -156,6 +174,7 @@ def render(lang: str, key: str) -> str:
   <p class="lead">{_e(p['lead'])}</p>
   <a class="cta" href="{href}">{_e(p['cta'])}</a>
   <p class="note">{_e(note)}</p>
+  {app}
 
   <h2>{_e(ui['how'])}</h2>
   <div class="card"><ol>{steps}</ol></div>

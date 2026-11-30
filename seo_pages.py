@@ -36,6 +36,26 @@ UI = {
            "note_burn": "Sin registro. 1 vídeo al día gratis."},
 }
 
+# Google Play block on the "burn" pages: the Video Subtitles app does exactly this task.
+SUBS_APP_URL = "https://play.google.com/store/apps/details?id=online.editortools.subtitles"
+APP = {
+    "bg": {"title": "Има и приложение за Android",
+           "text": "„Субтитри за видео“ прави същото от телефона: избираш видео, стил и сваляш готов MP4.",
+           "top": "Вземи от", "name": "Google Play"},
+    "en": {"title": "Also an Android app",
+           "text": "“Video Subtitles” does the same from your phone: pick a video and a style, then download a ready MP4.",
+           "top": "Get it on", "name": "Google Play"},
+    "de": {"title": "Auch als Android-App",
+           "text": "„Video Untertitel“ macht dasselbe auf dem Handy: Video und Stil wählen, fertige MP4 herunterladen.",
+           "top": "Jetzt bei", "name": "Google Play"},
+    "fr": {"title": "Aussi en app Android",
+           "text": "« Sous-titres vidéo » fait la même chose sur ton téléphone : choisis une vidéo et un style, puis télécharge un MP4 prêt.",
+           "top": "Disponible sur", "name": "Google Play"},
+    "es": {"title": "También como app para Android",
+           "text": "«Subtítulos vídeo» hace lo mismo desde el móvil: elige un vídeo y un estilo y descarga un MP4 listo.",
+           "top": "Disponible en", "name": "Google Play"},
+}
+
 LANG_NAME = {"bg": "Български", "en": "English", "de": "Deutsch", "fr": "Français", "es": "Español"}
 
 FREE = {
