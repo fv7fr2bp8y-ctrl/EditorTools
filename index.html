@@ -1548,7 +1548,7 @@ if (SUBS_APP) {
   fileInput.accept = 'video/*';
   document.getElementById('burn-style').value = 'reels';
   const mark = document.querySelector('.brand-mark img');
-  mark.src = '/icons/subs-192.png'; mark.alt = '';
+  mark.src = '/icons/subs-192.png?v=2'; mark.alt = '';
   document.querySelectorAll('.subs-style').forEach(b => b.addEventListener('click', () => {
     document.getElementById('burn-style').value = b.dataset.style;
     document.querySelectorAll('.subs-style').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
