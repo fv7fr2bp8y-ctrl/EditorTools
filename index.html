@@ -451,7 +451,7 @@
   }
   html.app-subs #tools-anchor, html.app-subs #free-tts-anchor, html.app-subs #scroll-tts-btn,
   html.app-subs [data-sample], html.app-subs .mic-divider, html.app-subs #mic-btn,
-  html.app-subs .dz-chip:nth-child(n+4), html.app-subs #pro-card, html.app-subs #read-all-btn, html.app-subs .play-badge, html.app-subs #footer-links { display: none !important; }
+  html.app-subs .coffee-btn, html.in-app .coffee-btn, html.app-subs .dz-chip:nth-child(n+4), html.app-subs #pro-card, html.app-subs #read-all-btn, html.app-subs .play-badge, html.app-subs #footer-links { display: none !important; }
 
   /* "Субтитри за видео" app (/?app=subs): own colours, a simpler screen */
   .subs-steps, .subs-styles { display: none; }
@@ -763,7 +763,7 @@
       <span class="play-badge-text"><span class="play-badge-top">Вземи го от</span><span class="play-badge-name">Google Play</span></span>
     </a>
     <p class="footer-meta footer-links" id="footer-links"><a href="/bg/audio-v-tekst">Аудио в текст</a> · <a href="/bg/subtitri-ot-video">Субтитри от видео</a> · <a href="/bg/tekst-v-govor">Озвучаване на текст</a> · <a href="/bg/video-sas-subtitri">Видео със субтитри</a></p>
-    <p class="footer-meta">© 2026 EditorTools. <span id="footer-rights">Всички права запазени.</span> · <a href="mailto:support@editortools.online">support@editortools.online</a> · <a href="/privacy.html">Поверителност</a> · <a href="#" onclick="etConsentOpen();return false">Бисквитки</a></p>
+    <p class="footer-meta">© 2026 EditorTools. <span id="footer-rights">Всички права запазени.</span> · <a href="mailto:support@editortools.online">support@editortools.online</a> · <a href="/privacy.html" id="footer-privacy">Поверителност</a> · <a href="#" id="footer-cookies" onclick="etConsentOpen();return false">Бисквитки</a></p>
   </footer>
 </div>
 
@@ -857,6 +857,9 @@ const I18N = {
     freeNote: "3 транскрипции и 3 озвучавания на ден безплатно, без регистрация. Примерите не се броят.",
     footerDesc: 'EditorTools помага да превърнеш аудио и видео в текст бързо и лесно — с транскрипция и генериране на глас на едно място.',
     footerRights: 'Всички права запазени.',
+    footerPrivacy: 'Поверителност',
+    footerCookies: 'Бисквитки',
+    subsFooter: '„Субтитри за видео“ от EditorTools: субтитри от речта, вградени във видеото.',
     listenTitle: 'Чуй',
     progUploading: 'Качване...',
     progLoadingModel: 'Зареждане на модел...',
@@ -962,6 +965,9 @@ const I18N = {
     freeNote: "3 free transcriptions and 3 voiceovers a day, no sign-up. The samples don't count.",
     footerDesc: 'EditorTools helps you turn audio and video into text quickly and easily — with transcription and voice generation in one place.',
     footerRights: 'All rights reserved.',
+    footerPrivacy: 'Privacy',
+    footerCookies: 'Cookies',
+    subsFooter: 'Video Subtitles by EditorTools: subtitles from speech, burned into your video.',
     listenTitle: 'Listen',
     progUploading: 'Uploading...',
     progLoadingModel: 'Loading model...',
@@ -1067,6 +1073,9 @@ const I18N = {
     freeNote: "3 kostenlose Transkriptionen und 3 Sprachausgaben pro Tag, ohne Anmeldung. Die Beispiele zählen nicht.",
     footerDesc: 'EditorTools hilft dir, Audio und Video schnell und einfach in Text zu verwandeln — mit Transkription und Sprachgenerierung an einem Ort.',
     footerRights: 'Alle Rechte vorbehalten.',
+    footerPrivacy: 'Datenschutz',
+    footerCookies: 'Cookies',
+    subsFooter: 'Video Untertitel von EditorTools: Untertitel aus Sprache, direkt ins Video eingebrannt.',
     listenTitle: 'Anhören',
     progUploading: 'Wird hochgeladen...',
     progLoadingModel: 'Modell wird geladen...',
@@ -1172,6 +1181,9 @@ const I18N = {
     freeNote: "3 transcriptions et 3 voix gratuites par jour, sans inscription. Les exemples ne comptent pas.",
     footerDesc: 'EditorTools t\'aide à transformer audio et vidéo en texte rapidement et facilement — transcription et génération vocale au même endroit.',
     footerRights: 'Tous droits réservés.',
+    footerPrivacy: 'Confidentialité',
+    footerCookies: 'Cookies',
+    subsFooter: 'Sous-titres vidéo par EditorTools : sous-titres depuis la voix, incrustés dans la vidéo.',
     listenTitle: 'Écouter',
     progUploading: 'Téléversement...',
     progLoadingModel: 'Chargement du modèle...',
@@ -1277,6 +1289,9 @@ const I18N = {
     freeNote: "3 transcripciones y 3 locuciones gratis al día, sin registro. Los ejemplos no cuentan.",
     footerDesc: 'EditorTools te ayuda a convertir audio y vídeo en texto de forma rápida y sencilla — con transcripción y generación de voz en un solo lugar.',
     footerRights: 'Todos los derechos reservados.',
+    footerPrivacy: 'Privacidad',
+    footerCookies: 'Cookies',
+    subsFooter: 'Subtítulos vídeo de EditorTools: subtítulos de la voz, incrustados en el vídeo.',
     listenTitle: 'Escuchar',
     progUploading: 'Subiendo...',
     progLoadingModel: 'Cargando modelo...',
@@ -1388,7 +1403,9 @@ function applyI18n() {
   document.getElementById('stat-label-count').textContent = t('statCount');
   document.getElementById('free-tts-title-text').textContent = t('freeTtsTitle');
   document.getElementById('free-text').placeholder = t('freeTextPlaceholder');
-  document.getElementById('footer-desc').textContent = t('footerDesc');
+  document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : 'footerDesc');
+  document.getElementById('footer-privacy').textContent = t('footerPrivacy');
+  document.getElementById('footer-cookies').textContent = t('footerCookies');
   document.getElementById('footer-rights').textContent = t('footerRights');
   renderFooterLinks();
   document.getElementById('mic-divider-text').textContent = t('micDividerText');
@@ -2414,6 +2431,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   // Inside the Google Play app (TWA) web payments are not allowed: hide Pro there.
   try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('et-in-app', '1'); } catch (e) {}
   const inApp = (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
+  if (inApp) document.documentElement.classList.add('in-app');
 
   let state = { active: false, period_end: 0 };
   const token = () => store.get(PRO_KEY) || '';
