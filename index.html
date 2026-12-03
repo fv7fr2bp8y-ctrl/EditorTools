@@ -1767,9 +1767,17 @@ btn.addEventListener('click', async () => {
     if (!gotFirst) { progLabel.textContent = t('slowStart'); track('slow_start', runKind); }
   }, 8000);
 
-  const es = new EventSource(`/stream/${job_id}`);
-  es.onmessage = e => {
+  // Long files: phones drop quiet connections. Reconnect and continue from the segments we have.
+  let es, drops = 0;
+  const connect = () => {
+    es = new EventSource(`/stream/${job_id}?start=${segments.length}`);
+    es.onmessage = onMsg;
+    es.onerror = onErr;
+  };
+  const onMsg = e => {
     const msg = JSON.parse(e.data);
+    drops = 0;
+    if (msg.info && msg.info.duration && !msg.done) totalDuration = msg.info.duration;
     if (msg.segment || msg.done) { gotFirst = true; clearTimeout(slowTimer); }
     if (msg.segment) {
       segments.push(msg.segment);
@@ -1810,15 +1818,17 @@ btn.addEventListener('click', async () => {
       }
     }
   };
-  es.onerror = () => {
-    clearTimeout(slowTimer);
+  const onErr = () => {
     es.close();
+    if (++drops <= 5) { setTimeout(connect, 2000 * drops); return; }
+    clearTimeout(slowTimer);
     skeletonWrap.classList.remove('show');
     emptyState.style.display = 'flex';
     progLabel.textContent = t('progConnError');
     btn.disabled = false;
     btn.textContent = t('btnTranscribe');
   };
+  connect();
 });
 
 /* ---------- Copy / Download ---------- */

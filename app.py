@@ -5,6 +5,7 @@ import struct
 import asyncio
 import tempfile
 import threading
+import time
 import re
 import sqlite3
 import hashlib
@@ -400,8 +401,12 @@ async def transcribe(
         cached = sample_results[sample_key]
         os.unlink(audio_path)
         jobs[job_id] = {"segments": list(cached["segments"]), "done": True, "error": None,
-                        "info": dict(cached["info"])}
+                        "info": dict(cached["info"]), "finished": time.time()}
         return {"job_id": job_id}
+    now = time.time()
+    for jid, j in list(jobs.items()):
+        if j.get("finished") and now - j["finished"] > 600:
+            jobs.pop(jid, None)
     jobs[job_id] = {"segments": [], "done": False, "error": None, "info": {}}
     t = threading.Thread(
         target=run_transcription,
@@ -413,35 +418,50 @@ async def transcribe(
 
 
 @app.get("/stream/{job_id}")
-async def stream(job_id: str):
+async def stream(job_id: str, start: int = 0):
     if job_id not in jobs:
         return {"error": "Not found"}
 
+    # Long files: the phone may drop the connection. The page reconnects with ?start=N
+    # (segments it already has), so a finished job is kept a few minutes for that.
     async def event_gen():
-        sent = 0
+        sent = max(0, start)
+        info_sent = False
+        quiet = 0.0
         while True:
             job = jobs.get(job_id)
             if not job:
                 yield f"data: {json.dumps({'error': 'job not found'})}\n\n"
                 break
 
+            if not info_sent and job.get("info"):
+                # Duration first, so the page can show real progress.
+                yield f"data: {json.dumps({'info': job['info']})}\n\n"
+                info_sent = True
+
             segs = job["segments"]
             while sent < len(segs):
                 yield f"data: {json.dumps({'segment': segs[sent]})}\n\n"
                 sent += 1
+                quiet = 0.0
 
             if job["done"]:
                 payload = {"done": True, "info": job.get("info", {})}
                 if job["error"]:
                     payload["error"] = job["error"]
                 yield f"data: {json.dumps(payload)}\n\n"
-                # clean up
-                del jobs[job_id]
+                job.setdefault("finished", time.time())
                 break
 
             await asyncio.sleep(0.3)
+            quiet += 0.3
+            if quiet >= 15:
+                # Keep phones and proxies from closing a silent connection.
+                yield ": ping\n\n"
+                quiet = 0.0
 
-    return StreamingResponse(event_gen(), media_type="text/event-stream")
+    return StreamingResponse(event_gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 def pcm_to_wav(pcm: bytes, rate: int) -> bytes:
