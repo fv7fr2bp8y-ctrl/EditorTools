@@ -42,7 +42,7 @@ PRO_TRANSCRIBE_LIMIT = 100
 PRO_TTS_LIMIT = 100
 DAILY_BURN_LIMIT = 1     # videos with burned-in subtitles per day, free
 PRO_BURN_LIMIT = 20
-DAILY_CONVERT_LIMIT = 3   # video to MP3, compressed video or clean audio per day, free
+DAILY_CONVERT_LIMIT = 3   # conversions per day, free: MP3, compress, clean audio, no pauses
 PRO_CONVERT_LIMIT = 50
 QUOTA_LIMITS = {  # kind: (free per day, Pro per day)
     "transcribe": (DAILY_TRANSCRIBE_LIMIT, PRO_TRANSCRIBE_LIMIT),

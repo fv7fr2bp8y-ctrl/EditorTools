@@ -380,6 +380,7 @@
   .clean-ab { display: flex; gap: 12px; flex-wrap: wrap; }
   .clean-ab label { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
   .clean-ab audio { width: 100%; height: 40px; }
+  #pause-view { display: none; width: 100%; max-height: 420px; border-radius: 12px; background: #000; }
   .tools-hint { font-size: 13px; color: var(--et-muted-2); }
   .tools-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .tools-pick { cursor: pointer; }
@@ -754,6 +755,7 @@
       <button class="tab-btn active" data-tool="mp3" id="tool-tab-mp3">Видео в MP3</button>
       <button class="tab-btn" data-tool="compress" id="tool-tab-compress">Компресирай видео</button>
       <button class="tab-btn" data-tool="clean" id="tool-tab-clean">Чист звук</button>
+      <button class="tab-btn" data-tool="pauses" id="tool-tab-pauses">Без паузи</button>
     </div>
     <div class="tools-hint" id="tool-hint"></div>
     <div class="tools-row">
@@ -774,6 +776,7 @@
       <label><span id="clean-before-label">Преди</span><audio controls preload="metadata" id="clean-before"></audio></label>
       <label><span id="clean-after-label">След</span><audio controls preload="metadata" id="clean-after"></audio></label>
     </div>
+    <video id="pause-view" controls playsinline preload="metadata"></video>
     <div id="clean-note"></div>
   </div>
 
@@ -899,6 +902,15 @@ const I18N = {
     cleanAfter: 'След',
     cleanShorter: 'По-кратко с',
     cleanTooBig: 'Видеото е над 300 MB. Избери „само MP3“ или по-малък файл.',
+    toolPauses: 'Без паузи',
+    toolHintPauses: 'Изрязва мълчанието от видео или запис, в който някой говори. Видео до 15 минути и 300 MB. Ако отзад има музика или силен шум, паузите може да не се открият.',
+    pausePace: 'Темпо',
+    paceNatural: 'Естествено',
+    paceFast: 'Бързо, за Reels и TikTok',
+    pauseCount: 'Махнати паузи',
+    pauseNone: 'Няма дълги паузи за махане.',
+    pauseRules: 'Видеото трябва да е до 15 минути и да има звук.',
+    pauseTooBig: 'Видеото е над 300 MB. Избери по-малък файл.',
     toolPick: 'Избери файл',
     toolNoFile: 'Няма избран файл',
     mp3Quality: 'Качество',
@@ -1016,6 +1028,15 @@ const I18N = {
     cleanAfter: 'After',
     cleanShorter: 'Shorter by',
     cleanTooBig: 'The video is over 300 MB. Choose “MP3 only” or a smaller file.',
+    toolPauses: 'No pauses',
+    toolHintPauses: 'Cuts the silence out of a video or recording where someone is talking. Video up to 15 minutes and 300 MB. With music or loud noise behind the voice, pauses may not be found.',
+    pausePace: 'Pace',
+    paceNatural: 'Natural',
+    paceFast: 'Fast, for Reels and TikTok',
+    pauseCount: 'Pauses removed',
+    pauseNone: 'There are no long pauses to remove.',
+    pauseRules: 'The video must be up to 15 minutes long and have sound.',
+    pauseTooBig: 'The video is over 300 MB. Choose a smaller file.',
     toolPick: 'Choose file',
     toolNoFile: 'No file chosen',
     mp3Quality: 'Quality',
@@ -1133,6 +1154,15 @@ const I18N = {
     cleanAfter: 'Nachher',
     cleanShorter: 'Kürzer um',
     cleanTooBig: 'Das Video ist größer als 300 MB. Wähle „nur MP3“ oder eine kleinere Datei.',
+    toolPauses: 'Ohne Pausen',
+    toolHintPauses: 'Schneidet die Stille aus einem Video oder einer Aufnahme, in der jemand spricht. Video bis 15 Minuten und 300 MB. Bei Musik oder lautem Rauschen im Hintergrund werden Pausen eventuell nicht erkannt.',
+    pausePace: 'Tempo',
+    paceNatural: 'Natürlich',
+    paceFast: 'Schnell, für Reels und TikTok',
+    pauseCount: 'Entfernte Pausen',
+    pauseNone: 'Es gibt keine langen Pausen zum Entfernen.',
+    pauseRules: 'Das Video darf höchstens 15 Minuten lang sein und muss Ton haben.',
+    pauseTooBig: 'Das Video ist größer als 300 MB. Wähle eine kleinere Datei.',
     toolPick: 'Datei wählen',
     toolNoFile: 'Keine Datei gewählt',
     mp3Quality: 'Qualität',
@@ -1250,6 +1280,15 @@ const I18N = {
     cleanAfter: 'Après',
     cleanShorter: 'Plus court de',
     cleanTooBig: 'La vidéo dépasse 300 Mo. Choisis « MP3 seul » ou un fichier plus petit.',
+    toolPauses: 'Sans pauses',
+    toolHintPauses: 'Coupe les silences d’une vidéo ou d’un enregistrement où quelqu’un parle. Vidéo jusqu’à 15 minutes et 300 Mo. Avec de la musique ou un bruit fort derrière la voix, les pauses peuvent ne pas être détectées.',
+    pausePace: 'Rythme',
+    paceNatural: 'Naturel',
+    paceFast: 'Rapide, pour Reels et TikTok',
+    pauseCount: 'Pauses supprimées',
+    pauseNone: 'Il n’y a pas de longues pauses à supprimer.',
+    pauseRules: 'La vidéo doit durer 15 minutes maximum et avoir du son.',
+    pauseTooBig: 'La vidéo dépasse 300 Mo. Choisis un fichier plus petit.',
     toolPick: 'Choisir un fichier',
     toolNoFile: 'Aucun fichier choisi',
     mp3Quality: 'Qualité',
@@ -1367,6 +1406,15 @@ const I18N = {
     cleanAfter: 'Después',
     cleanShorter: 'Más corto en',
     cleanTooBig: 'El vídeo supera los 300 MB. Elige «solo MP3» o un archivo más pequeño.',
+    toolPauses: 'Sin pausas',
+    toolHintPauses: 'Corta los silencios de un vídeo o una grabación donde alguien habla. Vídeo de hasta 15 minutos y 300 MB. Con música o mucho ruido detrás de la voz, puede que no se detecten las pausas.',
+    pausePace: 'Ritmo',
+    paceNatural: 'Natural',
+    paceFast: 'Rápido, para Reels y TikTok',
+    pauseCount: 'Pausas quitadas',
+    pauseNone: 'No hay pausas largas que quitar.',
+    pauseRules: 'El vídeo debe durar como máximo 15 minutos y tener sonido.',
+    pauseTooBig: 'El vídeo supera los 300 MB. Elige un archivo más pequeño.',
     toolPick: 'Elegir archivo',
     toolNoFile: 'Ningún archivo elegido',
     mp3Quality: 'Calidad',
@@ -2075,6 +2123,7 @@ let toolKind = CLEAN_APP ? 'clean' : 'mp3', toolFile = null;
 const TOOL_OPTS = {
   mp3: () => [['192', '192 kbps'], ['128', '128 kbps'], ['320', '320 kbps']],
   clean: () => [['keep', t('cleanKeep')], ['cut', t('cleanCut')]],
+  pauses: () => [['natural', t('paceNatural')], ['fast', t('paceFast')]],
   compress: () => [['medium', t('lvlMedium')], ['light', t('lvlLight')], ['strong', t('lvlStrong')]],
 };
 // In the app the result is picked with two big cards; the hidden select keeps the value.
@@ -2096,6 +2145,10 @@ if (CLEAN_APP) {
 }
 const CLEAN_MAX_VIDEO = 300 * 1048576;
 function hideCleanAB() {
+  const view = document.getElementById('pause-view');
+  view.pause();
+  view.removeAttribute('src');
+  view.style.display = 'none';
   document.getElementById('clean-ab').style.display = 'none';
   ['clean-before', 'clean-after'].forEach(id => {
     const a = document.getElementById(id);
@@ -2112,13 +2165,14 @@ function renderTools() {
   document.getElementById('tool-tab-mp3').textContent = t('toolMp3');
   document.getElementById('tool-tab-compress').textContent = t('toolCompress');
   document.getElementById('tool-tab-clean').textContent = t('toolClean');
+  document.getElementById('tool-tab-pauses').textContent = t('toolPauses');
   document.getElementById('clean-before-label').textContent = t('cleanBefore');
   document.getElementById('clean-after-label').textContent = t('cleanAfter');
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === toolKind));
-  document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean' }[toolKind]);
+  document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean', pauses: 'toolHintPauses' }[toolKind]);
   document.getElementById('tool-pick-label').textContent = t('toolPick');
   document.getElementById('tool-file-name').textContent = toolFile ? `${toolFile.name} · ${fmtMB(toolFile.size)}` : t('toolNoFile');
-  document.getElementById('tool-opt-label').textContent = t({ mp3: 'mp3Quality', compress: 'compressLevel', clean: 'cleanOpt' }[toolKind]);
+  document.getElementById('tool-opt-label').textContent = t({ mp3: 'mp3Quality', compress: 'compressLevel', clean: 'cleanOpt', pauses: 'pausePace' }[toolKind]);
   const sel = document.getElementById('tool-opt'), keep = sel.dataset.kind === toolKind ? sel.value : null;
   sel.innerHTML = '';
   TOOL_OPTS[toolKind]().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
@@ -2155,6 +2209,11 @@ document.getElementById('tool-run').addEventListener('click', async () => {
     status.textContent = '❌ ' + t('cleanTooBig');
     return;
   }
+  if (kind === 'pauses' && isVideoFile(file) && file.size > CLEAN_MAX_VIDEO) {
+    dl.style.display = 'none';
+    status.textContent = '❌ ' + t('pauseTooBig');
+    return;
+  }
   run.dataset.busy = '1'; run.disabled = true; dl.style.display = 'none';
   const done = msg => { status.textContent = msg || ''; run.dataset.busy = ''; renderTools(); };
   try {
@@ -2169,7 +2228,7 @@ document.getElementById('tool-run').addEventListener('click', async () => {
       fd.append('file', toolFile);
     }
     const res = await fetch('/convert', { method: 'POST', body: fd });
-    if (!res.ok) return done('❌ ' + errText(res.status, t('errRequestFailed')));
+    if (!res.ok) return done('❌ ' + errText(res.status, t(kind === 'pauses' && res.status === 400 ? 'pauseRules' : 'errRequestFailed')));
     const { job_id } = await res.json();
     track('try', kind);
     while (true) {
@@ -2177,6 +2236,7 @@ document.getElementById('tool-run').addEventListener('click', async () => {
       if (!st || st.status === 'error' || st.detail) return done('❌ ' + t('errRequestFailed'));
       if (st.status === 'queued') status.textContent = t('burnQueued');
       if (st.status === 'working') status.textContent = `${t('toolWorking')} ${st.progress || 0}%`;
+      if (st.status === 'done' && kind === 'pauses' && !st.cuts) return done(t('pauseNone'));
       if (st.status === 'done') {
         dl.href = `/burn/${job_id}/file`;
         dl.style.display = 'inline-flex';
@@ -2184,6 +2244,14 @@ document.getElementById('tool-run').addEventListener('click', async () => {
         markTried();
         let msg = fmtMB(st.size_out);
         if (kind === 'compress' && st.size_in > st.size_out) msg = `${fmtMB(st.size_in)} → ${fmtMB(st.size_out)} · ${t('toolSaved')} ${Math.round((1 - st.size_out / st.size_in) * 100)}%`;
+        if (kind === 'pauses') {
+          msg = `${t('pauseCount')}: ${st.cuts} · ${t('cleanShorter')} ${fmtTimer(Math.round(st.cut_sec))} · ${msg}`;
+          if (toolKind === 'pauses' && toolFile === file && isVideoFile(file)) {
+            const view = document.getElementById('pause-view');
+            view.src = dl.href;
+            view.style.display = 'block';
+          }
+        }
         if (kind === 'clean') {
           if (st.cut_sec >= 1) msg += ` · ${t('cleanShorter')} ${fmtTimer(Math.round(st.cut_sec))}`;
           if (toolKind === 'clean' && toolFile === file) {
@@ -2197,8 +2265,8 @@ document.getElementById('tool-run').addEventListener('click', async () => {
     }
   } catch (e) { done('❌ ' + (e.message || t('errRequestFailed'))); }
 });
-document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean' }[toolKind]));
-// /?tool=mp3, /?tool=compress or /?tool=clean opens that tool (links from SEO pages and the Play listing).
+document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean', pauses: 'no-pauses' }[toolKind]));
+// /?tool=mp3, /?tool=compress, /?tool=clean or /?tool=pauses opens that tool (links from SEO pages and the Play listing).
 (() => {
   const q = new URLSearchParams(location.search).get('tool');
   if (TOOL_OPTS[q] && !CLEAN_APP) {

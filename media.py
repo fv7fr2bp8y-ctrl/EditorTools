@@ -19,6 +19,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 
 import clean
+import pauses
 
 router = APIRouter()
 
@@ -297,7 +298,7 @@ async def burn_status(bid: str, wait: int = 0):
     until = time.monotonic() + min(max(wait, 0), 10)
     while b["status"] == "working" and time.monotonic() < until:  # waiting jobs do not hold a slot
         await asyncio.sleep(0.2)
-    return {k: b.get(k) for k in ("status", "progress", "error", "size_in", "size_out", "cut_sec")}
+    return {k: b.get(k) for k in ("status", "progress", "error", "size_in", "size_out", "cut_sec", "cuts")}
 
 
 @router.get("/burn/{bid}/file")
@@ -308,7 +309,7 @@ async def burn_file(bid: str):
     return FileResponse(b["out"], media_type=b.get("mime", "video/mp4"), filename=b["name"])
 
 
-# ---------- simple conversions: video to MP3, compress video, clean audio ----------
+# ---------- simple conversions: video to MP3, compress video, clean audio, no pauses ----------
 
 COMPRESS = {  # level: (crf, longest side)
     "light": (26, 1920),
@@ -318,6 +319,7 @@ COMPRESS = {  # level: (crf, longest side)
 MP3_RATES = {"128": "128k", "192": "192k", "320": "320k"}
 CONVERT_MAX_SEC = 60 * 60
 CLEAN_MAX_VIDEO_MB = 300  # the result is as big as the source and both sit in memory
+PAUSES_MAX_SEC = 15 * 60   # the picture is encoded again, which is slow
 
 
 def probe_any(path: str) -> dict:
@@ -399,6 +401,25 @@ def run_clean(cid: str, src: str, opt: str, info: dict, ext: str):
         _rm(src)
 
 
+def run_pauses(cid: str, src: str, opt: str, info: dict, ext: str):
+    job = burns[cid]
+    out = os.path.join(tempfile.mkdtemp(), "out" + ext)
+    try:
+        with _burn_slot:
+            job["status"] = "working"
+            res = pauses.cut_file(src, out, info, opt, lambda p: job.update(progress=p), BURN_TIMEOUT)
+            if res["cuts"]:  # otherwise there was nothing to cut and there is no file
+                job.update(out=out, size_in=os.path.getsize(src), size_out=os.path.getsize(out))
+            job.update(status="done", progress=100, **res)
+    except Exception as e:
+        job.update(status="error", error="Файлът не можа да се обработи.")
+        print("pauses error:", e)
+        _rm(out)
+    finally:
+        job["finished"] = time.time()
+        _rm(src)
+
+
 @router.post("/convert")
 async def convert(
     request: Request,
@@ -409,7 +430,7 @@ async def convert(
     file: UploadFile | None = File(None),
 ):
     _cleanup()
-    if kind not in ("mp3", "compress", "clean"):
+    if kind not in ("mp3", "compress", "clean", "pauses"):
         raise HTTPException(400, "Непознат инструмент")
     if upload_id:
         src = take_upload(upload_id)
@@ -421,13 +442,15 @@ async def convert(
         raise HTTPException(400, "Няма файл")
     try:
         info = probe_any(src)
-        if kind in ("mp3", "clean") and not info["audio"]:
+        if kind in ("mp3", "clean", "pauses") and not info["audio"]:
             raise HTTPException(400, "Във файла няма звук")
         if kind == "compress" and not info["video"]:
             raise HTTPException(400, "Във файла няма видео")
-        keep_video = kind == "clean" and info["video"] and option != "cut"
+        keep_video = info["video"] and (kind == "pauses" or kind == "clean" and option != "cut")
         if keep_video and os.path.getsize(src) > CLEAN_MAX_VIDEO_MB * 1024 * 1024:
             raise HTTPException(413, f"Видеото е по-голямо от {CLEAN_MAX_VIDEO_MB}MB")
+        if kind == "pauses" and keep_video and info["dur"] > PAUSES_MAX_SEC:
+            raise HTTPException(400, "Видеото е по-дълго от 15 минути.")
         if info["dur"] > CONVERT_MAX_SEC:
             raise HTTPException(400, "Файлът е по-дълъг от 60 минути.")
         check_quota(request, "convert")
@@ -442,11 +465,12 @@ async def convert(
     cid = uuid.uuid4().hex
     base = re.sub(r"[^\w.-]+", "-", Path(name).stem, flags=re.UNICODE).strip("-")[:60] or "file"
     out_name = f"{base}.mp3" if kind == "mp3" else f"{base}-compressed.mp4"
-    if kind == "clean":
+    if kind in ("clean", "pauses"):
         ext = ".mp4" if keep_video else ".mp3"
-        burns[cid] = {"status": "queued", "progress": 0, "name": f"{base}-clean{ext}",
+        run, label = (run_clean, "clean") if kind == "clean" else (run_pauses, "no-pauses")
+        burns[cid] = {"status": "queued", "progress": 0, "name": f"{base}-{label}{ext}",
                       "mime": "video/mp4" if keep_video else "audio/mpeg"}
-        threading.Thread(target=run_clean, args=(cid, src, option, info, ext), daemon=True).start()
+        threading.Thread(target=run, args=(cid, src, option, info, ext), daemon=True).start()
         return {"job_id": cid}
     burns[cid] = {"status": "queued", "progress": 0, "name": out_name,
                   "mime": "audio/mpeg" if kind == "mp3" else "video/mp4"}
