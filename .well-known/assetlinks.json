@@ -26,5 +26,17 @@
         "EE:15:96:B7:70:BE:8B:12:DC:41:86:AB:13:87:27:7F:58:8A:95:A4:E5:48:C7:58:AA:E7:BA:1D:E1:89:DE:8F"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.editortools.cleanaudio",
+      "sha256_cert_fingerprints": [
+        "38:5F:69:2B:27:43:66:35:C3:E4:11:4E:DA:B4:A1:95:8A:1B:A8:73:B0:97:4D:6C:A8:B3:59:89:CB:C7:F0:32"
+      ]
+    }
   }
 ]

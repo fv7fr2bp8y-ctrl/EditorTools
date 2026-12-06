@@ -18,6 +18,7 @@ NFFT, HOP = 2048, 512
 BLOCK = 940                # STFT frames in a block, about 10 s
 REDUCE_DB = 20             # how far down the noise goes; more starts to sound metallic
 TARGET_LUFS = -16.0
+SPEECH_DB = -20.0          # level of the voice before the final loudness step
 ENV = 480                  # samples in one loudness step (10 ms)
 PAUSE_MIN, PAUSE_KEEP = 0.8, 0.4   # pauses longer than this many seconds become this long
 
@@ -112,60 +113,87 @@ def speech_level(env: np.ndarray) -> float:
     return float(np.median(loud)) if len(loud) else -60.0
 
 
-def find_cuts(env: np.ndarray) -> list:
-    """Parts of long pauses to drop, as (start, end) in seconds."""
-    step = ENV / SR
-    smooth = np.sqrt(np.convolve(env.astype(np.float64) ** 2, np.ones(5) / 5, "same"))
-    db = _db(smooth)
+def active(env: np.ndarray) -> np.ndarray:
+    """True for the 10 ms steps where somebody speaks."""
+    db = _db(np.sqrt(np.convolve(env.astype(np.float64) ** 2, np.ones(5) / 5, "same")))
     speech = speech_level(env)
-    limit = max(speech - 35, min(float(np.percentile(db, 10)) + 8, speech - 22))
-    quiet = np.concatenate([[False], db < limit, [False]])
+    return db >= max(speech - 35, min(float(np.percentile(db, 10)) + 8, speech - 22))
+
+
+def find_cuts(talk: np.ndarray) -> list:
+    """Parts of long pauses to drop, as (start, end) in samples."""
+    quiet = np.concatenate([[False], ~talk, [False]])
     edge = np.flatnonzero(quiet[1:] != quiet[:-1])
-    cuts = []
-    for a, b in zip(edge[::2], edge[1::2]):
-        if (b - a) * step > PAUSE_MIN:
-            cuts.append((a * step + PAUSE_KEEP / 2, b * step - PAUSE_KEEP / 2))
-    return cuts
+    keep = int(PAUSE_KEEP / 2 * SR)
+    return [(int(a) * ENV + keep, int(b) * ENV - keep) for a, b in zip(edge[::2], edge[1::2])
+            if (b - a) * ENV > PAUSE_MIN * SR]
 
 
-def _run(args, deadline, log="error"):
-    r = subprocess.run([*_FF, "-loglevel", log, *args], capture_output=True, text=True, errors="replace",
+def level_gain(env: np.ndarray, talk: np.ndarray) -> np.ndarray:
+    """Gain for each 10 ms step that brings speech to one level. Only speech is measured,
+    so the voice does not fade next to a pause; pauses take the gain of the speech around them."""
+    if not talk.any():
+        return np.ones(len(env), np.float32)
+
+    def smooth(x, n):  # two box filters, close to a bell curve
+        for _ in range(2):
+            c = np.concatenate([[0.0], np.cumsum(np.pad(x, (n // 2, n - n // 2 - 1)))])
+            x = c[n:] - c[:-n]
+        return x
+    power, weight = np.where(talk, env.astype(np.float64) ** 2, 0), talk.astype(np.float64)
+    n = 120  # 1.2 s twice
+    w = smooth(weight, n)
+    ok = w > n * 5  # at least a little speech nearby
+    if not ok.any():
+        ok = w >= w.max()
+    level = 10 * np.log10(np.maximum(smooth(power, n)[ok] / w[ok], 1e-12))
+    mid = speech_level(env)
+    db = SPEECH_DB - mid + np.clip(mid - level, -15, 15) * 0.9
+    db = np.interp(np.arange(len(env)), np.flatnonzero(ok), np.minimum(db, 40))
+    return (10 ** (db / 20)).astype(np.float32)
+
+
+def _run(args, deadline):
+    r = subprocess.run([*_FF, "-loglevel", "error", *args], capture_output=True, text=True, errors="replace",
                        timeout=max(1, deadline - time.time()))
     if r.returncode:
         raise RuntimeError(r.stderr[-300:])
-    return r.stderr
 
 
-def _cut_to_mp3(src, af, cuts, out, deadline):
-    """Cuts here and not with aselect: ffmpeg refuses an expression with hundreds of cuts."""
-    dec = subprocess.Popen([*_FF, "-loglevel", "quiet", "-i", src, "-af", af, "-ac", "1", "-ar", str(SR),
-                            "-f", "s16le", "pipe:1"], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(["ffmpeg", "-y", "-hide_banner", "-loglevel", "quiet", "-f", "s16le", "-ar", str(SR),
-                            "-ac", "1", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "128k", out],
-                           stdin=subprocess.PIPE)
-    try:
-        pos = 0
-        for a, b in [*cuts, (None, None)]:
-            end = None if a is None else int(a * SR)
-            while end is None or pos < end:  # keep up to the cut
-                n = SR * 10 if end is None else min(SR * 10, end - pos)
-                raw = dec.stdout.read(n * 2)
-                if not raw:
-                    break
+def _level(src, dst, gain, cuts, deadline) -> float:
+    """Applies the gain and drops the cuts. Returns the loudness of the result in LUFS."""
+    dec = subprocess.Popen([*_FF, "-loglevel", "quiet", "-i", src, "-f", "f32le", "pipe:1"], stdout=subprocess.PIPE)
+    with tempfile.TemporaryFile() as log:
+        enc = subprocess.Popen(["ffmpeg", "-y", "-hide_banner", "-nostats", "-f", "f32le", "-ar", str(SR), "-ac", "1",
+                                "-i", "pipe:0", "-af", "volume=-12dB,ebur128=framelog=quiet", "-sample_fmt", "s32", dst],
+                               stdin=subprocess.PIPE, stderr=log)
+        try:
+            pos, at, steps = 0, 0, (np.arange(len(gain)) + 0.5) * ENV
+            while raw := dec.stdout.read(SR * 40):
                 if time.time() > deadline:
                     raise TimeoutError("clean timeout")
-                enc.stdin.write(raw)
-                pos += len(raw) // 2
-            if b is not None and pos >= end:
-                pos += len(dec.stdout.read((int(b * SR) - pos) * 2)) // 2
-        enc.stdin.close()
-        if dec.wait() or enc.wait():
-            raise RuntimeError("cutting failed")
-    finally:
-        for p in (dec, enc):
-            if p.poll() is None:
-                p.kill()
-                p.wait()
+                x = np.frombuffer(raw, "<f4")
+                a, b = max(0, pos // ENV - 1), (pos + len(x)) // ENV + 2
+                g = np.interp(np.arange(pos, pos + len(x)), steps[a:b], gain[a:b]) if a < len(gain) else gain[-1]
+                keep = np.ones(len(x), bool)
+                while at < len(cuts) and cuts[at][0] < pos + len(x):
+                    keep[max(0, cuts[at][0] - pos):max(0, cuts[at][1] - pos)] = False
+                    if cuts[at][1] > pos + len(x):
+                        break  # goes on in the next piece
+                    at += 1
+                enc.stdin.write((x * g)[keep].astype("<f4").tobytes())
+                pos += len(x)
+            enc.stdin.close()
+            if dec.wait() or enc.wait():
+                raise RuntimeError("levelling failed")
+        finally:
+            for p in (dec, enc):
+                if p.poll() is None:
+                    p.kill()
+                    p.wait()
+        log.seek(0)
+        m = re.findall(r"I:\s+(-?[\d.]+) LUFS", log.read().decode(errors="replace"))
+    return float(m[-1]) if m else -70.0
 
 
 def clean_file(src: str, out: str, info: dict, cut: bool, progress, timeout: int) -> dict:
@@ -173,6 +201,7 @@ def clean_file(src: str, out: str, info: dict, cut: bool, progress, timeout: int
     deadline = time.time() + timeout
     fd, tmp = tempfile.mkstemp(suffix=".flac")
     os.close(fd)
+    tmp2 = tmp[:-5] + "-level.flac"
     dec = enc = None
     try:
         # first_pts=0 keeps sound and picture in step when the sound starts later
@@ -208,23 +237,18 @@ def clean_file(src: str, out: str, info: dict, cut: bool, progress, timeout: int
             raise RuntimeError("audio could not be decoded")
         env = np.concatenate(env)
 
-        # Bring speech to a known level, then even it out. Parts far below speech are not raised.
-        pre = min(40.0, -22 - speech_level(env))
-        af = f"volume={pre:.2f}dB,dynaudnorm=f=300:g=15:p=0.7:m=4:t=0.04"
-        log = _run(["-i", tmp, "-af", af + ",ebur128=framelog=quiet", "-f", "null", "-"], deadline, "info")
-        m = re.findall(r"I:\s+(-?[\d.]+) LUFS", log)
-        lufs = float(m[-1]) if m else -70.0
-        gain = min(12.0, TARGET_LUFS - lufs) if lufs > -69 else 0.0
-        af += f",volume={gain:.2f}dB,alimiter=limit=0.84:level=0:latency=1"
-        progress(88)
+        talk = active(env)
+        cuts = find_cuts(talk) if cut else []
+        lufs = _level(tmp, tmp2, level_gain(env, talk), cuts, deadline)
+        gain = min(24.0, TARGET_LUFS - lufs) if lufs > -69 else 12.0
+        af = f"volume={gain:.2f}dB,alimiter=limit=0.84:level=0:latency=1"
+        os.truncate(tmp, 0)  # free the memory before the last step
+        progress(90)
 
-        cuts = find_cuts(env) if cut else []
-        if cuts:
-            _cut_to_mp3(tmp, af, cuts, out, deadline)
-        elif out.endswith(".mp3"):
-            _run(["-i", tmp, "-af", af, "-ar", "48000", "-c:a", "libmp3lame", "-b:a", "128k", out], deadline)
+        if out.endswith(".mp3"):
+            _run(["-i", tmp2, "-af", af, "-ar", "48000", "-c:a", "libmp3lame", "-b:a", "128k", out], deadline)
         else:
-            base = ["-i", src, "-i", tmp, "-map", "0:v:0", "-map", "1:a:0", "-af", af, "-ar", "48000",
+            base = ["-i", src, "-i", tmp2, "-map", "0:v:0", "-map", "1:a:0", "-af", af, "-ar", "48000",
                     "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"]
             copy = ["-c:v", "copy"] + (["-tag:v", "hvc1"] if info.get("vcodec") == "hevc" else [])
             if info.get("vcodec") in ("h264", "hevc"):
@@ -232,10 +256,12 @@ def clean_file(src: str, out: str, info: dict, cut: bool, progress, timeout: int
             else:  # other formats do not play everywhere inside MP4
                 _run([*base, "-vf", "scale='trunc(iw/2)*2':'trunc(ih/2)*2'", "-c:v", "libx264",
                       "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", out], deadline)
-        return {"cut_sec": round(float(sum(b - a for a, b in cuts)), 1)}
+        return {"cut_sec": round(sum(b - a for a, b in cuts) / SR, 1)}
     finally:
         for p in (dec, enc):
             if p and p.poll() is None:
                 p.kill()
                 p.wait()
-        os.unlink(tmp)
+        for p in (tmp, tmp2):
+            if os.path.exists(p):
+                os.unlink(p)

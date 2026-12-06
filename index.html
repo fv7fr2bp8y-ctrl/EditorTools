@@ -488,6 +488,37 @@
     text-shadow: 0 0 3px #000, 0 0 3px #000; }
   .sv-reels em { top: 56%; font-size: 14px; }
   .sv-classic em { bottom: 8px; font-size: 8px; font-weight: 600; }
+
+  /* "Чист звук" app (/?app=clean): only the Clean audio tool, own colours */
+  .clean-steps, .clean-cards, #clean-note { display: none; }
+  html.app-clean .app-card, html.app-clean #free-tts-anchor, html.app-clean #scroll-tts-btn, html.app-clean .coffee-btn,
+  html.app-clean #pro-card, html.app-clean .play-badge, html.app-clean #footer-links, html.app-clean .free-tts-title,
+  html.app-clean .tools-tabs, html.app-clean #tool-opt { display: none !important; }
+  html.app-clean [data-et-theme="dark"] {
+    --et-accent:#4FDDB0; --et-accent-2:#7DF2C6; --et-accent-ink:#B5F5DF;
+    --et-accent-soft:rgba(79,221,176,0.13); --et-accent-tint:rgba(79,221,176,0.18); --et-accent-border:rgba(79,221,176,0.36);
+  }
+  html.app-clean [data-et-theme="light"] {
+    --et-accent:#0B7A5C; --et-accent-2:#12936F; --et-accent-ink:#0A6149;
+    --et-accent-soft:#E7F8F2; --et-accent-tint:#DDF4EB; --et-accent-border:#BDE6D7;
+  }
+  html.app-clean .shell { max-width: 640px; }
+  html.app-clean .clean-steps { display: flex; gap: 8px; list-style: none; }
+  html.app-clean .clean-steps li { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
+  html.app-clean .clean-steps b { flex: none; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center;
+    background: var(--et-accent-soft); color: var(--et-accent); font-size: 12px; }
+  html.app-clean .tools-pick { width: 100%; min-height: 84px; justify-content: center; border: 2px dashed var(--et-accent-border);
+    border-radius: 16px; background: var(--et-accent-soft); font-size: 16px; }
+  html.app-clean .tools-file { max-width: 100%; }
+  html.app-clean .clean-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .clean-card { min-height: 60px; padding: 10px 12px; border-radius: 12px; text-align: left; cursor: pointer; border: 2px solid var(--et-border-strong);
+    background: var(--et-surface); color: var(--et-ink); font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+  .clean-card.on { border-color: var(--et-accent); background: var(--et-accent-soft); }
+  html.app-clean #tool-run { width: 100%; justify-content: center; min-height: 52px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700;
+    background: #4FDDB0; color: #10203A; }
+  html.app-clean #tool-run:disabled { background: var(--et-disabled); color: var(--et-muted); opacity: 1; }
+  html.app-clean #tool-dl { flex: 1; justify-content: center; min-height: 48px; border-radius: 14px; }
+  html.app-clean #clean-note { display: block; font-size: 12.5px; text-align: center; color: var(--et-muted-2); }
 </style>
 </head>
 <body data-et-theme="dark">
@@ -710,6 +741,11 @@
   </div>
 
   <div class="free-tts-card tools-card" id="tools-anchor">
+    <ol class="clean-steps">
+      <li><b>1</b><span id="clean-step-1"></span></li>
+      <li><b>2</b><span id="clean-step-2"></span></li>
+      <li><b>3</b><span id="clean-step-3"></span></li>
+    </ol>
     <div class="free-tts-title">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path></svg>
       <span id="tools-title">Още инструменти</span>
@@ -727,6 +763,7 @@
     <div class="tools-row">
       <span class="field-label" id="tool-opt-label">Качество</span>
       <select class="select-dd tools-opt" id="tool-opt"></select>
+      <div class="clean-cards" id="clean-cards" role="radiogroup" aria-labelledby="tool-opt-label"></div>
       <button class="toolbar-btn" id="tool-run" disabled>Започни</button>
     </div>
     <div class="tools-row">
@@ -737,6 +774,7 @@
       <label><span id="clean-before-label">Преди</span><audio controls preload="metadata" id="clean-before"></audio></label>
       <label><span id="clean-after-label">След</span><audio controls preload="metadata" id="clean-after"></audio></label>
     </div>
+    <div id="clean-note"></div>
   </div>
 
   <div class="free-tts-card" id="free-tts-anchor">
@@ -776,13 +814,19 @@
 </div>
 
 <script>
-// The "Субтитри за видео" Play app opens /?app=subs: one focused tool, video with burned-in subtitles.
-const SUBS_APP = (() => {
+// Play apps open the site in their own mode, one focused tool each:
+// /?app=subs "Субтитри за видео", /?app=clean "Чист звук".
+const APP_MODE = (() => {
+  const asked = new URLSearchParams(location.search).get('app');
+  const known = ['subs', 'clean'].includes(asked) ? asked : '';
   try {
-    if (new URLSearchParams(location.search).get('app') === 'subs') sessionStorage.setItem('et-app', 'subs');
-    return sessionStorage.getItem('et-app') === 'subs';
-  } catch (e) { return new URLSearchParams(location.search).get('app') === 'subs'; }
+    if (known) sessionStorage.setItem('et-app', known);
+    return sessionStorage.getItem('et-app') || '';
+  } catch (e) { return known; }
 })();
+const SUBS_APP = APP_MODE === 'subs';
+const CLEAN_APP = APP_MODE === 'clean';
+if (CLEAN_APP) document.documentElement.classList.add('app-clean');
 if (SUBS_APP) document.documentElement.classList.add('app-subs');
 /* ---------- I18N ---------- */
 const I18N = {
@@ -1392,12 +1436,23 @@ function detectDefaultUiLang() {
   const nav = (navigator.language || 'bg').slice(0, 2).toLowerCase();
   return I18N[nav] ? nav : 'bg';
 }
+const CLEAN_I18N = {
+  bg: { appBrand: "Чист звук", appStep1: "Избери запис", appStep2: "Изчисти", appStep3: "Чуй и изтегли", appPick: "Избери запис или видео", appRun: "Изчисти звука", appNote: "Безплатно: 3 файла на ден, без регистрация.", appFooter: "„Чист звук“ от EditorTools: по-малко шум и равен глас.", appLimit: "Дневният безплатен лимит е изчерпан. Опитай пак утре." },
+  en: { appBrand: "Clean Audio", appStep1: "Pick a recording", appStep2: "Clean it", appStep3: "Listen and save", appPick: "Choose a recording or video", appRun: "Clean the audio", appNote: "Free: 3 files a day, no sign-up.", appFooter: "Clean Audio by EditorTools: less noise, an even voice.", appLimit: "You have used today's free limit. Try again tomorrow." },
+  de: { appBrand: "Ton säubern", appStep1: "Aufnahme wählen", appStep2: "Säubern", appStep3: "Anhören und sichern", appPick: "Aufnahme oder Video wählen", appRun: "Ton säubern", appNote: "Kostenlos: 3 Dateien pro Tag, ohne Anmeldung.", appFooter: "Ton säubern von EditorTools: weniger Rauschen, gleichmäßige Stimme.", appLimit: "Das kostenlose Tageslimit ist aufgebraucht. Versuch es morgen wieder." },
+  fr: { appBrand: "Son propre", appStep1: "Choisis un audio", appStep2: "Nettoie", appStep3: "Écoute et télécharge", appPick: "Choisis un audio ou une vidéo", appRun: "Nettoyer le son", appNote: "Gratuit : 3 fichiers par jour, sans inscription.", appFooter: "Son propre par EditorTools : moins de bruit, une voix régulière.", appLimit: "La limite gratuite du jour est atteinte. Réessaie demain." },
+  es: { appBrand: "Audio limpio", appStep1: "Elige un audio", appStep2: "Límpialo", appStep3: "Escucha y descarga", appPick: "Elige un audio o un vídeo", appRun: "Limpiar el audio", appNote: "Gratis: 3 archivos al día, sin registro.", appFooter: "Audio limpio de EditorTools: menos ruido y una voz uniforme.", appLimit: "Has usado el límite gratuito de hoy. Vuelve mañana." },
+};
+Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l]));
 let currentUiLang = detectDefaultUiLang();
 function t(key) {
   if (SUBS_APP && key === 'btnTranscribe') key = 'subsBtn';
   if (SUBS_APP && key === 'btnTranscribeAgain') key = 'subsBtnAgain';
   if (SUBS_APP && key === 'emptyTitle') key = 'subsEmptyTitle';
   if (SUBS_APP && key === 'emptySub') key = 'subsEmptySub';
+  if (CLEAN_APP && key === 'toolPick') key = 'appPick';
+  if (CLEAN_APP && key === 'toolRun') key = 'appRun';
+  if (CLEAN_APP && key === 'errLimit') key = 'appLimit';
   return (I18N[currentUiLang] && I18N[currentUiLang][key]) || I18N.bg[key] || key;
 }
 
@@ -1456,7 +1511,7 @@ function applyI18n() {
   document.getElementById('stat-label-count').textContent = t('statCount');
   document.getElementById('free-tts-title-text').textContent = t('freeTtsTitle');
   document.getElementById('free-text').placeholder = t('freeTextPlaceholder');
-  document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : 'footerDesc');
+  document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : CLEAN_APP ? 'appFooter' : 'footerDesc');
   document.getElementById('footer-privacy').textContent = t('footerPrivacy');
   document.getElementById('footer-cookies').textContent = t('footerCookies');
   document.getElementById('footer-rights').textContent = t('footerRights');
@@ -1481,6 +1536,13 @@ function applyI18n() {
     document.getElementById('subs-card-classic').textContent = t('subsClassic');
     document.getElementById('dz-title').textContent = t('subsDz');
     document.getElementById('free-note').textContent = t('subsNote');
+  }
+  if (CLEAN_APP) {
+    document.title = t('appBrand');
+    document.querySelector('.brand-title').textContent = t('appBrand');
+    document.getElementById('brand-sub').textContent = t('subsBy');
+    [1, 2, 3].forEach(i => { document.getElementById('clean-step-' + i).textContent = t('appStep' + i); });
+    document.getElementById('clean-note').textContent = t('appNote');
   }
   // Prefill the text-to-speech box with an example (until the visitor types their own).
   const ft = document.getElementById('free-text');
@@ -2009,12 +2071,29 @@ burnBtn.addEventListener('click', async () => {
 burnDl.addEventListener('click', () => track('download', 'mp4'));
 
 /* ---------- More tools: video to MP3, compress video ---------- */
-let toolKind = 'mp3', toolFile = null;
+let toolKind = CLEAN_APP ? 'clean' : 'mp3', toolFile = null;
 const TOOL_OPTS = {
   mp3: () => [['192', '192 kbps'], ['128', '128 kbps'], ['320', '320 kbps']],
   clean: () => [['keep', t('cleanKeep')], ['cut', t('cleanCut')]],
   compress: () => [['medium', t('lvlMedium')], ['light', t('lvlLight')], ['strong', t('lvlStrong')]],
 };
+// In the app the result is picked with two big cards; the hidden select keeps the value.
+function renderCleanCards(sel) {
+  document.getElementById('clean-cards').replaceChildren(...[...sel.options].map(o => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'clean-card' + (o.value === sel.value ? ' on' : '');
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', o.value === sel.value);
+    b.textContent = o.textContent;
+    b.addEventListener('click', () => { sel.value = o.value; renderCleanCards(sel); });
+    return b;
+  }));
+}
+if (CLEAN_APP) {
+  const mark = document.querySelector('.brand-mark img');
+  mark.src = '/icons/clean-192.png'; mark.alt = '';
+}
 const CLEAN_MAX_VIDEO = 300 * 1048576;
 function hideCleanAB() {
   document.getElementById('clean-ab').style.display = 'none';
@@ -2045,6 +2124,7 @@ function renderTools() {
   TOOL_OPTS[toolKind]().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
   if (keep) sel.value = keep;
   sel.dataset.kind = toolKind;
+  if (CLEAN_APP) renderCleanCards(sel);
   const run = document.getElementById('tool-run');
   run.textContent = t('toolRun');
   run.disabled = !toolFile || run.dataset.busy === '1';
@@ -2121,7 +2201,7 @@ document.getElementById('tool-dl').addEventListener('click', () => track('downlo
 // /?tool=mp3, /?tool=compress or /?tool=clean opens that tool (links from SEO pages and the Play listing).
 (() => {
   const q = new URLSearchParams(location.search).get('tool');
-  if (TOOL_OPTS[q]) {
+  if (TOOL_OPTS[q] && !CLEAN_APP) {
     toolKind = q;
     setTimeout(() => document.getElementById('tools-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
   }
@@ -2538,7 +2618,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
                   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   // Inside the Google Play app (TWA) web payments are not allowed: hide Pro there.
   try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('et-in-app', '1'); } catch (e) {}
-  const inApp = (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
+  const inApp = CLEAN_APP || (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
   if (inApp) document.documentElement.classList.add('in-app');
 
   let state = { active: false, period_end: 0 };
