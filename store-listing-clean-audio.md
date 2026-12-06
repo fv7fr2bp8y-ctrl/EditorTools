@@ -134,7 +134,5 @@ Conviene saber:
 • El archivo se sube y se procesa en nuestro servidor, así que necesitas internet
 • Sin registro. Gratis: 3 archivos al día
 
-## Какво остава (с „да“ от Спас)
-1. Качване на сайта (режим `?app=clean`, икони, assetlinks).
-2. Ново приложение в Play Console, AAB, Play App Signing, декларации, текстове и картинки.
-3. SHA-256 от Play App Signing в `.well-known/assetlinks.json` и ново качване на сайта, преди приложението да излезе.
+## Състояние
+Изпратено към Google за преглед на 06.12.2026: версия 1.0.0, безплатно, 178 държави, 5 езика. След одобрение излиза само.
