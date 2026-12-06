@@ -35,6 +35,9 @@
       "namespace": "android_app",
       "package_name": "online.editortools.cleanaudio",
       "sha256_cert_fingerprints": [
+        "03:67:DF:CB:E5:CD:E1:07:46:87:64:6A:C6:B1:9D:13:CC:C0:5D:17:33:5F:D4:3E:A3:B4:DA:E5:B0:53:C6:EA",
+        "5D:F1:3D:6D:AF:1E:FE:A6:92:6D:50:D4:5E:E7:52:57:EA:ED:1E:F5:46:22:C6:4B:54:AD:68:BE:E8:35:96:D8",
+        "BD:7D:FE:8E:7C:B5:2A:6E:B8:FD:A5:77:A8:36:7A:AF:79:09:C4:C7:D4:12:8D:15:39:46:81:05:43:BB:93:81",
         "38:5F:69:2B:27:43:66:35:C3:E4:11:4E:DA:B4:A1:95:8A:1B:A8:73:B0:97:4D:6C:A8:B3:59:89:CB:C7:F0:32"
       ]
     }
