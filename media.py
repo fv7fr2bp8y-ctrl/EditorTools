@@ -17,6 +17,8 @@ from pathlib import Path
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 
+import clean
+
 router = APIRouter()
 
 # Set by app.py.
@@ -289,7 +291,7 @@ async def burn_status(bid: str):
     b = burns.get(bid)
     if not b:
         raise HTTPException(404, "Няма такова видео")
-    return {k: b.get(k) for k in ("status", "progress", "error", "size_in", "size_out")}
+    return {k: b.get(k) for k in ("status", "progress", "error", "size_in", "size_out", "cut_sec")}
 
 
 @router.get("/burn/{bid}/file")
@@ -300,7 +302,7 @@ async def burn_file(bid: str):
     return FileResponse(b["out"], media_type=b.get("mime", "video/mp4"), filename=b["name"])
 
 
-# ---------- simple conversions: video to MP3, compress video ----------
+# ---------- simple conversions: video to MP3, compress video, clean audio ----------
 
 COMPRESS = {  # level: (crf, longest side)
     "light": (26, 1920),
@@ -309,6 +311,7 @@ COMPRESS = {  # level: (crf, longest side)
 }
 MP3_RATES = {"128": "128k", "192": "192k", "320": "320k"}
 CONVERT_MAX_SEC = 60 * 60
+CLEAN_MAX_VIDEO_MB = 300  # the result is as big as the source and both sit in memory
 
 
 def probe_any(path: str) -> dict:
@@ -325,6 +328,7 @@ def probe_any(path: str) -> dict:
                   and not (s.get("disposition") or {}).get("attached_pic")), None)
     if video:
         info["video"] = True
+        info["vcodec"] = video.get("codec_name")
         info["w"], info["h"] = int(video.get("width") or 0), int(video.get("height") or 0)
     return info
 
@@ -371,6 +375,24 @@ def run_convert(cid: str, src: str, kind: str, opt: str, info: dict):
         _rm(src)
 
 
+def run_clean(cid: str, src: str, opt: str, info: dict, ext: str):
+    job = burns[cid]
+    out = os.path.join(tempfile.mkdtemp(), "out" + ext)
+    try:
+        with _burn_slot:
+            job["status"] = "working"
+            res = clean.clean_file(src, out, info, opt == "cut", lambda p: job.update(progress=p), BURN_TIMEOUT)
+            job.update(status="done", progress=100, out=out,
+                       size_in=os.path.getsize(src), size_out=os.path.getsize(out), **res)
+    except Exception as e:
+        job.update(status="error", error="Файлът не можа да се обработи.")
+        print("clean error:", e)
+        _rm(out)
+    finally:
+        job["finished"] = time.time()
+        _rm(src)
+
+
 @router.post("/convert")
 async def convert(
     request: Request,
@@ -381,7 +403,7 @@ async def convert(
     file: UploadFile | None = File(None),
 ):
     _cleanup()
-    if kind not in ("mp3", "compress"):
+    if kind not in ("mp3", "compress", "clean"):
         raise HTTPException(400, "Непознат инструмент")
     if upload_id:
         src = take_upload(upload_id)
@@ -393,10 +415,13 @@ async def convert(
         raise HTTPException(400, "Няма файл")
     try:
         info = probe_any(src)
-        if kind == "mp3" and not info["audio"]:
+        if kind in ("mp3", "clean") and not info["audio"]:
             raise HTTPException(400, "Във файла няма звук")
         if kind == "compress" and not info["video"]:
             raise HTTPException(400, "Във файла няма видео")
+        keep_video = kind == "clean" and info["video"] and option != "cut"
+        if keep_video and os.path.getsize(src) > CLEAN_MAX_VIDEO_MB * 1024 * 1024:
+            raise HTTPException(413, f"Видеото е по-голямо от {CLEAN_MAX_VIDEO_MB}MB")
         if info["dur"] > CONVERT_MAX_SEC:
             raise HTTPException(400, "Файлът е по-дълъг от 60 минути.")
         check_quota(request, "convert")
@@ -411,6 +436,12 @@ async def convert(
     cid = uuid.uuid4().hex
     base = re.sub(r"[^\w.-]+", "-", Path(name).stem, flags=re.UNICODE).strip("-")[:60] or "file"
     out_name = f"{base}.mp3" if kind == "mp3" else f"{base}-compressed.mp4"
+    if kind == "clean":
+        ext = ".mp4" if keep_video else ".mp3"
+        burns[cid] = {"status": "queued", "progress": 0, "name": f"{base}-clean{ext}",
+                      "mime": "video/mp4" if keep_video else "audio/mpeg"}
+        threading.Thread(target=run_clean, args=(cid, src, option, info, ext), daemon=True).start()
+        return {"job_id": cid}
     burns[cid] = {"status": "queued", "progress": 0, "name": out_name,
                   "mime": "audio/mpeg" if kind == "mp3" else "video/mp4"}
     threading.Thread(target=run_convert, args=(cid, src, kind, option, info), daemon=True).start()

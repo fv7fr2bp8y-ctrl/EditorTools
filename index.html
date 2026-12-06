@@ -376,7 +376,10 @@
     box-shadow: var(--et-shadow); padding: 24px; display: flex; flex-direction: column; gap: 14px;
   }
   .tools-card { margin-bottom: 16px; }
-  .tools-tabs { align-self: flex-start; }
+  .tools-tabs { align-self: flex-start; flex-wrap: wrap; max-width: 100%; }
+  .clean-ab { display: flex; gap: 12px; flex-wrap: wrap; }
+  .clean-ab label { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
+  .clean-ab audio { width: 100%; height: 40px; }
   .tools-hint { font-size: 13px; color: var(--et-muted-2); }
   .tools-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .tools-pick { cursor: pointer; }
@@ -714,6 +717,7 @@
     <div class="tab-group tools-tabs">
       <button class="tab-btn active" data-tool="mp3" id="tool-tab-mp3">Видео в MP3</button>
       <button class="tab-btn" data-tool="compress" id="tool-tab-compress">Компресирай видео</button>
+      <button class="tab-btn" data-tool="clean" id="tool-tab-clean">Чист звук</button>
     </div>
     <div class="tools-hint" id="tool-hint"></div>
     <div class="tools-row">
@@ -728,6 +732,10 @@
     <div class="tools-row">
       <span class="tools-status" id="tool-status"></span>
       <a class="invert-btn" id="tool-dl" style="display:none; text-decoration:none;" href="#"></a>
+    </div>
+    <div class="clean-ab" id="clean-ab" style="display:none;">
+      <label><span id="clean-before-label">Преди</span><audio controls preload="metadata" id="clean-before"></audio></label>
+      <label><span id="clean-after-label">След</span><audio controls preload="metadata" id="clean-after"></audio></label>
     </div>
   </div>
 
@@ -838,6 +846,15 @@ const I18N = {
     toolsTitle: 'Още инструменти',
     toolMp3: 'Видео в MP3',
     toolCompress: 'Компресирай видео',
+    toolClean: 'Чист звук',
+    toolHintClean: 'Намалява постоянния шум зад глас (вентилатор, бучене, съскане) и изравнява силата. За говор, не за музика. Звукът става моно.',
+    cleanOpt: 'Резултат',
+    cleanKeep: 'Чист звук, видеото си остава видео',
+    cleanCut: 'Чист звук с къси паузи (само MP3)',
+    cleanBefore: 'Преди',
+    cleanAfter: 'След',
+    cleanShorter: 'По-кратко с',
+    cleanTooBig: 'Видеото е над 300 MB. Избери „само MP3“ или по-малък файл.',
     toolPick: 'Избери файл',
     toolNoFile: 'Няма избран файл',
     mp3Quality: 'Качество',
@@ -946,6 +963,15 @@ const I18N = {
     toolsTitle: 'More tools',
     toolMp3: 'Video to MP3',
     toolCompress: 'Compress video',
+    toolClean: 'Clean audio',
+    toolHintClean: 'Reduces steady noise behind a voice (fan, hum, hiss) and evens out the volume. For speech, not music. The sound becomes mono.',
+    cleanOpt: 'Result',
+    cleanKeep: 'Clean audio, video stays video',
+    cleanCut: 'Clean audio with short pauses (MP3 only)',
+    cleanBefore: 'Before',
+    cleanAfter: 'After',
+    cleanShorter: 'Shorter by',
+    cleanTooBig: 'The video is over 300 MB. Choose “MP3 only” or a smaller file.',
     toolPick: 'Choose file',
     toolNoFile: 'No file chosen',
     mp3Quality: 'Quality',
@@ -1054,6 +1080,15 @@ const I18N = {
     toolsTitle: 'Weitere Tools',
     toolMp3: 'Video in MP3',
     toolCompress: 'Video komprimieren',
+    toolClean: 'Ton säubern',
+    toolHintClean: 'Verringert gleichmäßiges Rauschen hinter einer Stimme (Lüfter, Brummen, Zischen) und gleicht die Lautstärke an. Für Sprache, nicht für Musik. Der Ton wird mono.',
+    cleanOpt: 'Ergebnis',
+    cleanKeep: 'Sauberer Ton, Video bleibt Video',
+    cleanCut: 'Sauberer Ton mit kurzen Pausen (nur MP3)',
+    cleanBefore: 'Vorher',
+    cleanAfter: 'Nachher',
+    cleanShorter: 'Kürzer um',
+    cleanTooBig: 'Das Video ist größer als 300 MB. Wähle „nur MP3“ oder eine kleinere Datei.',
     toolPick: 'Datei wählen',
     toolNoFile: 'Keine Datei gewählt',
     mp3Quality: 'Qualität',
@@ -1162,6 +1197,15 @@ const I18N = {
     toolsTitle: 'Autres outils',
     toolMp3: 'Vidéo en MP3',
     toolCompress: 'Compresser une vidéo',
+    toolClean: 'Nettoyer le son',
+    toolHintClean: 'Réduit le bruit constant derrière une voix (ventilateur, ronflement, souffle) et égalise le volume. Pour la parole, pas pour la musique. Le son devient mono.',
+    cleanOpt: 'Résultat',
+    cleanKeep: 'Son propre, la vidéo reste une vidéo',
+    cleanCut: 'Son propre avec pauses courtes (MP3 seul)',
+    cleanBefore: 'Avant',
+    cleanAfter: 'Après',
+    cleanShorter: 'Plus court de',
+    cleanTooBig: 'La vidéo dépasse 300 Mo. Choisis « MP3 seul » ou un fichier plus petit.',
     toolPick: 'Choisir un fichier',
     toolNoFile: 'Aucun fichier choisi',
     mp3Quality: 'Qualité',
@@ -1270,6 +1314,15 @@ const I18N = {
     toolsTitle: 'Más herramientas',
     toolMp3: 'Vídeo a MP3',
     toolCompress: 'Comprimir vídeo',
+    toolClean: 'Limpiar audio',
+    toolHintClean: 'Reduce el ruido constante detrás de una voz (ventilador, zumbido, siseo) e iguala el volumen. Para voz, no para música. El sonido pasa a mono.',
+    cleanOpt: 'Resultado',
+    cleanKeep: 'Audio limpio, el vídeo sigue siendo vídeo',
+    cleanCut: 'Audio limpio con pausas cortas (solo MP3)',
+    cleanBefore: 'Antes',
+    cleanAfter: 'Después',
+    cleanShorter: 'Más corto en',
+    cleanTooBig: 'El vídeo supera los 300 MB. Elige «solo MP3» o un archivo más pequeño.',
     toolPick: 'Elegir archivo',
     toolNoFile: 'Ningún archivo elegido',
     mp3Quality: 'Calidad',
@@ -1945,18 +1998,34 @@ burnDl.addEventListener('click', () => track('download', 'mp4'));
 let toolKind = 'mp3', toolFile = null;
 const TOOL_OPTS = {
   mp3: () => [['192', '192 kbps'], ['128', '128 kbps'], ['320', '320 kbps']],
+  clean: () => [['keep', t('cleanKeep')], ['cut', t('cleanCut')]],
   compress: () => [['medium', t('lvlMedium')], ['light', t('lvlLight')], ['strong', t('lvlStrong')]],
 };
+const CLEAN_MAX_VIDEO = 300 * 1048576;
+function hideCleanAB() {
+  document.getElementById('clean-ab').style.display = 'none';
+  ['clean-before', 'clean-after'].forEach(id => {
+    const a = document.getElementById(id);
+    a.pause();
+    if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src);
+    a.removeAttribute('src');
+  });
+}
+['clean-before', 'clean-after'].forEach((id, i, ids) =>
+  document.getElementById(id).addEventListener('play', () => document.getElementById(ids[1 - i]).pause()));
 function fmtMB(n) { return (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB'; }
 function renderTools() {
   document.getElementById('tools-title').textContent = t('toolsTitle');
   document.getElementById('tool-tab-mp3').textContent = t('toolMp3');
   document.getElementById('tool-tab-compress').textContent = t('toolCompress');
+  document.getElementById('tool-tab-clean').textContent = t('toolClean');
+  document.getElementById('clean-before-label').textContent = t('cleanBefore');
+  document.getElementById('clean-after-label').textContent = t('cleanAfter');
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === toolKind));
-  document.getElementById('tool-hint').textContent = toolKind === 'mp3' ? t('toolHintMp3') : t('toolHintCompress');
+  document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean' }[toolKind]);
   document.getElementById('tool-pick-label').textContent = t('toolPick');
   document.getElementById('tool-file-name').textContent = toolFile ? `${toolFile.name} · ${fmtMB(toolFile.size)}` : t('toolNoFile');
-  document.getElementById('tool-opt-label').textContent = toolKind === 'mp3' ? t('mp3Quality') : t('compressLevel');
+  document.getElementById('tool-opt-label').textContent = t({ mp3: 'mp3Quality', compress: 'compressLevel', clean: 'cleanOpt' }[toolKind]);
   const sel = document.getElementById('tool-opt'), keep = sel.dataset.kind === toolKind ? sel.value : null;
   sel.innerHTML = '';
   TOOL_OPTS[toolKind]().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
@@ -1969,12 +2038,14 @@ function renderTools() {
 }
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
   toolKind = b.dataset.tool;
+  hideCleanAB();
   document.getElementById('tool-dl').style.display = 'none';
   document.getElementById('tool-status').textContent = '';
   renderTools();
 }));
 document.getElementById('tool-file').addEventListener('change', e => {
   toolFile = e.target.files[0] || null;
+  hideCleanAB();
   document.getElementById('tool-dl').style.display = 'none';
   document.getElementById('tool-status').textContent = '';
   if (toolFile) track('try', 'tool_selected:' + toolKind);
@@ -1983,13 +2054,19 @@ document.getElementById('tool-file').addEventListener('change', e => {
 document.getElementById('tool-run').addEventListener('click', async () => {
   if (!toolFile) return;
   const run = document.getElementById('tool-run'), status = document.getElementById('tool-status'), dl = document.getElementById('tool-dl');
-  const kind = toolKind;
+  const kind = toolKind, file = toolFile, option = document.getElementById('tool-opt').value;
+  hideCleanAB();
+  if (kind === 'clean' && option === 'keep' && isVideoFile(file) && file.size > CLEAN_MAX_VIDEO) {
+    dl.style.display = 'none';
+    status.textContent = '❌ ' + t('cleanTooBig');
+    return;
+  }
   run.dataset.busy = '1'; run.disabled = true; dl.style.display = 'none';
   const done = msg => { status.textContent = msg || ''; run.dataset.busy = ''; renderTools(); };
   try {
     const fd = new FormData();
     fd.append('kind', kind);
-    fd.append('option', document.getElementById('tool-opt').value);
+    fd.append('option', option);
     fd.append('name', toolFile.name || 'file');
     if (toolFile.size > BIG_FILE) {
       fd.append('upload_id', await uploadInPieces(toolFile, pct => { status.textContent = `${t('burnUploading')} ${pct}%`; }));
@@ -2014,16 +2091,24 @@ document.getElementById('tool-run').addEventListener('click', async () => {
         markTried();
         let msg = fmtMB(st.size_out);
         if (kind === 'compress' && st.size_in > st.size_out) msg = `${fmtMB(st.size_in)} → ${fmtMB(st.size_out)} · ${t('toolSaved')} ${Math.round((1 - st.size_out / st.size_in) * 100)}%`;
+        if (kind === 'clean') {
+          if (st.cut_sec >= 1) msg += ` · ${t('cleanShorter')} ${fmtTimer(Math.round(st.cut_sec))}`;
+          if (toolKind === 'clean' && toolFile === file) {
+            document.getElementById('clean-before').src = URL.createObjectURL(file);
+            document.getElementById('clean-after').src = dl.href;
+            document.getElementById('clean-ab').style.display = '';
+          }
+        }
         return done(msg);
       }
     }
   } catch (e) { done('❌ ' + (e.message || t('errRequestFailed'))); }
 });
-document.getElementById('tool-dl').addEventListener('click', () => track('download', toolKind === 'mp3' ? 'mp3' : 'mp4-compressed'));
-// /?tool=mp3 or /?tool=compress opens that tool (links from SEO pages and the Play listing).
+document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean' }[toolKind]));
+// /?tool=mp3, /?tool=compress or /?tool=clean opens that tool (links from SEO pages and the Play listing).
 (() => {
   const q = new URLSearchParams(location.search).get('tool');
-  if (q === 'mp3' || q === 'compress') {
+  if (TOOL_OPTS[q]) {
     toolKind = q;
     setTimeout(() => document.getElementById('tools-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
   }
