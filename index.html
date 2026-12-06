@@ -1941,6 +1941,21 @@ async function uploadInPieces(file, onProgress) {
 }
 
 /* ---------- Video with burned-in subtitles ---------- */
+// The request stays open while the server works: Cloud Run slows the work down without one.
+// A dropped connection is tried again a few times before we give up.
+async function jobStatus(id) {
+  for (let tries = 0; tries < 6; tries++) {
+    await new Promise(ok => setTimeout(ok, tries ? 1500 * tries : jobStatus.working === id ? 50 : 1000));
+    try {
+      const r = await fetch(`/burn/${id}?wait=3`);
+      if (r.status === 429 || r.status >= 500) continue;
+      const st = await r.json();
+      jobStatus.working = st.status === 'working' ? id : null;
+      return st;
+    } catch (e) { /* try again */ }
+  }
+  return null;
+}
 const burnBar = document.getElementById('burn-bar');
 const burnBtn = document.getElementById('burn-btn');
 const burnStatus = document.getElementById('burn-status');
@@ -1976,8 +1991,7 @@ burnBtn.addEventListener('click', async () => {
     const { burn_id } = await res.json();
     track('try', 'burn');
     while (true) {
-      await new Promise(ok => setTimeout(ok, 1500));
-      const st = await fetch(`/burn/${burn_id}`).then(r => r.json()).catch(() => null);
+      const st = await jobStatus(burn_id);
       if (!st || st.status === 'error' || st.detail) return fail(t('burnError'));
       if (st.status === 'queued') burnStatus.textContent = t('burnQueued');
       if (st.status === 'working') burnStatus.textContent = `${t('burnWorking')} ${st.progress || 0}%`;
@@ -2079,8 +2093,7 @@ document.getElementById('tool-run').addEventListener('click', async () => {
     const { job_id } = await res.json();
     track('try', kind);
     while (true) {
-      await new Promise(ok => setTimeout(ok, 1200));
-      const st = await fetch(`/burn/${job_id}`).then(r => r.json()).catch(() => null);
+      const st = await jobStatus(job_id);
       if (!st || st.status === 'error' || st.detail) return done('❌ ' + t('errRequestFailed'));
       if (st.status === 'queued') status.textContent = t('burnQueued');
       if (st.status === 'working') status.textContent = `${t('toolWorking')} ${st.progress || 0}%`;

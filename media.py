@@ -4,6 +4,7 @@ Cloud Run accepts at most 32 MB per request, so the page sends big files to
 /upload in 8 MB pieces and then names the upload in /transcribe or /burn.
 The service runs as a single instance, so uploads and jobs live in memory.
 """
+import asyncio
 import json
 import os
 import re
@@ -287,10 +288,15 @@ async def burn(
 
 
 @router.get("/burn/{bid}")
-async def burn_status(bid: str):
+async def burn_status(bid: str, wait: int = 0):
+    """wait=N holds the answer up to N seconds. Cloud Run gives the CPU only while a
+    request is open, so without it the work nearly stops between two status checks."""
     b = burns.get(bid)
     if not b:
         raise HTTPException(404, "Няма такова видео")
+    until = time.monotonic() + min(max(wait, 0), 10)
+    while b["status"] == "working" and time.monotonic() < until:  # waiting jobs do not hold a slot
+        await asyncio.sleep(0.2)
     return {k: b.get(k) for k in ("status", "progress", "error", "size_in", "size_out", "cut_sec")}
 
 
