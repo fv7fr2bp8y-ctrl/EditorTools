@@ -1,5 +1,7 @@
+import io
 import os
 import json
+import wave
 import base64
 import struct
 import asyncio
@@ -256,7 +258,7 @@ def check_summary_quota(request: Request, kind: str):
 
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
-TTS_MODEL = "gemini-2.5-flash-preview-tts"
+TTS_MODEL = "gemini-3.8-flash-lite-tts"
 TTS_VOICE = "Schedar"
 TTS_VOICES = {
     "Schedar", "Algenib", "Charon", "Iapetus", "Sadaltager",
@@ -562,6 +564,12 @@ async def gemini_tts_once(text: str, voice: str) -> tuple[bytes, int] | None:
     rate_match = re.search(r"rate=(\d+)", inline.get("mimeType", ""))
     rate = int(rate_match.group(1)) if rate_match else 24000
     pcm = base64.b64decode(inline["data"])
+    if pcm[:4] == b"RIFF":  # the 3.8 models send a WAV file, the older ones bare samples
+        try:
+            with wave.open(io.BytesIO(pcm)) as w:
+                return w.readframes(w.getnframes()), w.getframerate()
+        except (wave.Error, EOFError):
+            return None
     return pcm, rate
 
 
