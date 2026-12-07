@@ -130,7 +130,7 @@ def render(lang: str, key: str) -> str:
     app = ""
     if key == "burn":
         a = APP[lang]
-        app = (f'<div class="card app"><img src="/icons/subs-192.png?v=2" alt="" width="56" height="56">'
+        app = (f'<div class="card app"><img src="/icons/subs-192.png?v=3" alt="" width="56" height="56">'
                f'<div><b>{_e(a["title"])}</b><p>{_e(a["text"])}</p>'
                f'<a class="play" href="{SUBS_APP_URL}&amp;hl={lang}" target="_blank" rel="noopener" data-app="subs">'
                f'<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path fill="#34A853" d="M0 1v18l10-9z"/>'
