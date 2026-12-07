@@ -1,7 +1,7 @@
 # Video Subtitles – EditorTools (Google Play)
 
-Пакет: `online.editortools.subtitles` · версия 1.0.0 (код 1) · min API 24, target API 36 · Play Console app id 4972224233270404038
-AAB: `~/editortools-subs-build/VideoSubtitles-1.0.0.aab`
+Пакет: `online.editortools.subtitles` · версия 1.0.2 (код 3) · min API 24, target API 36 · Play Console app id 4972224233270404038
+AAB: `~/editortools-subs-build/VideoSubtitles-1.0.2.aab`
 Отваря: https://www.editortools.online/?app=subs (само видео със субтитри)
 Категория: Video Players & Editors · Цена: безплатно · Без реклами
 Поверителност: https://www.editortools.online/privacy.html
@@ -113,9 +113,6 @@ Además:
 • Reconoce la voz en muchos idiomas, como español, inglés, francés y alemán
 • Sin registro. Gratis: 1 vídeo con subtítulos al día
 
-## Какво остава в Play Console (с „да“ от Спас)
-1. Създаване на ново приложение с пакета по-горе.
-2. Качване на AAB, Play App Signing.
-3. SHA-256 на ключа от Play App Signing да се добави в `.well-known/assetlinks.json` и да се качи сайтът.
-4. Декларация за данни (като EditorTools, без Google Analytics), рейтинг, целева аудитория.
-5. Снимки на екрана и икона (`icons/subs-512.png`).
+## Състояние
+В Google Play е от 06.12.2026, версия 1.0.1.
+Версия 1.0.2 с новото лого и новите картинки е изпратена за преглед на 07.12.2026. След одобрение излиза сама.

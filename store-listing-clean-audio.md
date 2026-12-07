@@ -1,7 +1,7 @@
 # Clean Audio – EditorTools (Google Play)
 
-Пакет: `online.editortools.cleanaudio` · версия 1.0.0 (код 1) · min API 24, target API 36
-AAB: `~/editortools-clean-build/CleanAudio-1.0.0.aab` (ключ и парола в същата папка, да се пазят)
+Пакет: `online.editortools.cleanaudio` · версия 1.0.1 (код 2) · min API 24, target API 36
+AAB: `~/editortools-clean-build/CleanAudio-1.0.1.aab` (ключ и парола в същата папка, да се пазят)
 Отваря: https://www.editortools.online/?app=clean (само „Чист звук“, без Pro и без Stripe)
 Категория: Music & Audio · Цена: безплатно · Без реклами
 Поверителност: https://www.editortools.online/privacy.html
@@ -135,4 +135,5 @@ Conviene saber:
 • Sin registro. Gratis: 3 archivos al día
 
 ## Състояние
-Изпратено към Google за преглед на 06.12.2026: версия 1.0.0, безплатно, 178 държави, 5 езика. След одобрение излиза само.
+Публикувано в Google Play на 06.12.2026: версия 1.0.0, безплатно, 178 държави, 5 езика.
+Версия 1.0.1 с новото лого и новите картинки е изпратена за преглед на 07.12.2026. След одобрение излиза сама.

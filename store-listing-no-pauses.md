@@ -1,7 +1,7 @@
 # No Pauses – EditorTools (Google Play)
 
-Пакет: `online.editortools.nopauses` · версия 1.0.0 (код 1) · min API 24, target API 36
-AAB: `~/editortools-pauses-build/NoPauses-1.0.0.aab` (ключ и парола в същата папка, да се пазят)
+Пакет: `online.editortools.nopauses` · версия 1.0.1 (код 2) · min API 24, target API 36
+AAB: `~/editortools-pauses-build/NoPauses-1.0.1.aab` (ключ и парола в същата папка, да се пазят)
 Отваря: https://www.editortools.online/?app=pauses (само „Без паузи“, без Pro и без Stripe)
 Категория: Video Players & Editors · Цена: безплатно · Без реклами
 Поверителност: https://www.editortools.online/privacy.html
@@ -127,3 +127,4 @@ Conviene saber:
 ## Състояние
 Одобрено и публикувано в Google Play на 07.12.2026: версия 1.0.0, 178 държави, 5 езика, безплатно.
 Play Console app id: 4973375851530171859. Ключовете на Google са на сайта (v33).
+Версия 1.0.1 с новото лого и новите картинки е публикувана на 07.12.2026.
