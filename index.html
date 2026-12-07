@@ -436,7 +436,16 @@
   .play-badge-text { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
   .play-badge-top { font-size: 9px; color: #E8E8F0; text-transform: uppercase; letter-spacing: 0.05em; }
   .play-badge-name { font-size: 15px; color: #fff; font-weight: 600; }
-  @media (display-mode: standalone) { .play-badge { display: none; } }
+  /* The other EditorTools apps in Google Play; only on the website, never inside an app */
+  .more-apps { margin: 6px auto 10px; }
+  .more-apps-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 10px; }
+  .more-apps a { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 7px;
+    font-size: 12px; line-height: 1.3; color: var(--et-muted-2); text-decoration: none; }
+  .more-apps a:hover { color: var(--et-accent); }
+  .more-apps img { width: 56px; height: 56px; border-radius: 13px; display: block; }
+  @media (max-width: 480px) { .more-apps-list { max-width: 260px; margin-left: auto; margin-right: auto; } }
+  html.app-subs .more-apps, html.app-clean .more-apps, html.in-app .more-apps { display: none; }
+  @media (display-mode: standalone) { .play-badge, .more-apps { display: none; } }
 
   /* Keyboard focus visibility */
   button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
@@ -845,6 +854,15 @@
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.3.2-.5.6-.5 1.1v17.2c0 .5.2.9.5 1.1l.1.1L13.4 12v-.1L3.7 2.2l-.1.1z" fill="#00D0FF"/><path d="M17 15.3 13.4 12v-.1l3.6-3.3.1.1 4.3 2.4c1.2.7 1.2 1.8 0 2.5L17.1 15.2l-.1.1z" fill="#FFD500"/><path d="M17.1 15.2 13.4 12 3.6 21.7c.4.4 1 .5 1.8.1l11.7-6.6" fill="#FF3A44"/><path d="M17.1 8.8 5.4 2.2c-.8-.4-1.4-.4-1.8.1L13.4 12l3.7-3.2z" fill="#00E676"/></svg>
       <span class="play-badge-text"><span class="play-badge-top">Вземи го от</span><span class="play-badge-name">Google Play</span></span>
     </a>
+    <div class="more-apps">
+      <p id="more-apps-title">Отделни приложения за Android</p>
+      <div class="more-apps-list">
+        <a href="https://play.google.com/store/apps/details?id=online.editortools.subtitles" target="_blank" rel="noopener"><img src="/icons/subs-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-subs">Субтитри за видео</span></a>
+        <a href="https://play.google.com/store/apps/details?id=online.editortools.cleanaudio" target="_blank" rel="noopener"><img src="/icons/clean-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-clean">Чист звук</span></a>
+        <a href="https://play.google.com/store/apps/details?id=online.editortools.nopauses" target="_blank" rel="noopener"><img src="/icons/pauses-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-pauses">Без паузи</span></a>
+        <a href="https://play.google.com/store/apps/details?id=online.editortools.verticalvideo" target="_blank" rel="noopener"><img src="/icons/vertical-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-vertical">Вертикално видео</span></a>
+      </div>
+    </div>
     <p class="footer-meta footer-links" id="footer-links"><a href="/bg/audio-v-tekst">Аудио в текст</a> · <a href="/bg/subtitri-ot-video">Субтитри от видео</a> · <a href="/bg/tekst-v-govor">Озвучаване на текст</a> · <a href="/bg/video-sas-subtitri">Видео със субтитри</a></p>
     <p class="footer-meta">© 2026 EditorTools. <span id="footer-rights">Всички права запазени.</span> · <a href="mailto:support@editortools.online">support@editortools.online</a> · <a href="/privacy.html" id="footer-privacy">Поверителност</a> · <a href="#" id="footer-cookies" onclick="etConsentOpen();return false">Бисквитки</a></p>
   </footer>
@@ -971,6 +989,8 @@ const I18N = {
     freeNote: "3 транскрипции и 3 озвучавания на ден безплатно, без регистрация. Примерите не се броят.",
     footerDesc: 'EditorTools помага да превърнеш аудио и видео в текст бързо и лесно — с транскрипция и генериране на глас на едно място.',
     footerRights: 'Всички права запазени.',
+    moreApps: 'Отделни приложения за Android',
+    moreAppNames: { subs: 'Субтитри за видео', clean: 'Чист звук', pauses: 'Без паузи', vertical: 'Вертикално видео' },
     footerPrivacy: 'Поверителност',
     footerCookies: 'Бисквитки',
     subsFooter: '„Субтитри за видео“ от EditorTools: субтитри от речта, вградени във видеото.',
@@ -1104,6 +1124,8 @@ const I18N = {
     freeNote: "3 free transcriptions and 3 voiceovers a day, no sign-up. The samples don't count.",
     footerDesc: 'EditorTools helps you turn audio and video into text quickly and easily — with transcription and voice generation in one place.',
     footerRights: 'All rights reserved.',
+    moreApps: 'Separate Android apps',
+    moreAppNames: { subs: 'Video Subtitles', clean: 'Clean Audio', pauses: 'No Pauses', vertical: 'Vertical Video' },
     footerPrivacy: 'Privacy',
     footerCookies: 'Cookies',
     subsFooter: 'Video Subtitles by EditorTools: subtitles from speech, burned into your video.',
@@ -1237,6 +1259,8 @@ const I18N = {
     freeNote: "3 kostenlose Transkriptionen und 3 Sprachausgaben pro Tag, ohne Anmeldung. Die Beispiele zählen nicht.",
     footerDesc: 'EditorTools hilft dir, Audio und Video schnell und einfach in Text zu verwandeln — mit Transkription und Sprachgenerierung an einem Ort.',
     footerRights: 'Alle Rechte vorbehalten.',
+    moreApps: 'Einzelne Android-Apps',
+    moreAppNames: { subs: 'Video Untertitel', clean: 'Ton säubern', pauses: 'Ohne Pausen', vertical: 'Hochkant-Video' },
     footerPrivacy: 'Datenschutz',
     footerCookies: 'Cookies',
     subsFooter: 'Video Untertitel von EditorTools: Untertitel aus Sprache, direkt ins Video eingebrannt.',
@@ -1370,6 +1394,8 @@ const I18N = {
     freeNote: "3 transcriptions et 3 voix gratuites par jour, sans inscription. Les exemples ne comptent pas.",
     footerDesc: 'EditorTools t\'aide à transformer audio et vidéo en texte rapidement et facilement — transcription et génération vocale au même endroit.',
     footerRights: 'Tous droits réservés.',
+    moreApps: 'Applications Android séparées',
+    moreAppNames: { subs: 'Sous-titres vidéo', clean: 'Son propre', pauses: 'Sans pauses', vertical: 'Vidéo verticale' },
     footerPrivacy: 'Confidentialité',
     footerCookies: 'Cookies',
     subsFooter: 'Sous-titres vidéo par EditorTools : sous-titres depuis la voix, incrustés dans la vidéo.',
@@ -1503,6 +1529,8 @@ const I18N = {
     freeNote: "3 transcripciones y 3 locuciones gratis al día, sin registro. Los ejemplos no cuentan.",
     footerDesc: 'EditorTools te ayuda a convertir audio y vídeo en texto de forma rápida y sencilla — con transcripción y generación de voz en un solo lugar.',
     footerRights: 'Todos los derechos reservados.',
+    moreApps: 'Apps independientes para Android',
+    moreAppNames: { subs: 'Subtítulos vídeo', clean: 'Audio limpio', pauses: 'Sin pausas', vertical: 'Vídeo vertical' },
     footerPrivacy: 'Privacidad',
     footerCookies: 'Cookies',
     subsFooter: 'Subtítulos vídeo de EditorTools: subtítulos de la voz, incrustados en el vídeo.',
@@ -1647,6 +1675,8 @@ function applyI18n() {
   document.getElementById('footer-privacy').textContent = t('footerPrivacy');
   document.getElementById('footer-cookies').textContent = t('footerCookies');
   document.getElementById('footer-rights').textContent = t('footerRights');
+  document.getElementById('more-apps-title').textContent = t('moreApps');
+  for (const [k, name] of Object.entries(t('moreAppNames'))) document.getElementById('more-app-' + k).textContent = name;
   renderFooterLinks();
   document.getElementById('mic-divider-text').textContent = t('micDividerText');
   document.getElementById('mic-btn-label').textContent = recording ? t('micStop') : t('micBtn');
