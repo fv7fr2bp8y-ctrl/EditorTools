@@ -301,12 +301,25 @@ async def burn_status(bid: str, wait: int = 0):
     return {k: b.get(k) for k in ("status", "progress", "error", "size_in", "size_out", "cut_sec", "cuts")}
 
 
+class BigFile(FileResponse):
+    """Cloud Run refuses answers over 32 MB that state their length. Without Content-Length
+    the same bytes go out in chunks, which have no limit. Small parts keep their length."""
+    async def __call__(self, scope, receive, send):
+        async def send_chunked(msg):
+            if msg["type"] == "http.response.start":
+                size = next((int(v) for k, v in msg["headers"] if k.lower() == b"content-length"), 0)
+                if size > 30_000_000:
+                    msg = {**msg, "headers": [(k, v) for k, v in msg["headers"] if k.lower() != b"content-length"]}
+            await send(msg)
+        await super().__call__(scope, receive, send_chunked)
+
+
 @router.get("/burn/{bid}/file")
 async def burn_file(bid: str):
     b = burns.get(bid)
     if not b or b.get("status") != "done" or not os.path.exists(b.get("out") or ""):
         raise HTTPException(404, "Видеото вече не е налично. Направи го отново.")
-    return FileResponse(b["out"], media_type=b.get("mime", "video/mp4"), filename=b["name"])
+    return BigFile(b["out"], media_type=b.get("mime", "video/mp4"), filename=b["name"])
 
 
 # ---------- simple conversions: video to MP3, compress video, clean audio, no pauses ----------
