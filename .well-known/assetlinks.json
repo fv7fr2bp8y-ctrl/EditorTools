@@ -71,5 +71,17 @@
         "D6:AC:44:5E:AD:57:4B:C7:04:F1:91:16:EC:43:DC:02:84:0A:AB:03:DA:2F:3D:1A:02:0C:2D:80:03:04:40:2D"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.editortools.audiototext",
+      "sha256_cert_fingerprints": [
+        "73:87:EC:5C:12:88:83:58:D9:05:AE:63:9D:A3:9E:02:FB:90:BE:A5:D8:A9:3C:87:E6:45:E3:D7:02:25:DA:BD"
+      ]
+    }
   }
 ]

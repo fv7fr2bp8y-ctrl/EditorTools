@@ -583,6 +583,36 @@
   html.app-vertical #vert-move { max-width: none; text-align: center; }
   html.app-vertical #vert-pos { height: 32px; accent-color: #5BC0FF; }
   html.app-clean #clean-note { display: block; font-size: 12.5px; text-align: center; color: var(--et-muted-2); }
+
+  /* "Аудио в текст" app (/?app=text): the transcription card alone, light paper look with raspberry */
+  html.app-text .tool-nav, html.app-text #tools-anchor, html.app-text #free-tts-anchor, html.app-text .coffee-btn,
+  html.app-text #pro-card, html.app-text .play-badge, html.app-text .more-apps, html.app-text #footer-links,
+  html.app-text .mic-divider, html.app-text #mic-btn, html.app-text #read-all-btn, html.app-text .seg-listen,
+  html.app-text #burn-bar, html.app-text #sample-btn-right, html.app-text #word-toggle-row,
+  html.app-text .field:has(#model-select) { display: none !important; }
+  html.app-text [data-et-theme="dark"] {
+    --et-accent:#FF6FB5; --et-accent-2:#FF93C8; --et-accent-ink:#FFC4E1;
+    --et-accent-soft:rgba(255,64,158,0.13); --et-accent-tint:rgba(255,64,158,0.18); --et-accent-border:rgba(255,64,158,0.38);
+    --et-dz-border:rgba(255,64,158,0.5); --et-dz-bg:rgba(255,64,158,0.07);
+  }
+  html.app-text [data-et-theme="light"] {
+    --et-page:#FBF6EE; --et-panel:#FFFFFF; --et-accent:#C4005F; --et-accent-2:#E0107A; --et-accent-ink:#9C004C;
+    --et-accent-soft:#FFF0F7; --et-accent-tint:#FFE4F0; --et-accent-border:#F7BFD9;
+    --et-dz-border:#EE8DBB; --et-dz-bg:#FFF6FA; --et-muted:#6F6C78; --et-muted-2:#74717D;
+    --et-chip-text:#77737F; --et-disabled:#EBE6DE; --et-wave:#F9CFE2; --et-progress-track:#FBE3EE;
+  }
+  html.app-text .dz-sub, html.app-text .stat:has(#info-count),
+  html.app-text .panel-left:has(.file-card.show) :is(#drop, #sample-btn-left, #free-note) { display: none !important; }
+  html.app-text .shell { max-width: 640px; }
+  html.app-text .app-grid { grid-template-columns: 1fr; }
+  html.app-text .panel-left { border-right: none; }
+  html.app-text .prog-fill { background: #D1006A; }
+  html.app-text #btn, html.app-text #sum-btn { background: #D1006A; color: #FFFFFF; border: none; box-shadow: none; }
+  html.app-text #btn:disabled { background: var(--et-disabled); color: var(--et-muted); opacity: 1; }
+  html.app-text .subs-steps { display: flex; gap: 8px; list-style: none; margin-bottom: 14px; }
+  html.app-text .subs-steps li { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
+  html.app-text .subs-steps b { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center;
+    background: var(--et-accent); color: var(--et-surface); font-size: 12px; }
 </style>
 </head>
 <body data-et-theme="dark">
@@ -902,10 +932,11 @@
 
 <script>
 // Play apps open the site in their own mode, one focused tool each:
-// /?app=subs "Субтитри за видео", /?app=clean "Чист звук", /?app=pauses "Без паузи", /?app=vertical "Вертикално видео".
+// /?app=subs "Субтитри за видео", /?app=clean "Чист звук", /?app=pauses "Без паузи", /?app=vertical "Вертикално видео",
+// /?app=text "Аудио в текст".
 const APP_MODE = (() => {
   const asked = new URLSearchParams(location.search).get('app');
-  const known = ['subs', 'clean', 'pauses', 'vertical'].includes(asked) ? asked : '';
+  const known = ['subs', 'clean', 'pauses', 'vertical', 'text'].includes(asked) ? asked : '';
   try {
     if (known) sessionStorage.setItem('et-app', known);
     return sessionStorage.getItem('et-app') || '';
@@ -914,6 +945,8 @@ const APP_MODE = (() => {
 const SUBS_APP = APP_MODE === 'subs';
 const TOOL_APP = ['clean', 'pauses', 'vertical'].includes(APP_MODE) ? APP_MODE : '';  // apps with one tool from "More tools"
 if (TOOL_APP) document.documentElement.classList.add('app-clean', 'app-' + TOOL_APP);
+const TEXT_APP = APP_MODE === 'text';
+if (TEXT_APP) document.documentElement.classList.add('app-text');
 if (SUBS_APP) document.documentElement.classList.add('app-subs');
 // The website shows one tool at a time: /?tool=subs, tts, clean, pauses, vertical, mp3 or compress; nothing = audio to text.
 const VIEWS = ['text', 'subs', 'tts', 'clean', 'pauses', 'vertical', 'mp3', 'compress'];
@@ -1696,7 +1729,14 @@ const VERTICAL_I18N = {
   fr: { appBrand: "Vidéo verticale", appStep1: "Choisis une vidéo", appStep2: "Règle le cadre", appStep3: "Regarde et télécharge", appPick: "Choisis une vidéo large", appRun: "La rendre verticale", appFooter: "Vidéo verticale par EditorTools : des vidéos larges pour Reels, TikTok et Shorts." },
   es: { appBrand: "Vídeo vertical", appStep1: "Elige un vídeo", appStep2: "Ajusta el encuadre", appStep3: "Mira y descarga", appPick: "Elige un vídeo horizontal", appRun: "Hacerlo vertical", appFooter: "Vídeo vertical de EditorTools: vídeos horizontales para Reels, TikTok y Shorts." },
 };
-const APP_I18N = { pauses: PAUSES_I18N, vertical: VERTICAL_I18N }[TOOL_APP] || {};
+const TEXT_I18N = {
+  bg: { appBrand: "Аудио в текст", appStep1: "Избери запис", appStep2: "Направи текст", appStep3: "Вземи текста", appPick: "Избери запис или видео", appRun: "Направи текст", appFooter: "„Аудио в текст“ от EditorTools: речта от запис или видео като текст.", appNote: "Безплатно: 3 записа на ден, без регистрация. Примерът не се брои.", textEmptyTitle: "Тук ще се появи текстът", textEmptySub: "Избери файл и натисни „Направи текст“. После можеш да го копираш или изтеглиш.", textSumNote: "1 на ден безплатно. Текстът се изпраща до Google Gemini." },
+  en: { appBrand: "Audio to Text", appStep1: "Pick a recording", appStep2: "Make the text", appStep3: "Copy or save", appPick: "Choose a recording or video", appRun: "Make the text", appFooter: "Audio to Text by EditorTools: speech from a recording or video as text.", appNote: "Free: 3 recordings a day, no sign-up. The sample doesn't count.", textEmptyTitle: "Your text will appear here", textEmptySub: "Choose a file and press \"Make the text\". Then copy or download it.", textSumNote: "1 a day for free. The text is sent to Google Gemini." },
+  de: { appBrand: "Audio in Text", appStep1: "Aufnahme wählen", appStep2: "Text erstellen", appStep3: "Text sichern", appPick: "Aufnahme oder Video wählen", appRun: "Text erstellen", appFooter: "Audio in Text von EditorTools: Sprache aus Aufnahmen und Videos als Text.", appNote: "Kostenlos: 3 Aufnahmen pro Tag, ohne Anmeldung. Das Beispiel zählt nicht.", textEmptyTitle: "Hier erscheint dein Text", textEmptySub: "Wähle eine Datei und tippe auf „Text erstellen“. Danach kannst du ihn kopieren oder herunterladen.", textSumNote: "1 pro Tag kostenlos. Der Text wird an Google Gemini gesendet." },
+  fr: { appBrand: "Audio en texte", appStep1: "Choisis un audio", appStep2: "Crée le texte", appStep3: "Télécharge", appPick: "Choisis un audio ou une vidéo", appRun: "Créer le texte", appFooter: "Audio en texte par EditorTools : la parole d'un audio ou d'une vidéo en texte.", appNote: "Gratuit : 3 fichiers par jour, sans inscription. L'exemple ne compte pas.", textEmptyTitle: "Ton texte apparaîtra ici", textEmptySub: "Choisis un fichier et appuie sur « Créer le texte ». Ensuite, copie-le ou télécharge-le.", textSumNote: "1 par jour gratuit. Le texte est envoyé à Google Gemini." },
+  es: { appBrand: "Audio a texto", appStep1: "Elige un audio", appStep2: "Crea el texto", appStep3: "Guárdalo", appPick: "Elige un audio o un vídeo", appRun: "Crear el texto", appFooter: "Audio a texto de EditorTools: la voz de un audio o un vídeo en texto.", appNote: "Gratis: 3 archivos al día, sin registro. El ejemplo no cuenta.", textEmptyTitle: "Aquí aparecerá tu texto", textEmptySub: "Elige un archivo y pulsa \"Crear el texto\". Después puedes copiarlo o descargarlo.", textSumNote: "1 al día gratis. El texto se envía a Google Gemini." },
+};
+const APP_I18N = { pauses: PAUSES_I18N, vertical: VERTICAL_I18N, text: TEXT_I18N }[APP_MODE] || {};
 Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l], APP_I18N[l]));
 let currentUiLang = detectDefaultUiLang();
 function t(key) {
@@ -1707,7 +1747,8 @@ function t(key) {
   if (subs && key === 'emptySub') key = 'subsEmptySub';
   if (TOOL_APP && key === 'toolPick') key = 'appPick';
   if (TOOL_APP && key === 'toolRun') key = 'appRun';
-  if (TOOL_APP && key === 'errLimit') key = 'appLimit';
+  if ((TOOL_APP || TEXT_APP) && key === 'errLimit') key = 'appLimit';
+  if (TEXT_APP) key = { btnTranscribe: 'appRun', btnTranscribeAgain: 'appRun', emptyTitle: 'textEmptyTitle', emptySub: 'textEmptySub', sumNote: 'textSumNote', dzTitle: 'appPick', freeNote: 'appNote' }[key] || key;
   return (I18N[currentUiLang] && I18N[currentUiLang][key]) || I18N.bg[key] || key;
 }
 
@@ -1776,7 +1817,7 @@ function applyI18n() {
   document.getElementById('stat-label-count').textContent = t('statCount');
   document.getElementById('free-tts-title-text').textContent = NAV_NAMES[currentUiLang][2];
   document.getElementById('free-text').placeholder = t('freeTextPlaceholder');
-  document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : TOOL_APP ? 'appFooter' : 'footerDesc');
+  document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : TOOL_APP || TEXT_APP ? 'appFooter' : 'footerDesc');
   document.getElementById('footer-privacy').textContent = t('footerPrivacy');
   document.getElementById('footer-cookies').textContent = t('footerCookies');
   document.getElementById('footer-rights').textContent = t('footerRights');
@@ -1804,6 +1845,13 @@ function applyI18n() {
     document.getElementById('subs-card-classic').textContent = t('subsClassic');
     document.getElementById('dz-title').textContent = t('subsDz');
     document.getElementById('free-note').textContent = t('subsNote');
+  }
+  if (TEXT_APP) {
+    document.title = t('appBrand');
+    document.querySelector('.brand-title').textContent = t('appBrand');
+    document.getElementById('brand-sub').textContent = t('subsBy');
+    document.getElementById('label-lang').textContent = t('subsLang');
+    [1, 2, 3].forEach(i => { document.getElementById('subs-step-' + i).textContent = t('appStep' + i); });
   }
   if (TOOL_APP) {
     document.title = t('appBrand');
@@ -1833,7 +1881,7 @@ uiLangSelect.addEventListener('change', () => {
 });
 
 /* ---------- Theme ---------- */
-const THEME_KEY = 'et-theme';
+const THEME_KEY = TEXT_APP ? 'et-theme-text' : 'et-theme';  // "Аудио в текст" starts light
 function applyTheme(t) {
   document.body.setAttribute('data-et-theme', t);
   const icon = document.getElementById('theme-icon');
@@ -1843,7 +1891,7 @@ function applyTheme(t) {
     icon.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>';
   }
 }
-let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
+let currentTheme = localStorage.getItem(THEME_KEY) || (TEXT_APP ? 'light' : 'dark');
 applyTheme(currentTheme);
 document.getElementById('theme-toggle').addEventListener('click', () => {
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
@@ -1933,6 +1981,11 @@ if (SUBS_APP) {
     document.getElementById('burn-style').value = b.dataset.style;
     document.querySelectorAll('.subs-style').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
   }));
+}
+if (TEXT_APP) {
+  const mark = document.querySelector('.brand-mark img');
+  mark.src = '/icons/text-192.png'; mark.alt = '';
+  document.querySelector('meta[name="theme-color"]').content = '#B0005A';
 }
 const fileCard = document.getElementById('file-card');
 const fileNameEl = document.getElementById('file-name-el');
@@ -3060,7 +3113,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
                   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   // Inside the Google Play app (TWA) web payments are not allowed: hide Pro there.
   try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('et-in-app', '1'); } catch (e) {}
-  const inApp = TOOL_APP || (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
+  const inApp = TOOL_APP || TEXT_APP || (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
   if (inApp) document.documentElement.classList.add('in-app');
 
   let state = { active: false, period_end: 0 };
