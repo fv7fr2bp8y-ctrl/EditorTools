@@ -39,7 +39,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 DAILY_TRANSCRIBE_LIMIT = 3
 DAILY_TTS_LIMIT = 3
-# EditorTools Pro (1.99 €/month): fair-use daily limits per subscriber
+# EditorTools Pro (4.99 €/month; 1.99 for those who subscribed before December 2026): fair-use daily limits per subscriber
 PRO_TRANSCRIBE_LIMIT = 100
 PRO_TTS_LIMIT = 100
 DAILY_BURN_LIMIT = 1     # videos with burned-in subtitles per day, free

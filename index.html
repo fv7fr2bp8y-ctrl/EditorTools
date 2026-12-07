@@ -3034,25 +3034,25 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
 (function () {
   const PRO_KEY = 'et-pro-token';
   const S = {
-    bg: { free: '3 безплатни транскрипции и 3 озвучавания на ден. С Pro: 100 на ден.', buy: 'Вземи Pro за 1,99 €/месец',
+    bg: { free: '3 безплатни транскрипции и 3 озвучавания на ден. С Pro на ден: 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри и 20 резюмета.', buy: 'Вземи Pro за 4,99 €/месец',
           active: 'Pro е активен до {d}.', manage: 'Управлявай абонамента', limitTitle: 'Дневният лимит е изчерпан',
-          limitText: 'Безплатно са 3 транскрипции и 3 озвучавания на ден. С EditorTools Pro получаваш 100 на ден за 1,99 € на месец. Отказваш се по всяко време.',
+          limitText: 'Безплатно са 3 транскрипции и 3 озвучавания на ден. За 4,99 € на месец EditorTools Pro дава на ден 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри и 20 резюмета. Отказваш се по всяко време.',
           later: 'По-късно', welcome: 'Добре дошъл в Pro! Лимитът вече е 100 на ден.', claimFail: 'Плащането не е потвърдено. Пиши ни на support@editortools.online.' },
-    en: { free: '3 free transcriptions and 3 voiceovers a day. With Pro: 100 a day.', buy: 'Get Pro for €1.99/month',
+    en: { free: '3 free transcriptions and 3 voiceovers a day. With Pro, every day: 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles and 20 summaries.', buy: 'Get Pro for €4.99/month',
           active: 'Pro is active until {d}.', manage: 'Manage subscription', limitTitle: 'Daily limit reached',
-          limitText: 'You get 3 transcriptions and 3 voiceovers a day for free. EditorTools Pro gives you 100 a day for €1.99 a month. Cancel anytime.',
+          limitText: 'You get 3 transcriptions and 3 voiceovers a day for free. For €4.99 a month EditorTools Pro gives you 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles and 20 summaries a day. Cancel anytime.',
           later: 'Later', welcome: 'Welcome to Pro! Your limit is now 100 a day.', claimFail: 'Payment not confirmed. Write to support@editortools.online.' },
-    de: { free: '3 kostenlose Transkriptionen und 3 Sprachausgaben pro Tag. Mit Pro: 100 pro Tag.', buy: 'Pro für 1,99 €/Monat',
+    de: { free: '3 kostenlose Transkriptionen und 3 Sprachausgaben pro Tag. Mit Pro pro Tag: 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln und 20 Zusammenfassungen.', buy: 'Pro für 4,99 €/Monat',
           active: 'Pro ist aktiv bis {d}.', manage: 'Abo verwalten', limitTitle: 'Tageslimit erreicht',
-          limitText: 'Kostenlos sind 3 Transkriptionen und 3 Sprachausgaben pro Tag. Mit EditorTools Pro bekommst du 100 pro Tag für 1,99 € im Monat. Jederzeit kündbar.',
+          limitText: 'Kostenlos sind 3 Transkriptionen und 3 Sprachausgaben pro Tag. Für 4,99 € im Monat bekommst du mit EditorTools Pro pro Tag 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln und 20 Zusammenfassungen. Jederzeit kündbar.',
           later: 'Später', welcome: 'Willkommen bei Pro! Dein Limit liegt jetzt bei 100 pro Tag.', claimFail: 'Zahlung nicht bestätigt. Schreib an support@editortools.online.' },
-    fr: { free: '3 transcriptions et 3 voix gratuites par jour. Avec Pro : 100 par jour.', buy: 'Passer à Pro pour 1,99 €/mois',
+    fr: { free: '3 transcriptions et 3 voix gratuites par jour. Avec Pro, chaque jour : 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées et 20 résumés.', buy: 'Passer à Pro pour 4,99 €/mois',
           active: 'Pro est actif jusqu’au {d}.', manage: 'Gérer l’abonnement', limitTitle: 'Limite quotidienne atteinte',
-          limitText: 'Gratuitement : 3 transcriptions et 3 voix par jour. EditorTools Pro vous donne 100 par jour pour 1,99 € par mois. Résiliable à tout moment.',
+          limitText: 'Gratuitement : 3 transcriptions et 3 voix par jour. Pour 4,99 € par mois, EditorTools Pro vous donne chaque jour 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées et 20 résumés. Résiliable à tout moment.',
           later: 'Plus tard', welcome: 'Bienvenue dans Pro ! Votre limite est maintenant de 100 par jour.', claimFail: 'Paiement non confirmé. Écrivez à support@editortools.online.' },
-    es: { free: '3 transcripciones y 3 locuciones gratis al día. Con Pro: 100 al día.', buy: 'Hazte Pro por 1,99 €/mes',
+    es: { free: '3 transcripciones y 3 locuciones gratis al día. Con Pro, cada día: 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos y 20 resúmenes.', buy: 'Hazte Pro por 4,99 €/mes',
           active: 'Pro está activo hasta el {d}.', manage: 'Gestionar suscripción', limitTitle: 'Límite diario alcanzado',
-          limitText: 'Gratis tienes 3 transcripciones y 3 locuciones al día. EditorTools Pro te da 100 al día por 1,99 € al mes. Cancela cuando quieras.',
+          limitText: 'Gratis tienes 3 transcripciones y 3 locuciones al día. Por 4,99 € al mes, EditorTools Pro te da cada día 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos y 20 resúmenes. Cancela cuando quieras.',
           later: 'Más tarde', welcome: '¡Bienvenido a Pro! Tu límite ahora es de 100 al día.', claimFail: 'Pago no confirmado. Escríbenos a support@editortools.online.' },
   };
   const L = () => S[(typeof currentUiLang !== 'undefined' && S[currentUiLang]) ? currentUiLang : 'bg'];
@@ -3081,6 +3081,8 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   };
 
   const $ = id => document.getElementById(id);
+  // Inside the app the price is the one Google Play charges in that country.
+  const withPrice = s => inApp && play.price ? s.replace(/4,99\s?€|€4\.99/, () => play.price) : s;
   function render() {
     const l = L();
     if (inApp && !play.price && !state.active) { $('pro-card').style.display = 'none'; return; }
@@ -3093,12 +3095,12 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
       $('pro-btn').textContent = l.manage;
     } else {
       $('pro-sub').textContent = l.free;
-      $('pro-btn').textContent = inApp ? l.buy.replace(/1,99\s?€|€1\.99/, play.price) : l.buy;
+      $('pro-btn').textContent = withPrice(l.buy);
     }
     $('pro-modal-title').textContent = l.limitTitle;
-    $('pro-modal-text').textContent = l.limitText;
+    $('pro-modal-text').textContent = withPrice(l.limitText);
     $('pro-modal-close').textContent = l.later;
-    $('pro-modal-buy').textContent = inApp ? l.buy.replace(/1,99\s?€|€1\.99/, play.price) : l.buy;
+    $('pro-modal-buy').textContent = withPrice(l.buy);
   }
   function openModal() { render(); $('pro-modal').classList.add('show'); track('pro_view', 'limit'); }
   // The Pro card counts as seen once it scrolls into view (once per page load).

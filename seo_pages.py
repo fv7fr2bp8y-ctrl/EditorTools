@@ -1,7 +1,7 @@
 """Text of the landing pages: 4 pages (audio, subs, tts, burn) in 5 languages.
 
 Every claim here must match what the tool really does (index.html, app.py, media.py):
-3 free transcriptions and 3 voiceovers a day, Pro 100 a day for 1.99 EUR a month,
+3 free transcriptions and 3 voiceovers a day, Pro 100 a day for 4.99 EUR a month,
 1 video with burned-in subtitles a day free, Pro 20, videos up to 15 minutes, files up to 500 MB.
 """
 
@@ -60,38 +60,38 @@ LANG_NAME = {"bg": "Български", "en": "English", "de": "Deutsch", "fr":
 
 FREE = {
     "bg": ("Да. Всеки ден имаш 3 транскрипции и 3 озвучавания безплатно, без регистрация. "
-           "Ако ти трябват повече, EditorTools Pro дава до 100 на ден за 1,99 € на месец "
+           "Ако ти трябват повече, EditorTools Pro дава до 100 на ден за 4,99 € на месец "
            "и се спира по всяко време."),
     "en": ("Yes. You get 3 transcriptions and 3 voiceovers a day for free, with no sign-up. "
-           "If you need more, EditorTools Pro gives you up to 100 a day for €1.99 a month, "
+           "If you need more, EditorTools Pro gives you up to 100 a day for €4.99 a month, "
            "and you can cancel anytime."),
     "de": ("Ja. Du hast jeden Tag 3 Transkriptionen und 3 Sprachausgaben kostenlos, ohne Anmeldung. "
-           "Wenn du mehr brauchst, bekommst du mit EditorTools Pro bis zu 100 pro Tag für 1,99 € "
+           "Wenn du mehr brauchst, bekommst du mit EditorTools Pro bis zu 100 pro Tag für 4,99 € "
            "im Monat, jederzeit kündbar."),
     "fr": ("Oui. Tu as 3 transcriptions et 3 voix de synthèse gratuites par jour, sans inscription. "
-           "Si tu as besoin de plus, EditorTools Pro t’en donne jusqu’à 100 par jour pour 1,99 € "
+           "Si tu as besoin de plus, EditorTools Pro t’en donne jusqu’à 100 par jour pour 4,99 € "
            "par mois, résiliable à tout moment."),
     "es": ("Sí. Tienes 3 transcripciones y 3 locuciones gratis al día, sin registro. "
-           "Si necesitas más, EditorTools Pro te da hasta 100 al día por 1,99 € al mes "
+           "Si necesitas más, EditorTools Pro te da hasta 100 al día por 4,99 € al mes "
            "y puedes cancelarlo cuando quieras."),
 }
 
 FREE_BURN = {
     "bg": ("Да. Всеки ден можеш да направиш 1 видео със субтитри безплатно, без регистрация. "
            "Видеото първо се транскрибира и това е една от 3-те безплатни транскрипции за деня. "
-           "С EditorTools Pro за 1,99 € на месец правиш до 20 видеа на ден."),
+           "С EditorTools Pro за 4,99 € на месец правиш до 20 видеа на ден."),
     "en": ("Yes. You can make 1 video with subtitles a day for free, with no sign-up. "
            "The video is transcribed first, which uses one of your 3 free transcriptions for the day. "
-           "With EditorTools Pro for €1.99 a month you can make up to 20 videos a day."),
+           "With EditorTools Pro for €4.99 a month you can make up to 20 videos a day."),
     "de": ("Ja. Du kannst jeden Tag 1 Video mit Untertiteln kostenlos erstellen, ohne Anmeldung. "
            "Das Video wird zuerst transkribiert, das zählt als eine deiner 3 kostenlosen "
-           "Transkriptionen am Tag. Mit EditorTools Pro für 1,99 € im Monat sind es bis zu 20 Videos pro Tag."),
+           "Transkriptionen am Tag. Mit EditorTools Pro für 4,99 € im Monat sind es bis zu 20 Videos pro Tag."),
     "fr": ("Oui. Tu peux créer 1 vidéo sous-titrée par jour gratuitement, sans inscription. "
            "La vidéo est d’abord transcrite, ce qui compte comme une de tes 3 transcriptions "
-           "gratuites du jour. Avec EditorTools Pro à 1,99 € par mois, tu peux en faire jusqu’à 20 par jour."),
+           "gratuites du jour. Avec EditorTools Pro à 4,99 € par mois, tu peux en faire jusqu’à 20 par jour."),
     "es": ("Sí. Puedes crear 1 vídeo con subtítulos al día gratis, sin registro. "
            "Primero se transcribe el vídeo, y eso cuenta como una de tus 3 transcripciones gratis "
-           "del día. Con EditorTools Pro por 1,99 € al mes puedes crear hasta 20 vídeos al día."),
+           "del día. Con EditorTools Pro por 4,99 € al mes puedes crear hasta 20 vídeos al día."),
 }
 
 PAGES = {
