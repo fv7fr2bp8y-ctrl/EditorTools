@@ -65,6 +65,9 @@
       "namespace": "android_app",
       "package_name": "online.editortools.verticalvideo",
       "sha256_cert_fingerprints": [
+        "E8:B5:77:91:2F:2A:1A:EC:04:6C:8C:91:2D:23:41:10:9C:7E:50:2C:1D:BC:5D:77:82:7C:28:17:B3:59:7A:00",
+        "E1:0E:C3:57:6D:03:19:24:15:D6:F7:A6:57:6B:37:16:DB:9B:CB:33:B2:34:68:6C:91:69:1A:93:B6:C3:D3:1A",
+        "B9:68:BC:47:67:1F:57:01:26:EC:58:4F:B0:61:88:AB:AF:6A:9E:41:53:EA:11:EC:8E:03:77:DA:E1:70:95:5D",
         "D6:AC:44:5E:AD:57:4B:C7:04:F1:91:16:EC:43:DC:02:84:0A:AB:03:DA:2F:3D:1A:02:0C:2D:80:03:04:40:2D"
       ]
     }
