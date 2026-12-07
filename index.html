@@ -381,6 +381,13 @@
   .clean-ab label { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
   .clean-ab audio { width: 100%; height: 40px; }
   #pause-view { display: none; width: 100%; max-height: 420px; border-radius: 12px; background: #000; }
+  .vert-box { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .vert-frame { position: relative; width: 180px; height: 320px; border-radius: 12px; overflow: hidden; background: #000; }
+  .vert-frame canvas, .vert-frame video { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vert-frame canvas { filter: blur(8px) brightness(.85); transform: scale(1.1); }
+  .vert-frame video { object-fit: contain; }
+  .vert-frame.crop video { object-fit: cover; }
+  #vert-move { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; font-size: 13px; color: var(--et-muted-2); }
   .tools-hint { font-size: 13px; color: var(--et-muted-2); }
   .tools-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .tools-pick { cursor: pointer; }
@@ -766,6 +773,7 @@
       <button class="tab-btn" data-tool="compress" id="tool-tab-compress">Компресирай видео</button>
       <button class="tab-btn" data-tool="clean" id="tool-tab-clean">Чист звук</button>
       <button class="tab-btn" data-tool="pauses" id="tool-tab-pauses">Без паузи</button>
+      <button class="tab-btn" data-tool="vertical" id="tool-tab-vertical">Вертикално видео</button>
     </div>
     <div class="tools-hint" id="tool-hint"></div>
     <div class="tools-row">
@@ -777,6 +785,10 @@
       <select class="select-dd tools-opt" id="tool-opt"></select>
       <div class="clean-cards" id="clean-cards" role="radiogroup" aria-labelledby="tool-opt-label"></div>
       <button class="toolbar-btn" id="tool-run" disabled>Започни</button>
+    </div>
+    <div class="vert-box" id="vert-box" style="display:none;">
+      <div class="vert-frame" id="vert-frame"><canvas id="vert-back" width="36" height="64"></canvas><video id="vert-front" muted loop autoplay playsinline></video></div>
+      <label id="vert-move"><span id="vert-move-label"></span><input type="range" id="vert-pos" min="0" max="100" value="50"></label>
     </div>
     <div class="tools-row">
       <span class="tools-status" id="tool-status"></span>
@@ -912,6 +924,13 @@ const I18N = {
     cleanAfter: 'След',
     cleanShorter: 'По-кратко с',
     cleanTooBig: 'Видеото е над 300 MB. Избери „само MP3“ или по-малък файл.',
+    toolVertical: 'Вертикално видео',
+    toolHintVertical: 'Прави от широко видео вертикално 9:16 за Reels, TikTok и Shorts. Видео до 15 минути и 300 MB.',
+    vertFrame: 'Кадър',
+    vertBlur: 'Целият кадър с размазан фон',
+    vertCrop: 'Изрежи част от кадъра',
+    vertMove: 'Премести кадъра наляво или надясно',
+    vertRules: 'Видеото трябва да е до 15 минути и да не е вече вертикално.',
     toolPauses: 'Без паузи',
     toolHintPauses: 'Изрязва мълчанието от видео или запис, в който някой говори. Видео до 15 минути и 300 MB. Ако отзад има музика или силен шум, паузите може да не се открият.',
     pausePace: 'Темпо',
@@ -1038,6 +1057,13 @@ const I18N = {
     cleanAfter: 'After',
     cleanShorter: 'Shorter by',
     cleanTooBig: 'The video is over 300 MB. Choose “MP3 only” or a smaller file.',
+    toolVertical: 'Vertical video',
+    toolHintVertical: 'Turns a wide video into a vertical 9:16 one for Reels, TikTok and Shorts. Video up to 15 minutes and 300 MB.',
+    vertFrame: 'Frame',
+    vertBlur: 'Whole picture with a blurred background',
+    vertCrop: 'Crop part of the picture',
+    vertMove: 'Move the frame left or right',
+    vertRules: 'The video must be up to 15 minutes long and not vertical already.',
     toolPauses: 'No pauses',
     toolHintPauses: 'Cuts the silence out of a video or recording where someone is talking. Video up to 15 minutes and 300 MB. With music or loud noise behind the voice, pauses may not be found.',
     pausePace: 'Pace',
@@ -1164,6 +1190,13 @@ const I18N = {
     cleanAfter: 'Nachher',
     cleanShorter: 'Kürzer um',
     cleanTooBig: 'Das Video ist größer als 300 MB. Wähle „nur MP3“ oder eine kleinere Datei.',
+    toolVertical: 'Hochkant-Video',
+    toolHintVertical: 'Macht aus einem breiten Video ein Hochkant-Video in 9:16 für Reels, TikTok und Shorts. Video bis 15 Minuten und 300 MB.',
+    vertFrame: 'Bild',
+    vertBlur: 'Ganzes Bild mit unscharfem Hintergrund',
+    vertCrop: 'Teil des Bildes ausschneiden',
+    vertMove: 'Ausschnitt nach links oder rechts schieben',
+    vertRules: 'Das Video darf höchstens 15 Minuten lang und noch nicht hochkant sein.',
     toolPauses: 'Ohne Pausen',
     toolHintPauses: 'Schneidet die Stille aus einem Video oder einer Aufnahme, in der jemand spricht. Video bis 15 Minuten und 300 MB. Bei Musik oder lautem Rauschen im Hintergrund werden Pausen eventuell nicht erkannt.',
     pausePace: 'Tempo',
@@ -1290,6 +1323,13 @@ const I18N = {
     cleanAfter: 'Après',
     cleanShorter: 'Plus court de',
     cleanTooBig: 'La vidéo dépasse 300 Mo. Choisis « MP3 seul » ou un fichier plus petit.',
+    toolVertical: 'Vidéo verticale',
+    toolHintVertical: 'Transforme une vidéo large en vidéo verticale 9:16 pour Reels, TikTok et Shorts. Vidéo jusqu’à 15 minutes et 300 Mo.',
+    vertFrame: 'Cadre',
+    vertBlur: 'Image entière sur fond flou',
+    vertCrop: 'Recadrer une partie de l’image',
+    vertMove: 'Déplace le cadre à gauche ou à droite',
+    vertRules: 'La vidéo doit durer 15 minutes maximum et ne pas être déjà verticale.',
     toolPauses: 'Sans pauses',
     toolHintPauses: 'Coupe les silences d’une vidéo ou d’un enregistrement où quelqu’un parle. Vidéo jusqu’à 15 minutes et 300 Mo. Avec de la musique ou un bruit fort derrière la voix, les pauses peuvent ne pas être détectées.',
     pausePace: 'Rythme',
@@ -1416,6 +1456,13 @@ const I18N = {
     cleanAfter: 'Después',
     cleanShorter: 'Más corto en',
     cleanTooBig: 'El vídeo supera los 300 MB. Elige «solo MP3» o un archivo más pequeño.',
+    toolVertical: 'Vídeo vertical',
+    toolHintVertical: 'Convierte un vídeo horizontal en uno vertical 9:16 para Reels, TikTok y Shorts. Vídeo de hasta 15 minutos y 300 MB.',
+    vertFrame: 'Encuadre',
+    vertBlur: 'Imagen completa con fondo desenfocado',
+    vertCrop: 'Recortar una parte de la imagen',
+    vertMove: 'Mueve el encuadre a la izquierda o a la derecha',
+    vertRules: 'El vídeo debe durar 15 minutos como máximo y no ser ya vertical.',
     toolPauses: 'Sin pausas',
     toolHintPauses: 'Corta los silencios de un vídeo o una grabación donde alguien habla. Vídeo de hasta 15 minutos y 300 MB. Con música o mucho ruido detrás de la voz, puede que no se detecten las pausas.',
     pausePace: 'Ritmo',
@@ -2140,6 +2187,7 @@ let toolKind = TOOL_APP || 'mp3', toolFile = null;
 const TOOL_OPTS = {
   mp3: () => [['192', '192 kbps'], ['128', '128 kbps'], ['320', '320 kbps']],
   clean: () => [['keep', t('cleanKeep')], ['cut', t('cleanCut')]],
+  vertical: () => [['blur', t('vertBlur')], ['crop', t('vertCrop')]],
   pauses: () => [['natural', t('paceNatural')], ['fast', t('paceFast')]],
   compress: () => [['medium', t('lvlMedium')], ['light', t('lvlLight')], ['strong', t('lvlStrong')]],
 };
@@ -2176,6 +2224,34 @@ function hideCleanAB() {
 }
 ['clean-before', 'clean-after'].forEach((id, i, ids) =>
   document.getElementById(id).addEventListener('play', () => document.getElementById(ids[1 - i]).pause()));
+// Vertical video: shows the frame before the work starts. Hidden when the browser cannot play the file.
+const vertFront = document.getElementById('vert-front'), vertPos = document.getElementById('vert-pos');
+let vertFile = null;
+function renderVertical() {
+  const file = toolKind === 'vertical' && toolFile && isVideoFile(toolFile) ? toolFile : null;
+  if (file !== vertFile) {
+    if (vertFront.src) URL.revokeObjectURL(vertFront.src);
+    vertFile = file;
+    vertPos.value = 50;
+    if (file) vertFront.src = URL.createObjectURL(file);
+    else { vertFront.pause(); vertFront.removeAttribute('src'); vertFront.load(); }
+  }
+  const crop = document.getElementById('tool-opt').value === 'crop';
+  document.getElementById('vert-box').style.display = file ? '' : 'none';
+  document.getElementById('vert-frame').style.display = '';
+  document.getElementById('vert-frame').classList.toggle('crop', crop);
+  document.getElementById('vert-move').style.display = crop ? '' : 'none';
+  document.getElementById('vert-move-label').textContent = t('vertMove');
+  vertFront.style.objectPosition = crop ? `${vertPos.value}% 50%` : '';
+  if (vertFront.error && file) document.getElementById('vert-frame').style.display = 'none';
+}
+vertFront.addEventListener('error', () => { if (vertFile) document.getElementById('vert-frame').style.display = 'none'; });
+['loadeddata', 'timeupdate'].forEach(ev => vertFront.addEventListener(ev, () => {
+  const w = vertFront.videoWidth, h = vertFront.videoHeight, cw = Math.min(w, h * 9 / 16);
+  if (w) document.getElementById('vert-back').getContext('2d').drawImage(vertFront, (w - cw) / 2, 0, cw, h, 0, 0, 36, 64);
+}));
+vertPos.addEventListener('input', renderVertical);
+document.getElementById('tool-opt').addEventListener('change', renderVertical);
 function fmtMB(n) { return (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB'; }
 function renderTools() {
   document.getElementById('tools-title').textContent = t('toolsTitle');
@@ -2183,13 +2259,14 @@ function renderTools() {
   document.getElementById('tool-tab-compress').textContent = t('toolCompress');
   document.getElementById('tool-tab-clean').textContent = t('toolClean');
   document.getElementById('tool-tab-pauses').textContent = t('toolPauses');
+  document.getElementById('tool-tab-vertical').textContent = t('toolVertical');
   document.getElementById('clean-before-label').textContent = t('cleanBefore');
   document.getElementById('clean-after-label').textContent = t('cleanAfter');
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === toolKind));
-  document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean', pauses: 'toolHintPauses' }[toolKind]);
+  document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean', pauses: 'toolHintPauses', vertical: 'toolHintVertical' }[toolKind]);
   document.getElementById('tool-pick-label').textContent = t('toolPick');
   document.getElementById('tool-file-name').textContent = toolFile ? `${toolFile.name} · ${fmtMB(toolFile.size)}` : t('toolNoFile');
-  document.getElementById('tool-opt-label').textContent = t({ mp3: 'mp3Quality', compress: 'compressLevel', clean: 'cleanOpt', pauses: 'pausePace' }[toolKind]);
+  document.getElementById('tool-opt-label').textContent = t({ mp3: 'mp3Quality', compress: 'compressLevel', clean: 'cleanOpt', pauses: 'pausePace', vertical: 'vertFrame' }[toolKind]);
   const sel = document.getElementById('tool-opt'), keep = sel.dataset.kind === toolKind ? sel.value : null;
   sel.innerHTML = '';
   TOOL_OPTS[toolKind]().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
@@ -2200,6 +2277,7 @@ function renderTools() {
   run.textContent = t('toolRun');
   run.disabled = !toolFile || run.dataset.busy === '1';
   document.getElementById('tool-dl').textContent = t('toolDownload');
+  renderVertical();
 }
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
   toolKind = b.dataset.tool;
@@ -2219,14 +2297,14 @@ document.getElementById('tool-file').addEventListener('change', e => {
 document.getElementById('tool-run').addEventListener('click', async () => {
   if (!toolFile) return;
   const run = document.getElementById('tool-run'), status = document.getElementById('tool-status'), dl = document.getElementById('tool-dl');
-  const kind = toolKind, file = toolFile, option = document.getElementById('tool-opt').value;
+  const kind = toolKind, file = toolFile, option = document.getElementById('tool-opt').value + (toolKind === 'vertical' && document.getElementById('tool-opt').value === 'crop' ? ':' + vertPos.value : '');
   hideCleanAB();
   if (kind === 'clean' && option === 'keep' && isVideoFile(file) && file.size > CLEAN_MAX_VIDEO) {
     dl.style.display = 'none';
     status.textContent = '❌ ' + t('cleanTooBig');
     return;
   }
-  if (kind === 'pauses' && isVideoFile(file) && file.size > CLEAN_MAX_VIDEO) {
+  if (['pauses', 'vertical'].includes(kind) && isVideoFile(file) && file.size > CLEAN_MAX_VIDEO) {
     dl.style.display = 'none';
     status.textContent = '❌ ' + t('pauseTooBig');
     return;
@@ -2245,7 +2323,7 @@ document.getElementById('tool-run').addEventListener('click', async () => {
       fd.append('file', toolFile);
     }
     const res = await fetch('/convert', { method: 'POST', body: fd });
-    if (!res.ok) return done('❌ ' + errText(res.status, t(kind === 'pauses' && res.status === 400 ? 'pauseRules' : 'errRequestFailed')));
+    if (!res.ok) return done('❌ ' + errText(res.status, t((res.status === 400 && { pauses: 'pauseRules', vertical: 'vertRules' }[kind]) || 'errRequestFailed')));
     const { job_id } = await res.json();
     track('try', kind);
     while (true) {
@@ -2263,11 +2341,11 @@ document.getElementById('tool-run').addEventListener('click', async () => {
         if (kind === 'compress' && st.size_in > st.size_out) msg = `${fmtMB(st.size_in)} → ${fmtMB(st.size_out)} · ${t('toolSaved')} ${Math.round((1 - st.size_out / st.size_in) * 100)}%`;
         if (kind === 'pauses') {
           msg = `${t('pauseCount')}: ${st.cuts} · ${t('cleanShorter')} ${fmtTimer(Math.round(st.cut_sec))} · ${msg}`;
-          if (toolKind === 'pauses' && toolFile === file && isVideoFile(file)) {
-            const view = document.getElementById('pause-view');
-            view.src = dl.href;
-            view.style.display = 'block';
-          }
+        }
+        if (['pauses', 'vertical'].includes(kind) && toolKind === kind && toolFile === file && isVideoFile(file)) {
+          const view = document.getElementById('pause-view');
+          view.src = dl.href;
+          view.style.display = 'block';
         }
         if (kind === 'clean') {
           if (st.cut_sec >= 1) msg += ` · ${t('cleanShorter')} ${fmtTimer(Math.round(st.cut_sec))}`;
@@ -2282,8 +2360,8 @@ document.getElementById('tool-run').addEventListener('click', async () => {
     }
   } catch (e) { done('❌ ' + (e.message || t('errRequestFailed'))); }
 });
-document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean', pauses: 'no-pauses' }[toolKind]));
-// /?tool=mp3, /?tool=compress, /?tool=clean or /?tool=pauses opens that tool (links from SEO pages and the Play listing).
+document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean', pauses: 'no-pauses', vertical: 'vertical' }[toolKind]));
+// /?tool=mp3, /?tool=compress, /?tool=clean, /?tool=pauses or /?tool=vertical opens that tool (links from SEO pages and the Play listing).
 (() => {
   const q = new URLSearchParams(location.search).get('tool');
   if (TOOL_OPTS[q] && !TOOL_APP) {
