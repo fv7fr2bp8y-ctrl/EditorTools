@@ -125,4 +125,4 @@ Conviene saber:
 • Sin registro. Gratis: 3 archivos al día
 
 ## Състояние
-Готово локално на 07.12.2026. Не е качено в Play Console.
+Готово на 07.12.2026, режимът е на сайта (v32). Не е качено в Play Console.
