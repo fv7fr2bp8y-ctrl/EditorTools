@@ -56,5 +56,17 @@
         "B8:F6:2C:C1:0E:E5:1A:38:4C:3C:67:1B:21:39:98:D3:BB:C2:DB:F2:0B:C7:1C:B3:21:83:E9:83:70:D5:85:32"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.editortools.verticalvideo",
+      "sha256_cert_fingerprints": [
+        "D6:AC:44:5E:AD:57:4B:C7:04:F1:91:16:EC:43:DC:02:84:0A:AB:03:DA:2F:3D:1A:02:0C:2D:80:03:04:40:2D"
+      ]
+    }
   }
 ]

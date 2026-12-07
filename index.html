@@ -497,8 +497,8 @@
   .sv-reels em { top: 56%; font-size: 14px; }
   .sv-classic em { bottom: 8px; font-size: 8px; font-weight: 600; }
 
-  /* One-tool apps: "Чист звук" (/?app=clean) and "Без паузи" (/?app=pauses). Both use app-clean;
-     app-pauses only changes the colours. */
+  /* One-tool apps: "Чист звук" (/?app=clean), "Без паузи" (/?app=pauses) and "Вертикално видео" (/?app=vertical).
+     All use app-clean; app-pauses and app-vertical change the colours. */
   .clean-steps, .clean-cards, #clean-note { display: none; }
   html.app-clean .app-card, html.app-clean #free-tts-anchor, html.app-clean #scroll-tts-btn, html.app-clean .coffee-btn,
   html.app-clean #pro-card, html.app-clean .play-badge, html.app-clean #footer-links, html.app-clean .free-tts-title,
@@ -536,6 +536,18 @@
     --et-accent-soft:#FFF0E9; --et-accent-tint:#FFE6DA; --et-accent-border:#F3C6B1;
   }
   html.app-pauses #tool-run:not(:disabled) { background: #FF8A5C; }
+  html.app-vertical [data-et-theme="dark"] {
+    --et-accent:#5BC0FF; --et-accent-2:#8FD4FF; --et-accent-ink:#C4E8FF;
+    --et-accent-soft:rgba(91,192,255,0.13); --et-accent-tint:rgba(91,192,255,0.18); --et-accent-border:rgba(91,192,255,0.38);
+  }
+  html.app-vertical [data-et-theme="light"] {
+    --et-accent:#0A6BA8; --et-accent-2:#1482C6; --et-accent-ink:#08558A;
+    --et-accent-soft:#E8F5FE; --et-accent-tint:#DCEFFC; --et-accent-border:#B7DCF4;
+  }
+  html.app-vertical #tool-run:not(:disabled) { background: #5BC0FF; }
+  html.app-vertical .vert-box { width: 100%; align-items: center; }
+  html.app-vertical #vert-move { max-width: none; text-align: center; }
+  html.app-vertical #vert-pos { height: 32px; accent-color: #5BC0FF; }
   html.app-clean #clean-note { display: block; font-size: 12.5px; text-align: center; color: var(--et-muted-2); }
 </style>
 </head>
@@ -840,17 +852,17 @@
 
 <script>
 // Play apps open the site in their own mode, one focused tool each:
-// /?app=subs "Субтитри за видео", /?app=clean "Чист звук", /?app=pauses "Без паузи".
+// /?app=subs "Субтитри за видео", /?app=clean "Чист звук", /?app=pauses "Без паузи", /?app=vertical "Вертикално видео".
 const APP_MODE = (() => {
   const asked = new URLSearchParams(location.search).get('app');
-  const known = ['subs', 'clean', 'pauses'].includes(asked) ? asked : '';
+  const known = ['subs', 'clean', 'pauses', 'vertical'].includes(asked) ? asked : '';
   try {
     if (known) sessionStorage.setItem('et-app', known);
     return sessionStorage.getItem('et-app') || '';
   } catch (e) { return known; }
 })();
 const SUBS_APP = APP_MODE === 'subs';
-const TOOL_APP = ['clean', 'pauses'].includes(APP_MODE) ? APP_MODE : '';  // apps with one tool from "More tools"
+const TOOL_APP = ['clean', 'pauses', 'vertical'].includes(APP_MODE) ? APP_MODE : '';  // apps with one tool from "More tools"
 if (TOOL_APP) document.documentElement.classList.add('app-clean', 'app-' + TOOL_APP);
 if (SUBS_APP) document.documentElement.classList.add('app-subs');
 /* ---------- I18N ---------- */
@@ -1555,7 +1567,15 @@ const PAUSES_I18N = {
   fr: { appBrand: "Sans pauses", appStep1: "Choisis une vidéo", appStep2: "Coupe les pauses", appStep3: "Regarde et télécharge", appPick: "Choisis une vidéo ou un audio", appRun: "Couper les pauses", appFooter: "Sans pauses par EditorTools : des vidéos parlées sans longs silences." },
   es: { appBrand: "Sin pausas", appStep1: "Elige un vídeo", appStep2: "Corta las pausas", appStep3: "Mira y descarga", appPick: "Elige un vídeo o un audio", appRun: "Cortar las pausas", appFooter: "Sin pausas de EditorTools: vídeos hablados sin silencios largos." },
 };
-Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l], TOOL_APP === 'pauses' ? PAUSES_I18N[l] : {}));
+const VERTICAL_I18N = {
+  bg: { appBrand: "Вертикално видео", appStep1: "Избери видео", appStep2: "Нагласи кадъра", appStep3: "Виж и изтегли", appPick: "Избери широко видео", appRun: "Направи го вертикално", appFooter: "„Вертикално видео“ от EditorTools: широко видео за Reels, TikTok и Shorts." },
+  en: { appBrand: "Vertical Video", appStep1: "Pick a video", appStep2: "Set the frame", appStep3: "Watch and save", appPick: "Choose a wide video", appRun: "Make it vertical", appFooter: "Vertical Video by EditorTools: wide videos for Reels, TikTok and Shorts." },
+  de: { appBrand: "Hochkant-Video", appStep1: "Video wählen", appStep2: "Bild einstellen", appStep3: "Ansehen und sichern", appPick: "Breites Video wählen", appRun: "Hochkant machen", appFooter: "Hochkant-Video von EditorTools: breite Videos für Reels, TikTok und Shorts." },
+  fr: { appBrand: "Vidéo verticale", appStep1: "Choisis une vidéo", appStep2: "Règle le cadre", appStep3: "Regarde et télécharge", appPick: "Choisis une vidéo large", appRun: "La rendre verticale", appFooter: "Vidéo verticale par EditorTools : des vidéos larges pour Reels, TikTok et Shorts." },
+  es: { appBrand: "Vídeo vertical", appStep1: "Elige un vídeo", appStep2: "Ajusta el encuadre", appStep3: "Mira y descarga", appPick: "Elige un vídeo horizontal", appRun: "Hacerlo vertical", appFooter: "Vídeo vertical de EditorTools: vídeos horizontales para Reels, TikTok y Shorts." },
+};
+const APP_I18N = { pauses: PAUSES_I18N, vertical: VERTICAL_I18N }[TOOL_APP] || {};
+Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l], APP_I18N[l]));
 let currentUiLang = detectDefaultUiLang();
 function t(key) {
   if (SUBS_APP && key === 'btnTranscribe') key = 'subsBtn';
@@ -2200,13 +2220,18 @@ function renderCleanCards(sel) {
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', o.value === sel.value);
     b.textContent = o.textContent;
-    b.addEventListener('click', () => { sel.value = o.value; renderCleanCards(sel); });
+    b.addEventListener('click', () => { sel.value = o.value; renderCleanCards(sel); renderVertical(); });
     return b;
   }));
 }
 if (TOOL_APP) {
   const mark = document.querySelector('.brand-mark img');
   mark.src = `/icons/${TOOL_APP}-192.png`; mark.alt = '';
+}
+if (TOOL_APP === 'vertical') {  // the frame comes before the button, and only videos can be picked
+  document.getElementById('tool-run').before(document.getElementById('vert-box'));
+  document.getElementById('tool-file').accept = 'video/*';
+  document.querySelector('meta[name="theme-color"]').content = '#101A33';
 }
 const CLEAN_MAX_VIDEO = 300 * 1048576;
 function hideCleanAB() {
@@ -2232,6 +2257,7 @@ function renderVertical() {
   if (file !== vertFile) {
     if (vertFront.src) URL.revokeObjectURL(vertFront.src);
     vertFile = file;
+    vertFront.removeAttribute('poster');
     vertPos.value = 50;
     if (file) vertFront.src = URL.createObjectURL(file);
     else { vertFront.pause(); vertFront.removeAttribute('src'); vertFront.load(); }
@@ -2244,6 +2270,19 @@ function renderVertical() {
   document.getElementById('vert-move-label').textContent = t('vertMove');
   vertFront.style.objectPosition = crop ? `${vertPos.value}% 50%` : '';
   if (vertFront.error && file) document.getElementById('vert-frame').style.display = 'none';
+}
+// When the result is ready the preview turns into a still picture: the Android
+// emulator mixes up two videos open on one page, and one is lighter for phones anyway.
+function freezeVertical() {
+  const w = vertFront.videoWidth, h = vertFront.videoHeight;
+  if (!w || !vertFront.src) return;
+  const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(w, h));
+  c.width = w * k; c.height = h * k;
+  c.getContext('2d').drawImage(vertFront, 0, 0, c.width, c.height);
+  vertFront.poster = c.toDataURL('image/jpeg', 0.8);
+  URL.revokeObjectURL(vertFront.src);
+  vertFront.removeAttribute('src');
+  vertFront.load();
 }
 vertFront.addEventListener('error', () => { if (vertFile) document.getElementById('vert-frame').style.display = 'none'; });
 ['loadeddata', 'timeupdate'].forEach(ev => vertFront.addEventListener(ev, () => {
@@ -2344,8 +2383,10 @@ document.getElementById('tool-run').addEventListener('click', async () => {
         }
         if (['pauses', 'vertical'].includes(kind) && toolKind === kind && toolFile === file && isVideoFile(file)) {
           const view = document.getElementById('pause-view');
+          if (kind === 'vertical') freezeVertical();
           view.src = dl.href;
           view.style.display = 'block';
+          if (TOOL_APP === 'vertical') document.getElementById('tool-status').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         if (kind === 'clean') {
           if (st.cut_sec >= 1) msg += ` · ${t('cleanShorter')} ${fmtTimer(Math.round(st.cut_sec))}`;
