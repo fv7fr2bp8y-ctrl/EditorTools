@@ -490,7 +490,8 @@
   .sv-reels em { top: 56%; font-size: 14px; }
   .sv-classic em { bottom: 8px; font-size: 8px; font-weight: 600; }
 
-  /* "Чист звук" app (/?app=clean): only the Clean audio tool, own colours */
+  /* One-tool apps: "Чист звук" (/?app=clean) and "Без паузи" (/?app=pauses). Both use app-clean;
+     app-pauses only changes the colours. */
   .clean-steps, .clean-cards, #clean-note { display: none; }
   html.app-clean .app-card, html.app-clean #free-tts-anchor, html.app-clean #scroll-tts-btn, html.app-clean .coffee-btn,
   html.app-clean #pro-card, html.app-clean .play-badge, html.app-clean #footer-links, html.app-clean .free-tts-title,
@@ -519,6 +520,15 @@
     background: #4FDDB0; color: #10203A; }
   html.app-clean #tool-run:disabled { background: var(--et-disabled); color: var(--et-muted); opacity: 1; }
   html.app-clean #tool-dl { flex: 1; justify-content: center; min-height: 48px; border-radius: 14px; }
+  html.app-pauses [data-et-theme="dark"] {
+    --et-accent:#FF8A5C; --et-accent-2:#FFAE8A; --et-accent-ink:#FFD3BF;
+    --et-accent-soft:rgba(255,138,92,0.13); --et-accent-tint:rgba(255,138,92,0.18); --et-accent-border:rgba(255,138,92,0.38);
+  }
+  html.app-pauses [data-et-theme="light"] {
+    --et-accent:#B8441A; --et-accent-2:#CF5424; --et-accent-ink:#963612;
+    --et-accent-soft:#FFF0E9; --et-accent-tint:#FFE6DA; --et-accent-border:#F3C6B1;
+  }
+  html.app-pauses #tool-run:not(:disabled) { background: #FF8A5C; }
   html.app-clean #clean-note { display: block; font-size: 12.5px; text-align: center; color: var(--et-muted-2); }
 </style>
 </head>
@@ -818,18 +828,18 @@
 
 <script>
 // Play apps open the site in their own mode, one focused tool each:
-// /?app=subs "Субтитри за видео", /?app=clean "Чист звук".
+// /?app=subs "Субтитри за видео", /?app=clean "Чист звук", /?app=pauses "Без паузи".
 const APP_MODE = (() => {
   const asked = new URLSearchParams(location.search).get('app');
-  const known = ['subs', 'clean'].includes(asked) ? asked : '';
+  const known = ['subs', 'clean', 'pauses'].includes(asked) ? asked : '';
   try {
     if (known) sessionStorage.setItem('et-app', known);
     return sessionStorage.getItem('et-app') || '';
   } catch (e) { return known; }
 })();
 const SUBS_APP = APP_MODE === 'subs';
-const CLEAN_APP = APP_MODE === 'clean';
-if (CLEAN_APP) document.documentElement.classList.add('app-clean');
+const TOOL_APP = ['clean', 'pauses'].includes(APP_MODE) ? APP_MODE : '';  // apps with one tool from "More tools"
+if (TOOL_APP) document.documentElement.classList.add('app-clean', 'app-' + TOOL_APP);
 if (SUBS_APP) document.documentElement.classList.add('app-subs');
 /* ---------- I18N ---------- */
 const I18N = {
@@ -1491,16 +1501,23 @@ const CLEAN_I18N = {
   fr: { appBrand: "Son propre", appStep1: "Choisis un audio", appStep2: "Nettoie", appStep3: "Écoute et télécharge", appPick: "Choisis un audio ou une vidéo", appRun: "Nettoyer le son", appNote: "Gratuit : 3 fichiers par jour, sans inscription.", appFooter: "Son propre par EditorTools : moins de bruit, une voix régulière.", appLimit: "La limite gratuite du jour est atteinte. Réessaie demain." },
   es: { appBrand: "Audio limpio", appStep1: "Elige un audio", appStep2: "Límpialo", appStep3: "Escucha y descarga", appPick: "Elige un audio o un vídeo", appRun: "Limpiar el audio", appNote: "Gratis: 3 archivos al día, sin registro.", appFooter: "Audio limpio de EditorTools: menos ruido y una voz uniforme.", appLimit: "Has usado el límite gratuito de hoy. Vuelve mañana." },
 };
-Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l]));
+const PAUSES_I18N = {
+  bg: { appBrand: "Без паузи", appStep1: "Избери видео", appStep2: "Махни паузите", appStep3: "Виж и изтегли", appPick: "Избери видео или запис", appRun: "Махни паузите", appFooter: "„Без паузи“ от EditorTools: видео с говор без дългото мълчание." },
+  en: { appBrand: "No Pauses", appStep1: "Pick a video", appStep2: "Cut the pauses", appStep3: "Watch and save", appPick: "Choose a video or recording", appRun: "Cut the pauses", appFooter: "No Pauses by EditorTools: talking videos without the long silences." },
+  de: { appBrand: "Ohne Pausen", appStep1: "Video wählen", appStep2: "Pausen schneiden", appStep3: "Ansehen und sichern", appPick: "Video oder Aufnahme wählen", appRun: "Pausen schneiden", appFooter: "Ohne Pausen von EditorTools: Sprechvideos ohne lange Stille." },
+  fr: { appBrand: "Sans pauses", appStep1: "Choisis une vidéo", appStep2: "Coupe les pauses", appStep3: "Regarde et télécharge", appPick: "Choisis une vidéo ou un audio", appRun: "Couper les pauses", appFooter: "Sans pauses par EditorTools : des vidéos parlées sans longs silences." },
+  es: { appBrand: "Sin pausas", appStep1: "Elige un vídeo", appStep2: "Corta las pausas", appStep3: "Mira y descarga", appPick: "Elige un vídeo o un audio", appRun: "Cortar las pausas", appFooter: "Sin pausas de EditorTools: vídeos hablados sin silencios largos." },
+};
+Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l], TOOL_APP === 'pauses' ? PAUSES_I18N[l] : {}));
 let currentUiLang = detectDefaultUiLang();
 function t(key) {
   if (SUBS_APP && key === 'btnTranscribe') key = 'subsBtn';
   if (SUBS_APP && key === 'btnTranscribeAgain') key = 'subsBtnAgain';
   if (SUBS_APP && key === 'emptyTitle') key = 'subsEmptyTitle';
   if (SUBS_APP && key === 'emptySub') key = 'subsEmptySub';
-  if (CLEAN_APP && key === 'toolPick') key = 'appPick';
-  if (CLEAN_APP && key === 'toolRun') key = 'appRun';
-  if (CLEAN_APP && key === 'errLimit') key = 'appLimit';
+  if (TOOL_APP && key === 'toolPick') key = 'appPick';
+  if (TOOL_APP && key === 'toolRun') key = 'appRun';
+  if (TOOL_APP && key === 'errLimit') key = 'appLimit';
   return (I18N[currentUiLang] && I18N[currentUiLang][key]) || I18N.bg[key] || key;
 }
 
@@ -1559,7 +1576,7 @@ function applyI18n() {
   document.getElementById('stat-label-count').textContent = t('statCount');
   document.getElementById('free-tts-title-text').textContent = t('freeTtsTitle');
   document.getElementById('free-text').placeholder = t('freeTextPlaceholder');
-  document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : CLEAN_APP ? 'appFooter' : 'footerDesc');
+  document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : TOOL_APP ? 'appFooter' : 'footerDesc');
   document.getElementById('footer-privacy').textContent = t('footerPrivacy');
   document.getElementById('footer-cookies').textContent = t('footerCookies');
   document.getElementById('footer-rights').textContent = t('footerRights');
@@ -1585,7 +1602,7 @@ function applyI18n() {
     document.getElementById('dz-title').textContent = t('subsDz');
     document.getElementById('free-note').textContent = t('subsNote');
   }
-  if (CLEAN_APP) {
+  if (TOOL_APP) {
     document.title = t('appBrand');
     document.querySelector('.brand-title').textContent = t('appBrand');
     document.getElementById('brand-sub').textContent = t('subsBy');
@@ -2119,7 +2136,7 @@ burnBtn.addEventListener('click', async () => {
 burnDl.addEventListener('click', () => track('download', 'mp4'));
 
 /* ---------- More tools: video to MP3, compress video ---------- */
-let toolKind = CLEAN_APP ? 'clean' : 'mp3', toolFile = null;
+let toolKind = TOOL_APP || 'mp3', toolFile = null;
 const TOOL_OPTS = {
   mp3: () => [['192', '192 kbps'], ['128', '128 kbps'], ['320', '320 kbps']],
   clean: () => [['keep', t('cleanKeep')], ['cut', t('cleanCut')]],
@@ -2139,9 +2156,9 @@ function renderCleanCards(sel) {
     return b;
   }));
 }
-if (CLEAN_APP) {
+if (TOOL_APP) {
   const mark = document.querySelector('.brand-mark img');
-  mark.src = '/icons/clean-192.png'; mark.alt = '';
+  mark.src = `/icons/${TOOL_APP}-192.png`; mark.alt = '';
 }
 const CLEAN_MAX_VIDEO = 300 * 1048576;
 function hideCleanAB() {
@@ -2178,7 +2195,7 @@ function renderTools() {
   TOOL_OPTS[toolKind]().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
   if (keep) sel.value = keep;
   sel.dataset.kind = toolKind;
-  if (CLEAN_APP) renderCleanCards(sel);
+  if (TOOL_APP) renderCleanCards(sel);
   const run = document.getElementById('tool-run');
   run.textContent = t('toolRun');
   run.disabled = !toolFile || run.dataset.busy === '1';
@@ -2269,7 +2286,7 @@ document.getElementById('tool-dl').addEventListener('click', () => track('downlo
 // /?tool=mp3, /?tool=compress, /?tool=clean or /?tool=pauses opens that tool (links from SEO pages and the Play listing).
 (() => {
   const q = new URLSearchParams(location.search).get('tool');
-  if (TOOL_OPTS[q] && !CLEAN_APP) {
+  if (TOOL_OPTS[q] && !TOOL_APP) {
     toolKind = q;
     setTimeout(() => document.getElementById('tools-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
   }
@@ -2686,7 +2703,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
                   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   // Inside the Google Play app (TWA) web payments are not allowed: hide Pro there.
   try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('et-in-app', '1'); } catch (e) {}
-  const inApp = CLEAN_APP || (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
+  const inApp = TOOL_APP || (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
   if (inApp) document.documentElement.classList.add('in-app');
 
   let state = { active: false, period_end: 0 };

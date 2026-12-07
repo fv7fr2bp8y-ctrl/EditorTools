@@ -41,5 +41,17 @@
         "38:5F:69:2B:27:43:66:35:C3:E4:11:4E:DA:B4:A1:95:8A:1B:A8:73:B0:97:4D:6C:A8:B3:59:89:CB:C7:F0:32"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.editortools.nopauses",
+      "sha256_cert_fingerprints": [
+        "EF:A1:EF:02:CD:93:D8:18:A4:43:45:1F:15:01:7C:D5:4C:37:30:11:9F:0E:71:0C:B9:F2:F2:82:60:2F:8F:89"
+      ]
+    }
   }
 ]
