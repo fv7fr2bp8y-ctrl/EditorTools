@@ -1026,6 +1026,8 @@ const I18N = {
     progConnError: 'Грешка при връзката',
     errLimit: 'Дневният безплатен лимит е изчерпан. Опитай пак утре или вземи Pro.',
     errTooBig: 'Файлът е твърде голям (до 500 MB).',
+    errNoSpeech: 'Не открихме говор в този файл. Провери дали записът има звук и дали гласът се чува ясно.',
+    errNoAudio: 'Този файл няма звук, затова няма какво да превърнем в текст.',
     errTtsLong: 'Текстът е твърде дълъг (до 5000 знака).',
     burnRules: 'Видеото трябва да е до 15 минути и да се отваря като видео файл.',
     errRequestFailed: 'Грешка при заявката.',
@@ -1170,6 +1172,8 @@ const I18N = {
     progConnError: 'Connection error',
     errLimit: "You have used today's free limit. Try again tomorrow or get Pro.",
     errTooBig: 'The file is too big (up to 500 MB).',
+    errNoSpeech: 'We found no speech in this file. Check that the recording has sound and that the voice is clear.',
+    errNoAudio: 'This file has no sound track, so there is nothing to turn into text.',
     errTtsLong: 'The text is too long (up to 5000 characters).',
     burnRules: 'The video must be up to 15 minutes long and a normal video file.',
     errRequestFailed: 'Request error.',
@@ -1314,6 +1318,8 @@ const I18N = {
     progConnError: 'Verbindungsfehler',
     errLimit: 'Das kostenlose Tageslimit ist aufgebraucht. Versuch es morgen wieder oder hol dir Pro.',
     errTooBig: 'Die Datei ist zu groß (bis 500 MB).',
+    errNoSpeech: 'In dieser Datei wurde keine Sprache gefunden. Prüfe, ob die Aufnahme Ton hat und die Stimme gut zu hören ist.',
+    errNoAudio: 'Diese Datei hat keine Tonspur, deshalb gibt es nichts in Text umzuwandeln.',
     errTtsLong: 'Der Text ist zu lang (bis 5000 Zeichen).',
     burnRules: 'Das Video darf höchstens 15 Minuten lang sein und muss eine normale Videodatei sein.',
     errRequestFailed: 'Anfragefehler.',
@@ -1458,6 +1464,8 @@ const I18N = {
     progConnError: 'Erreur de connexion',
     errLimit: 'La limite gratuite du jour est atteinte. Réessaie demain ou passe à Pro.',
     errTooBig: 'Le fichier est trop volumineux (500 Mo max).',
+    errNoSpeech: 'Aucune parole trouvée dans ce fichier. Vérifiez que l’enregistrement a du son et que la voix est bien audible.',
+    errNoAudio: 'Ce fichier n’a pas de piste audio, il n’y a donc rien à convertir en texte.',
     errTtsLong: 'Le texte est trop long (5000 caractères max).',
     burnRules: 'La vidéo doit durer 15 minutes maximum et être un fichier vidéo normal.',
     errRequestFailed: 'Erreur de la requête.',
@@ -1602,6 +1610,8 @@ const I18N = {
     progConnError: 'Error de conexión',
     errLimit: 'Has usado el límite gratuito de hoy. Vuelve mañana o hazte Pro.',
     errTooBig: 'El archivo es demasiado grande (hasta 500 MB).',
+    errNoSpeech: 'No encontramos voz en este archivo. Comprueba que la grabación tiene sonido y que la voz se oye bien.',
+    errNoAudio: 'Este archivo no tiene pista de audio, así que no hay nada que convertir en texto.',
     errTtsLong: 'El texto es demasiado largo (hasta 5000 caracteres).',
     burnRules: 'El vídeo debe durar como máximo 15 minutos y ser un archivo de vídeo normal.',
     errRequestFailed: 'Error en la solicitud.',
@@ -1929,6 +1939,7 @@ function setFile(f, sample) {
   isSampleRun = !!sample;
   if (!sample) track('try', 'file_selected');
   currentFile = f;
+  errorMsg.style.display = 'none';
   fileNameEl.textContent = f.name;
   fileSubEl.textContent = fmtSize(f.size);
   fileCard.classList.add('show');
@@ -1939,6 +1950,7 @@ document.getElementById('file-remove-btn').addEventListener('click', (e) => {
   e.stopPropagation();
   currentFile = null;
   fileInput.value = '';
+  errorMsg.style.display = 'none';
   fileCard.classList.remove('show');
   btn.disabled = true;
 });
@@ -2138,6 +2150,7 @@ btn.addEventListener('click', async () => {
     if (msg.done) {
       es.close();
       progBar.style.width = '100%'; progPct.textContent = '100%';
+      const noText = msg.error === 'no_audio' ? 'errNoAudio' : (!msg.error && !segments.length ? 'errNoSpeech' : '');
       progLabel.textContent = msg.error ? `${t('progError')}: ${msg.error}` : t('progDone');
       skeletonWrap.classList.remove('show');
       btn.disabled = false;
@@ -2152,7 +2165,14 @@ btn.addEventListener('click', async () => {
         document.getElementById('info-count').textContent = segments.length;
       }
 
-      if (msg.error) {
+      if (noText) {
+        // Nothing to show: say why instead of "Done" over an empty panel.
+        progressWrap.classList.remove('show');
+        errorMsg.textContent = t(noText);
+        errorMsg.style.display = 'block';
+        emptyState.style.display = 'flex';
+        track('no_speech', noText === 'errNoAudio' ? 'no_audio' : runKind);
+      } else if (msg.error) {
         errorMsg.textContent = '❌ ' + msg.error;
         errorMsg.style.display = 'block';
         emptyState.style.display = 'flex';
@@ -2163,8 +2183,6 @@ btn.addEventListener('click', async () => {
         showSumBar(msg.info && msg.info.language);
         track('result', runKind);
         markTried();
-      } else {
-        emptyState.style.display = 'flex';
       }
     }
   };

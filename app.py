@@ -341,6 +341,15 @@ SAMPLE_TTS_TEXTS = {
 sample_results: dict[tuple, dict] = {}
 
 
+def has_audio(path: str) -> bool:
+    import av
+    try:
+        with av.open(path) as c:
+            return bool(c.streams.audio)
+    except Exception:
+        return True  # unreadable file: keep the original error
+
+
 def run_transcription(job_id: str, audio_path: str, model_name: str, language: str | None, word_ts: bool,
                       sample_key: tuple | None = None):
     try:
@@ -373,7 +382,8 @@ def run_transcription(job_id: str, audio_path: str, model_name: str, language: s
             sample_results[sample_key] = {"segments": list(jobs[job_id]["segments"]),
                                           "info": dict(jobs[job_id]["info"])}
     except Exception as e:
-        jobs[job_id]["error"] = str(e)
+        # A video without sound gets a code; the page explains it in the visitor's language.
+        jobs[job_id]["error"] = str(e) if has_audio(audio_path) else "no_audio"
     finally:
         jobs[job_id]["done"] = True
         # clean up temp file
@@ -637,7 +647,7 @@ summary.check_quota = check_summary_quota
 summary.refund_quota = refund_quota
 
 TRACK_EVENTS = {"pageview", "live", "download", "copy", "read_all", "seo_cta",
-                "pro_view", "pro_checkout_start", "try", "result", "slow_start"}
+                "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech"}
 
 
 @app.post("/track")
@@ -717,7 +727,7 @@ async def stats(request: Request, key: str = ""):
         fv["paid"] = totals.get("pro_paid", 0)
         # Where trials start and where they stop (client events: try / result / slow_start).
         steps = q("SELECT event || ' · ' || extra k, COUNT(DISTINCT day||ip_hash) n FROM events "
-                  "WHERE event IN ('try','result','slow_start') GROUP BY event, extra ORDER BY event DESC, n DESC")
+                  "WHERE event IN ('try','result','slow_start','no_speech') GROUP BY event, extra ORDER BY event DESC, n DESC")
         seo_cta = q("SELECT extra k, COUNT(*) n FROM events WHERE event='seo_cta' GROUP BY extra ORDER BY n DESC")
 
     def rows(data, k1, k2):
@@ -810,7 +820,7 @@ async def stats(request: Request, key: str = ""):
   <table><tbody>{funnel_html}</tbody></table>
   <h2>🧪 Стъпки на пробата (посетители)</h2>
   <table><tbody>{rows(steps,'k','n')}</tbody></table>
-  <div class="sub" style="margin-top:6px">try = започнал (file, sample, tts) · result = получил резултат · slow_start = чакал над 8 секунди</div>
+  <div class="sub" style="margin-top:6px">try = започнал (file, sample, tts) · result = получил резултат · slow_start = чакал над 8 секунди · no_speech = файл без говор или без звук</div>
   <h2>🧭 По източник</h2>
   <div class="scroll"><table>{attr_head.format('Източник')}<tbody>{attr_rows(by_source)}</tbody></table></div>
   <h2>🚪 По входна страница</h2>
