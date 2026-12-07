@@ -382,13 +382,31 @@
     background: var(--et-surface); border: 1px solid var(--et-border-strong); border-radius: 20px;
     box-shadow: var(--et-shadow); padding: 24px; display: flex; flex-direction: column; gap: 14px;
   }
-  .tools-card { margin-bottom: 16px; }
-  .tools-tabs { align-self: flex-start; flex-wrap: wrap; max-width: 100%; }
+  /* Tool row under the header: one tool on screen at a time */
+  .tool-nav { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+  .tool-nav button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 80px; padding: 10px 6px;
+    border-radius: 14px; border: 1px solid var(--et-border-strong); background: var(--et-surface); color: var(--et-body);
+    font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .tool-nav svg { color: var(--et-accent); flex: none; }
+  .tool-nav button:hover { border-color: var(--et-accent-border); color: var(--et-ink); }
+  .tool-nav button[aria-current] { background: var(--et-accent-tint); border-color: var(--et-accent); color: var(--et-ink); }
+  html[data-view="tts"] .app-card, html[data-view="tts"] #tools-anchor,
+  html[data-view="text"] #tools-anchor, html[data-view="text"] #free-tts-anchor,
+  html[data-view="tool"] .app-card, html[data-view="tool"] #free-tts-anchor { display: none; }
+  html[data-view] .free-tts-card { width: 100%; max-width: 760px; margin: 0 auto; }
+  html[data-view] .free-tts-title { font-size: 20px; letter-spacing: -0.01em; }
+  html[data-view] .free-tts-title svg { display: none; }
+  html[data-view] #free-text { min-height: 180px; }
+  #free-tts-btn { min-height: 44px; padding: 10px 20px; border: none; border-radius: 12px; background: #5B4BE8; color: #FFFFFF; font-size: 14px; }
+  .tools-card.drag .tools-pick { border-color: var(--et-accent); }
   .clean-ab { display: flex; gap: 12px; flex-wrap: wrap; }
   .clean-ab label { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
   .clean-ab audio { width: 100%; height: 40px; }
   #pause-view { display: none; width: 100%; max-height: 420px; border-radius: 12px; background: #000; }
-  .vert-box { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .vert-box { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
   .vert-frame { position: relative; width: 180px; height: 320px; border-radius: 12px; overflow: hidden; background: #000; }
   .vert-frame canvas, .vert-frame video { position: absolute; inset: 0; width: 100%; height: 100%; }
   .vert-frame canvas { filter: blur(8px) brightness(.85); transform: scale(1.1); }
@@ -397,8 +415,7 @@
   #vert-move { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; font-size: 13px; color: var(--et-muted-2); }
   .tools-hint { font-size: 13px; color: var(--et-muted-2); }
   .tools-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .tools-pick { cursor: pointer; }
-  .tools-file { font-size: 13px; color: var(--et-muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+  .tools-file { font-size: 13px; color: var(--et-muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .tools-opt { width: auto; min-width: 0; padding: 7px 28px 7px 10px; font-size: 13px; }
   .tools-status { font-size: 13px; color: var(--et-muted-2); }
   .free-tts-title { font-size: 14px; font-weight: 700; color: var(--et-ink); display: flex; align-items: center; gap: 8px; }
@@ -469,14 +486,15 @@
     /* Compact single-row header actions */
     .shell { gap: 10px; }
     .topbar { padding: 4px 2px 0; gap: 14px; }
-    #scroll-tts-btn { display: none; }
     .topbar-actions { gap: 8px; flex-wrap: nowrap; width: 100%; }
     #ui-lang-select { flex: 1; min-width: 0; }
     .coffee-label { display: none; }
     .coffee-btn { width: 40px; height: 40px; padding: 0; justify-content: center; flex-shrink: 0; }
     .brand-mark { width: 48px; height: 48px; border-radius: 13px; }
+    .tool-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .tool-nav button { min-height: 66px; padding: 8px 3px; gap: 5px; font-size: 11.5px; border-radius: 12px; }
   }
-  html.app-subs #tools-anchor, html.app-subs #free-tts-anchor, html.app-subs #scroll-tts-btn,
+  html.app-subs #tools-anchor, html.app-subs #free-tts-anchor,
   html.app-subs [data-sample], html.app-subs .mic-divider, html.app-subs #mic-btn,
   html.app-subs .coffee-btn, html.in-app .coffee-btn, html.app-subs .dz-chip:nth-child(n+4), html.app-subs #pro-card, html.app-subs #read-all-btn, html.app-subs .play-badge, html.app-subs #footer-links { display: none !important; }
 
@@ -515,10 +533,10 @@
 
   /* One-tool apps: "Чист звук" (/?app=clean), "Без паузи" (/?app=pauses) and "Вертикално видео" (/?app=vertical).
      All use app-clean; app-pauses and app-vertical change the colours. */
-  .clean-steps, .clean-cards, #clean-note { display: none; }
-  html.app-clean .app-card, html.app-clean #free-tts-anchor, html.app-clean #scroll-tts-btn, html.app-clean .coffee-btn,
+  .clean-steps, #clean-note { display: none; }
+  html.app-clean .app-card, html.app-clean #free-tts-anchor, html.app-clean .coffee-btn,
   html.app-clean #pro-card, html.app-clean .play-badge, html.app-clean #footer-links, html.app-clean .free-tts-title,
-  html.app-clean .tools-tabs, html.app-clean #tool-opt { display: none !important; }
+  html.app-clean .tool-nav, html.app-subs .tool-nav, #tool-opt { display: none !important; }
   html.app-clean [data-et-theme="dark"] {
     --et-accent:#4FDDB0; --et-accent-2:#7DF2C6; --et-accent-ink:#B5F5DF;
     --et-accent-soft:rgba(79,221,176,0.13); --et-accent-tint:rgba(79,221,176,0.18); --et-accent-border:rgba(79,221,176,0.36);
@@ -532,16 +550,16 @@
   html.app-clean .clean-steps li { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--et-body); }
   html.app-clean .clean-steps b { flex: none; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center;
     background: var(--et-accent-soft); color: var(--et-accent); font-size: 12px; }
-  html.app-clean .tools-pick { width: 100%; min-height: 84px; justify-content: center; border: 2px dashed var(--et-accent-border);
-    border-radius: 16px; background: var(--et-accent-soft); font-size: 16px; }
-  html.app-clean .tools-file { max-width: 100%; }
-  html.app-clean .clean-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .tools-pick { width: 100%; min-height: 84px; justify-content: center; border: 2px dashed var(--et-accent-border);
+    border-radius: 16px; background: var(--et-accent-soft); font-size: 16px; cursor: pointer; }
+  .clean-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; width: 100%; }
   .clean-card { min-height: 60px; padding: 10px 12px; border-radius: 12px; text-align: left; cursor: pointer; border: 2px solid var(--et-border-strong);
     background: var(--et-surface); color: var(--et-ink); font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
   .clean-card.on { border-color: var(--et-accent); background: var(--et-accent-soft); }
-  html.app-clean #tool-run { width: 100%; justify-content: center; min-height: 52px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700;
-    background: #4FDDB0; color: #10203A; }
-  html.app-clean #tool-run:disabled { background: var(--et-disabled); color: var(--et-muted); opacity: 1; }
+  #tool-run { width: 100%; justify-content: center; min-height: 52px; border: none; border-radius: 14px; font-size: 16px; font-weight: 700;
+    background: #5B4BE8; color: #FFFFFF; }
+  html.app-clean #tool-run { background: #4FDDB0; color: #10203A; }
+  #tool-run:disabled, html.app-clean #tool-run:disabled { background: var(--et-disabled); color: var(--et-muted); opacity: 1; }
   html.app-clean #tool-dl { flex: 1; justify-content: center; min-height: 48px; border-radius: 14px; }
   html.app-pauses [data-et-theme="dark"] {
     --et-accent:#FF8A5C; --et-accent-2:#FFAE8A; --et-accent-ink:#FFD3BF;
@@ -593,16 +611,23 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
         </svg>
       </button>
-      <button class="ghost-btn" id="scroll-tts-btn">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-        <span id="scroll-tts-label">Text-to-Speech</span>
-      </button>
       <a class="coffee-btn" href="https://buymeacoffee.com/spasspasov" target="_blank" rel="noopener" title="Buy me a coffee">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" y1="1.5" x2="6" y2="4"></line><line x1="10" y1="1.5" x2="10" y2="4"></line><line x1="14" y1="1.5" x2="14" y2="4"></line></svg>
         <span class="coffee-label">Buy me a coffee</span>
       </a>
     </div>
   </header>
+
+  <nav class="tool-nav" id="tool-nav">
+    <button type="button" data-view="text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>В текст</span></button>
+    <button type="button" data-view="subs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15h5M15 15h2M7 11.5h2M12 11.5h5"/></svg><span>Субтитри</span></button>
+    <button type="button" data-view="tts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Текст в глас</span></button>
+    <button type="button" data-view="clean"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7 6v12M11 9v6M15 11v2"/><path d="m19 4 .9 2.1L22 7l-2.1.9L19 10l-.9-2.1L16 7l2.1-.9z"/></svg><span>Чист звук</span></button>
+    <button type="button" data-view="pauses"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.2 16.4M14.5 14.2 20 20M8.2 7.6 12 11.5"/></svg><span>Без паузи</span></button>
+    <button type="button" data-view="vertical"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg><span>Вертикално</span></button>
+    <button type="button" data-view="mp3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Видео в MP3</span></button>
+    <button type="button" data-view="compress"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>По-малко видео</span></button>
+  </nav>
 
   <div class="app-card">
     <div class="app-grid">
@@ -803,13 +828,6 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path></svg>
       <span id="tools-title">Още инструменти</span>
     </div>
-    <div class="tab-group tools-tabs">
-      <button class="tab-btn active" data-tool="mp3" id="tool-tab-mp3">Видео в MP3</button>
-      <button class="tab-btn" data-tool="compress" id="tool-tab-compress">Компресирай видео</button>
-      <button class="tab-btn" data-tool="clean" id="tool-tab-clean">Чист звук</button>
-      <button class="tab-btn" data-tool="pauses" id="tool-tab-pauses">Без паузи</button>
-      <button class="tab-btn" data-tool="vertical" id="tool-tab-vertical">Вертикално видео</button>
-    </div>
     <div class="tools-hint" id="tool-hint"></div>
     <div class="tools-row">
       <label class="toolbar-btn tools-pick"><input type="file" id="tool-file" accept="video/*,audio/*" hidden><span id="tool-pick-label">Избери файл</span></label>
@@ -840,7 +858,7 @@
   <div class="free-tts-card" id="free-tts-anchor">
     <div class="free-tts-title">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-      <span id="free-tts-title-text">Свободен текст (Text-to-Speech)</span>
+      <span id="free-tts-title-text">Текст в глас</span>
     </div>
     <textarea id="free-text" maxlength="5000" placeholder="Напиши или постави текст тук, за да го чуеш на глас..."></textarea>
     <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px;">
@@ -897,6 +915,18 @@ const SUBS_APP = APP_MODE === 'subs';
 const TOOL_APP = ['clean', 'pauses', 'vertical'].includes(APP_MODE) ? APP_MODE : '';  // apps with one tool from "More tools"
 if (TOOL_APP) document.documentElement.classList.add('app-clean', 'app-' + TOOL_APP);
 if (SUBS_APP) document.documentElement.classList.add('app-subs');
+// The website shows one tool at a time: /?tool=subs, tts, clean, pauses, vertical, mp3 or compress; nothing = audio to text.
+const VIEWS = ['text', 'subs', 'tts', 'clean', 'pauses', 'vertical', 'mp3', 'compress'];
+function viewFromUrl() {
+  const q = new URLSearchParams(location.search).get('tool');
+  if (VIEWS.includes(q)) return q;
+  return location.hash === '#free-tts-anchor' ? 'tts' : 'text';  // the text-to-speech landing pages link to the anchor
+}
+let view = APP_MODE ? '' : viewFromUrl();
+function applyView() {
+  if (view) document.documentElement.dataset.view = { text: 'text', subs: 'text', tts: 'tts' }[view] || 'tool';
+}
+applyView();
 /* ---------- I18N ---------- */
 const I18N = {
   bg: {
@@ -917,7 +947,6 @@ const I18N = {
     subsDz: 'Пусни видео тук',
     subsNote: 'Безплатно: 1 видео със субтитри на ден, без регистрация.',
     themeToggleTitle: 'Смени темата',
-    ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Пусни аудио/видео файл тук',
     dzOr: 'или',
     dzChoose: 'избери от устройството',
@@ -941,7 +970,6 @@ const I18N = {
     statProb: 'Точност',
     statDur: 'Продължителност',
     statCount: 'Сегменти',
-    freeTtsTitle: 'Свободен текст (Text-to-Speech)',
     freeTextPlaceholder: 'Напиши или постави текст тук, за да го чуеш на глас...',
     freeTtsBtn: 'Прочети текста',
     freeTtsBtnStop: 'Спри',
@@ -965,7 +993,6 @@ const I18N = {
     burnDownload: 'Изтегли видеото (MP4)',
     burnError: 'Видеото не можа да се направи. Опитай пак.',
     progUploadingBig: 'Качване на файла…',
-    toolsTitle: 'Още инструменти',
     toolMp3: 'Видео в MP3',
     toolCompress: 'Компресирай видео',
     toolClean: 'Чист звук',
@@ -1063,7 +1090,6 @@ const I18N = {
     subsDz: 'Drop a video here',
     subsNote: 'Free: 1 video with subtitles a day, no sign-up.',
     themeToggleTitle: 'Toggle theme',
-    ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Drop an audio/video file here',
     dzOr: 'or',
     dzChoose: 'choose from device',
@@ -1087,7 +1113,6 @@ const I18N = {
     statProb: 'Confidence',
     statDur: 'Duration',
     statCount: 'Segments',
-    freeTtsTitle: 'Free text (Text-to-Speech)',
     freeTextPlaceholder: 'Type or paste text here to hear it out loud...',
     freeTtsBtn: 'Read text',
     freeTtsBtnStop: 'Stop',
@@ -1111,7 +1136,6 @@ const I18N = {
     burnDownload: 'Download video (MP4)',
     burnError: 'The video could not be made. Try again.',
     progUploadingBig: 'Uploading the file…',
-    toolsTitle: 'More tools',
     toolMp3: 'Video to MP3',
     toolCompress: 'Compress video',
     toolClean: 'Clean audio',
@@ -1209,7 +1233,6 @@ const I18N = {
     subsDz: 'Video hier ablegen',
     subsNote: 'Kostenlos: 1 Video mit Untertiteln pro Tag, ohne Anmeldung.',
     themeToggleTitle: 'Design wechseln',
-    ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Audio-/Videodatei hier ablegen',
     dzOr: 'oder',
     dzChoose: 'vom Gerät auswählen',
@@ -1233,7 +1256,6 @@ const I18N = {
     statProb: 'Genauigkeit',
     statDur: 'Dauer',
     statCount: 'Segmente',
-    freeTtsTitle: 'Freier Text (Text-to-Speech)',
     freeTextPlaceholder: 'Text hier eingeben oder einfügen, um ihn vorlesen zu lassen...',
     freeTtsBtn: 'Text vorlesen',
     freeTtsBtnStop: 'Stopp',
@@ -1257,7 +1279,6 @@ const I18N = {
     burnDownload: 'Video herunterladen (MP4)',
     burnError: 'Das Video konnte nicht erstellt werden. Versuch es noch einmal.',
     progUploadingBig: 'Datei wird hochgeladen…',
-    toolsTitle: 'Weitere Tools',
     toolMp3: 'Video in MP3',
     toolCompress: 'Video komprimieren',
     toolClean: 'Ton säubern',
@@ -1355,7 +1376,6 @@ const I18N = {
     subsDz: 'Dépose une vidéo ici',
     subsNote: 'Gratuit : 1 vidéo sous-titrée par jour, sans inscription.',
     themeToggleTitle: 'Changer de thème',
-    ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Dépose un fichier audio/vidéo ici',
     dzOr: 'ou',
     dzChoose: 'choisir depuis l\'appareil',
@@ -1379,7 +1399,6 @@ const I18N = {
     statProb: 'Précision',
     statDur: 'Durée',
     statCount: 'Segments',
-    freeTtsTitle: 'Texte libre (Text-to-Speech)',
     freeTextPlaceholder: 'Écris ou colle du texte ici pour l\'entendre à voix haute...',
     freeTtsBtn: 'Lire le texte',
     freeTtsBtnStop: 'Arrêter',
@@ -1403,7 +1422,6 @@ const I18N = {
     burnDownload: 'Télécharger la vidéo (MP4)',
     burnError: 'La vidéo n’a pas pu être créée. Réessaie.',
     progUploadingBig: 'Envoi du fichier…',
-    toolsTitle: 'Autres outils',
     toolMp3: 'Vidéo en MP3',
     toolCompress: 'Compresser une vidéo',
     toolClean: 'Nettoyer le son',
@@ -1501,7 +1519,6 @@ const I18N = {
     subsDz: 'Suelta un vídeo aquí',
     subsNote: 'Gratis: 1 vídeo con subtítulos al día, sin registro.',
     themeToggleTitle: 'Cambiar tema',
-    ttsNavLabel: 'Text-to-Speech',
     dzTitle: 'Suelta un archivo de audio/vídeo aquí',
     dzOr: 'o',
     dzChoose: 'elige desde el dispositivo',
@@ -1525,7 +1542,6 @@ const I18N = {
     statProb: 'Precisión',
     statDur: 'Duración',
     statCount: 'Segmentos',
-    freeTtsTitle: 'Texto libre (Text-to-Speech)',
     freeTextPlaceholder: 'Escribe o pega texto aquí para escucharlo en voz alta...',
     freeTtsBtn: 'Leer el texto',
     freeTtsBtnStop: 'Detener',
@@ -1549,7 +1565,6 @@ const I18N = {
     burnDownload: 'Descargar vídeo (MP4)',
     burnError: 'No se pudo crear el vídeo. Inténtalo de nuevo.',
     progUploadingBig: 'Subiendo el archivo…',
-    toolsTitle: 'Más herramientas',
     toolMp3: 'Vídeo a MP3',
     toolCompress: 'Comprimir vídeo',
     toolClean: 'Limpiar audio',
@@ -1631,6 +1646,16 @@ const I18N = {
   },
 };
 
+// Short names for the tool row, in the order of the buttons.
+const NAV_NAMES = {
+  bg: ['В текст', 'Субтитри', 'Текст в глас', 'Чист звук', 'Без паузи', 'Вертикално', 'Видео в MP3', 'По-малко видео'],
+  en: ['To text', 'Subtitles', 'Text to voice', 'Clean audio', 'No pauses', 'Vertical', 'Video to MP3', 'Smaller video'],
+  de: ['In Text', 'Untertitel', 'Text in Stimme', 'Ton säubern', 'Ohne Pausen', 'Hochkant', 'Video in MP3', 'Video kleiner'],
+  fr: ['En texte', 'Sous-titres', 'Texte en voix', 'Nettoyer le son', 'Sans pauses', 'Verticale', 'Vidéo en MP3', 'Alléger la vidéo'],
+  es: ['A texto', 'Subtítulos', 'Texto a voz', 'Limpiar audio', 'Sin pausas', 'Vertical', 'Vídeo a MP3', 'Vídeo más ligero'],
+};
+const NAV_LABEL = {'bg': 'Инструменти', 'en': 'Tools', 'de': 'Tools', 'fr': 'Outils', 'es': 'Herramientas'};
+
 const UI_LANG_KEY = 'et-ui-lang';
 function detectDefaultUiLang() {
   // Landing pages open the tool as /?lang=de: that language wins and is remembered.
@@ -1675,10 +1700,11 @@ const APP_I18N = { pauses: PAUSES_I18N, vertical: VERTICAL_I18N }[TOOL_APP] || {
 Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l], APP_I18N[l]));
 let currentUiLang = detectDefaultUiLang();
 function t(key) {
-  if (SUBS_APP && key === 'btnTranscribe') key = 'subsBtn';
-  if (SUBS_APP && key === 'btnTranscribeAgain') key = 'subsBtnAgain';
-  if (SUBS_APP && key === 'emptyTitle') key = 'subsEmptyTitle';
-  if (SUBS_APP && key === 'emptySub') key = 'subsEmptySub';
+  const subs = SUBS_APP || view === 'subs';
+  if (subs && key === 'btnTranscribe') key = 'subsBtn';
+  if (subs && key === 'btnTranscribeAgain') key = 'subsBtnAgain';
+  if (subs && key === 'emptyTitle') key = 'subsEmptyTitle';
+  if (subs && key === 'emptySub') key = 'subsEmptySub';
   if (TOOL_APP && key === 'toolPick') key = 'appPick';
   if (TOOL_APP && key === 'toolRun') key = 'appRun';
   if (TOOL_APP && key === 'errLimit') key = 'appLimit';
@@ -1712,6 +1738,12 @@ function applyI18n() {
   document.getElementById('brand-sub').textContent = t('brandSub');
   document.getElementById('burn-title').textContent = t('burnTitle');
   if (window.etToolsReady) renderTools();
+  const nav = document.getElementById('tool-nav');
+  nav.setAttribute('aria-label', NAV_LABEL[currentUiLang]);
+  nav.querySelectorAll('button').forEach((b, i) => {
+    b.lastElementChild.textContent = NAV_NAMES[currentUiLang][i];
+    if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   document.getElementById('burn-opt-classic').textContent = t('burnClassic');
   document.getElementById('burn-opt-reels').textContent = t('burnReels');
   document.getElementById('burn-btn').textContent = t('burnBtn');
@@ -1723,8 +1755,7 @@ function applyI18n() {
   document.getElementById('sum-status').textContent = t(document.getElementById('sum-btn').disabled ? 'sumWorking' : 'sumNote');
   const themeBtn = document.getElementById('theme-toggle');
   themeBtn.title = t('themeToggleTitle');
-  document.getElementById('scroll-tts-label').textContent = t('ttsNavLabel');
-  document.getElementById('dz-title').textContent = t('dzTitle');
+  document.getElementById('dz-title').textContent = t(view === 'subs' ? 'subsDz' : 'dzTitle');
   document.getElementById('dz-or').textContent = t('dzOr');
   document.getElementById('dz-choose').textContent = t('dzChoose');
   document.getElementById('file-remove-btn').title = t('fileRemoveTitle');
@@ -1743,7 +1774,7 @@ function applyI18n() {
   document.getElementById('stat-label-prob').textContent = t('statProb');
   document.getElementById('stat-label-dur').textContent = t('statDur');
   document.getElementById('stat-label-count').textContent = t('statCount');
-  document.getElementById('free-tts-title-text').textContent = t('freeTtsTitle');
+  document.getElementById('free-tts-title-text').textContent = NAV_NAMES[currentUiLang][2];
   document.getElementById('free-text').placeholder = t('freeTextPlaceholder');
   document.getElementById('footer-desc').textContent = t(SUBS_APP ? 'subsFooter' : TOOL_APP ? 'appFooter' : 'footerDesc');
   document.getElementById('footer-privacy').textContent = t('footerPrivacy');
@@ -1756,7 +1787,8 @@ function applyI18n() {
   document.getElementById('mic-btn-label').textContent = recording ? t('micStop') : t('micBtn');
   document.getElementById('live-hint').textContent = t('liveHint');
   document.getElementById('live-status-text').textContent = recording ? t('micRecording') : t('micDone');
-  if (!btn.disabled || currentFile) btn.textContent = resultView.style.display === 'flex' ? t('btnTranscribeAgain') : t('btnTranscribe');
+  if (skeletonWrap.classList.contains('show')) { /* working: the button keeps its spinner */ }
+  else if (!btn.disabled || currentFile) btn.textContent = resultView.style.display === 'flex' ? t('btnTranscribeAgain') : t('btnTranscribe');
   else btn.textContent = t('btnTranscribe');
   document.getElementById('free-tts-dl').textContent = t('ttsDownload');
   document.querySelectorAll('[data-sample]').forEach(b => b.textContent = t('sampleBtn'));
@@ -1817,9 +1849,6 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
   localStorage.setItem(THEME_KEY, currentTheme);
   applyTheme(currentTheme);
-});
-document.getElementById('scroll-tts-btn').addEventListener('click', () => {
-  document.getElementById('free-tts-anchor').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
 /* ---------- Model / language pills ---------- */
@@ -2397,7 +2426,7 @@ const TOOL_OPTS = {
   pauses: () => [['natural', t('paceNatural')], ['fast', t('paceFast')]],
   compress: () => [['medium', t('lvlMedium')], ['light', t('lvlLight')], ['strong', t('lvlStrong')]],
 };
-// In the app the result is picked with two big cards; the hidden select keeps the value.
+// The result is picked with big cards; the hidden select keeps the value.
 function renderCleanCards(sel) {
   document.getElementById('clean-cards').replaceChildren(...[...sel.options].map(o => {
     const b = document.createElement('button');
@@ -2414,9 +2443,8 @@ if (TOOL_APP) {
   const mark = document.querySelector('.brand-mark img');
   mark.src = `/icons/${TOOL_APP}-192.png?v=2`; mark.alt = '';
 }
-if (TOOL_APP === 'vertical') {  // the frame comes before the button, and only videos can be picked
-  document.getElementById('tool-run').before(document.getElementById('vert-box'));
-  document.getElementById('tool-file').accept = 'video/*';
+document.getElementById('tool-run').before(document.getElementById('vert-box'));  // the frame comes before the button
+if (TOOL_APP === 'vertical') {
   document.querySelector('meta[name="theme-color"]').content = '#101A33';
 }
 const CLEAN_MAX_VIDEO = 300 * 1048576;
@@ -2478,16 +2506,12 @@ vertFront.addEventListener('error', () => { if (vertFile) document.getElementByI
 vertPos.addEventListener('input', renderVertical);
 document.getElementById('tool-opt').addEventListener('change', renderVertical);
 function fmtMB(n) { return (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB'; }
+const toolName = k => t({ mp3: 'toolMp3', compress: 'toolCompress', clean: 'toolClean', pauses: 'toolPauses', vertical: 'toolVertical' }[k]);
 function renderTools() {
-  document.getElementById('tools-title').textContent = t('toolsTitle');
-  document.getElementById('tool-tab-mp3').textContent = t('toolMp3');
-  document.getElementById('tool-tab-compress').textContent = t('toolCompress');
-  document.getElementById('tool-tab-clean').textContent = t('toolClean');
-  document.getElementById('tool-tab-pauses').textContent = t('toolPauses');
-  document.getElementById('tool-tab-vertical').textContent = t('toolVertical');
+  document.getElementById('tools-title').textContent = toolName(toolKind);
   document.getElementById('clean-before-label').textContent = t('cleanBefore');
   document.getElementById('clean-after-label').textContent = t('cleanAfter');
-  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === toolKind));
+  document.getElementById('tool-file').accept = toolKind === 'vertical' ? 'video/*' : 'video/*,audio/*';
   document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean', pauses: 'toolHintPauses', vertical: 'toolHintVertical' }[toolKind]);
   document.getElementById('tool-pick-label').textContent = t('toolPick');
   document.getElementById('tool-file-name').textContent = toolFile ? `${toolFile.name} · ${fmtMB(toolFile.size)}` : t('toolNoFile');
@@ -2497,19 +2521,50 @@ function renderTools() {
   TOOL_OPTS[toolKind]().forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
   if (keep) sel.value = keep;
   sel.dataset.kind = toolKind;
-  if (TOOL_APP) renderCleanCards(sel);
+  renderCleanCards(sel);
   const run = document.getElementById('tool-run');
   run.textContent = t('toolRun');
   run.disabled = !toolFile || run.dataset.busy === '1';
   document.getElementById('tool-dl').textContent = t('toolDownload');
   renderVertical();
 }
-document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
-  toolKind = b.dataset.tool;
-  hideCleanAB();
-  document.getElementById('tool-dl').style.display = 'none';
-  document.getElementById('tool-status').textContent = '';
-  renderTools();
+let textView = view === 'subs' ? 'subs' : 'text';  // which of the two opened the transcript card last
+function setView(next) {
+  if (next === view) return;
+  view = next;
+  if (TOOL_OPTS[view] && view !== toolKind) {
+    toolKind = view;
+    hideCleanAB();
+    document.getElementById('tool-dl').style.display = 'none';
+    document.getElementById('tool-status').textContent = '';
+  }
+  if (['text', 'subs'].includes(view) && view !== textView) {
+    textView = view;
+    activeTab = view === 'subs' ? 'srt' : 'text';
+    if (segments.length) renderOutput();
+  }
+  applyView();
+  applyI18n();
+}
+document.querySelectorAll('#tool-nav button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.view === view) return;
+  setView(b.dataset.view);
+  track('tool_open', view);
+  const u = new URL(location.href);
+  u.hash = '';
+  if (view === 'text') u.searchParams.delete('tool'); else u.searchParams.set('tool', view);
+  history.pushState(null, '', u.pathname + u.search);
+}));
+addEventListener('popstate', () => { if (!APP_MODE) setView(viewFromUrl()); });
+// A file can be dropped anywhere on the tool card.
+const toolCard = document.getElementById('tools-anchor');
+['dragover', 'dragleave', 'drop'].forEach(ev => toolCard.addEventListener(ev, e => {
+  e.preventDefault();
+  toolCard.classList.toggle('drag', ev === 'dragover');
+  if (ev !== 'drop' || !e.dataTransfer.files.length) return;
+  const input = document.getElementById('tool-file');
+  input.files = e.dataTransfer.files;
+  input.dispatchEvent(new Event('change'));
 }));
 document.getElementById('tool-file').addEventListener('change', e => {
   toolFile = e.target.files[0] || null;
@@ -2521,8 +2576,11 @@ document.getElementById('tool-file').addEventListener('change', e => {
 });
 document.getElementById('tool-run').addEventListener('click', async () => {
   if (!toolFile) return;
-  const run = document.getElementById('tool-run'), status = document.getElementById('tool-status'), dl = document.getElementById('tool-dl');
+  const run = document.getElementById('tool-run'), dl = document.getElementById('tool-dl');
   const kind = toolKind, file = toolFile, option = document.getElementById('tool-opt').value + (toolKind === 'vertical' && document.getElementById('tool-opt').value === 'crop' ? ':' + vertPos.value : '');
+  // The job goes on when the visitor opens another tool, so there its status says which tool it is about.
+  const status = { set textContent(msg) { document.getElementById('tool-status').textContent = msg && toolKind !== kind ? `${toolName(kind)}: ${msg}` : msg; } };
+  dl.dataset.kind = kind;
   hideCleanAB();
   if (kind === 'clean' && option === 'keep' && isVideoFile(file) && file.size > CLEAN_MAX_VIDEO) {
     dl.style.display = 'none';
@@ -2587,15 +2645,9 @@ document.getElementById('tool-run').addEventListener('click', async () => {
     }
   } catch (e) { done('❌ ' + (e.message || t('errRequestFailed'))); }
 });
-document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean', pauses: 'no-pauses', vertical: 'vertical' }[toolKind]));
-// /?tool=mp3, /?tool=compress, /?tool=clean, /?tool=pauses or /?tool=vertical opens that tool (links from SEO pages and the Play listing).
-(() => {
-  const q = new URLSearchParams(location.search).get('tool');
-  if (TOOL_OPTS[q] && !TOOL_APP) {
-    toolKind = q;
-    setTimeout(() => document.getElementById('tools-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
-  }
-})();
+document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean', pauses: 'no-pauses', vertical: 'vertical' }[document.getElementById('tool-dl').dataset.kind]));
+if (TOOL_OPTS[view]) toolKind = view;
+if (view === 'subs') activeTab = 'srt';
 renderTools();
 window.etToolsReady = true;
 
