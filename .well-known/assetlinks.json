@@ -80,6 +80,9 @@
       "namespace": "android_app",
       "package_name": "online.editortools.audiototext",
       "sha256_cert_fingerprints": [
+        "81:E2:94:FE:DC:1A:D2:D6:64:88:D1:2A:17:C5:DD:B2:9E:B9:DA:5F:22:24:60:E9:A8:18:B6:1E:F6:E0:04:2C",
+        "12:1D:1D:6F:75:42:78:9F:30:9A:61:27:21:2F:CC:5D:30:C5:2A:70:BB:C8:43:4B:EE:8D:94:13:0D:4A:83:C2",
+        "B7:37:47:53:9D:AF:A3:AD:3C:7C:73:13:C2:46:7E:A7:4B:3E:4F:B5:5E:DD:2E:57:57:1D:4D:BC:3E:65:F2:A7",
         "73:87:EC:5C:12:88:83:58:D9:05:AE:63:9D:A3:9E:02:FB:90:BE:A5:D8:A9:3C:87:E6:45:E3:D7:02:25:DA:BD"
       ]
     }
