@@ -324,6 +324,13 @@
   .burn-style { width: auto; min-width: 0; padding: 7px 28px 7px 10px; font-size: 13px; }
   .burn-status { font-size: 13px; color: var(--et-muted-2); }
   #burn-dl { text-decoration: none; }
+  #sum-view { padding: 18px 24px; font-size: 14.5px; line-height: 1.6; }
+  #sum-view h3 { font-size: 15px; margin: 18px 0 6px; }
+  #sum-view h3:first-child { margin-top: 0; }
+  #sum-view ul { margin: 0; padding-left: 20px; }
+  #sum-view li { margin-bottom: 5px; }
+  #sum-view p { font-size: 12.5px; color: var(--et-muted-2); margin-top: 18px; }
+  html.app-subs #sum-bar { display: none !important; }
   .stats-strip { display: flex; gap: 28px; padding: 12px 24px; border-bottom: 1px solid var(--et-border); background: var(--et-panel); flex-wrap: wrap; }
   .stat { display: flex; flex-direction: column; gap: 1px; }
   .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--et-faint-2); }
@@ -709,6 +716,7 @@
               <button class="tab-btn active" id="tab-text-btn">Текст</button>
               <button class="tab-btn" id="tab-srt-btn">SRT</button>
               <button class="tab-btn" id="tab-vtt-btn">VTT</button>
+              <button class="tab-btn" id="tab-sum-btn" style="display:none;">Резюме</button>
             </div>
             <div class="toolbar-actions">
               <button class="toolbar-btn" id="read-all-btn">
@@ -747,8 +755,14 @@
             <span class="burn-status" id="burn-status"></span>
             <a class="invert-btn" id="burn-dl" style="display:none;" href="#"></a>
           </div>
+          <div class="burn-bar" id="sum-bar" style="display:none;">
+            <span class="burn-title" id="sum-title">Резюме и протокол</span>
+            <button class="toolbar-btn" id="sum-btn">Направи резюме</button>
+            <span class="burn-status" id="sum-status" role="status"></span>
+          </div>
           <div class="tab-content" id="segment-list-wrap"><div id="segment-list"></div></div>
           <div class="tab-content" id="srt-list" style="display:none;"></div>
+          <div class="tab-content" id="sum-view" style="display:none;"></div>
         </div>
 
         <!-- LIVE recording view -->
@@ -936,6 +950,15 @@ const I18N = {
     burnClassic: 'Класически, долу',
     burnReels: 'Едри, за Reels и TikTok',
     burnBtn: 'Направи видео',
+    sumTitle: "Резюме и протокол",
+    sumBtn: "Направи резюме",
+    sumTab: "Резюме",
+    sumWorking: "Чета текста и пиша резюмето…",
+    sumNote: "1 на ден безплатно, 20 с Pro. Текстът се изпраща до Google Gemini.",
+    sumError: "Резюмето не можа да се направи. Опитай пак по-късно.",
+    sumTooLong: "Записът е твърде дълъг за резюме (до около 3 часа говор).",
+    sumCheck: "Направено с изкуствен интелект. Провери важните неща в текста.",
+    sumHeads: ["Резюме", "Решения", "Задачи", "срок"],
     burnUploading: 'Качване…',
     burnQueued: 'Чака ред…',
     burnWorking: 'Вграждане на субтитрите…',
@@ -1071,6 +1094,15 @@ const I18N = {
     burnClassic: 'Classic, at the bottom',
     burnReels: 'Big, for Reels and TikTok',
     burnBtn: 'Make video',
+    sumTitle: "Summary and minutes",
+    sumBtn: "Make summary",
+    sumTab: "Summary",
+    sumWorking: "Reading the text and writing the summary…",
+    sumNote: "1 a day for free, 20 with Pro. The text is sent to Google Gemini.",
+    sumError: "The summary could not be made. Try again later.",
+    sumTooLong: "The recording is too long for a summary (up to about 3 hours of speech).",
+    sumCheck: "Made with AI. Check the important points in the text.",
+    sumHeads: ["Summary", "Decisions", "Tasks", "due"],
     burnUploading: 'Uploading…',
     burnQueued: 'Waiting in line…',
     burnWorking: 'Adding the subtitles…',
@@ -1206,6 +1238,15 @@ const I18N = {
     burnClassic: 'Klassisch, unten',
     burnReels: 'Groß, für Reels und TikTok',
     burnBtn: 'Video erstellen',
+    sumTitle: "Zusammenfassung und Protokoll",
+    sumBtn: "Zusammenfassen",
+    sumTab: "Protokoll",
+    sumWorking: "Text wird gelesen und zusammengefasst…",
+    sumNote: "1 pro Tag kostenlos, 20 mit Pro. Der Text wird an Google Gemini gesendet.",
+    sumError: "Die Zusammenfassung hat nicht geklappt. Versuch es später noch einmal.",
+    sumTooLong: "Die Aufnahme ist zu lang für eine Zusammenfassung (bis etwa 3 Stunden Sprache).",
+    sumCheck: "Mit KI erstellt. Prüfe wichtige Punkte im Text.",
+    sumHeads: ["Zusammenfassung", "Beschlüsse", "Aufgaben", "bis"],
     burnUploading: 'Hochladen…',
     burnQueued: 'Wartet…',
     burnWorking: 'Untertitel werden eingefügt…',
@@ -1341,6 +1382,15 @@ const I18N = {
     burnClassic: 'Classique, en bas',
     burnReels: 'Grands, pour Reels et TikTok',
     burnBtn: 'Créer la vidéo',
+    sumTitle: "Résumé et compte rendu",
+    sumBtn: "Faire le résumé",
+    sumTab: "Résumé",
+    sumWorking: "Lecture du texte et rédaction du résumé…",
+    sumNote: "1 par jour gratuit, 20 avec Pro. Le texte est envoyé à Google Gemini.",
+    sumError: "Le résumé n’a pas pu être fait. Réessaie plus tard.",
+    sumTooLong: "L’enregistrement est trop long pour un résumé (jusqu’à environ 3 heures de parole).",
+    sumCheck: "Fait avec l’IA. Vérifie les points importants dans le texte.",
+    sumHeads: ["Résumé", "Décisions", "Tâches", "échéance"],
     burnUploading: 'Envoi…',
     burnQueued: 'En attente…',
     burnWorking: 'Ajout des sous-titres…',
@@ -1476,6 +1526,15 @@ const I18N = {
     burnClassic: 'Clásicos, abajo',
     burnReels: 'Grandes, para Reels y TikTok',
     burnBtn: 'Crear vídeo',
+    sumTitle: "Resumen y acta",
+    sumBtn: "Hacer resumen",
+    sumTab: "Resumen",
+    sumWorking: "Leyendo el texto y escribiendo el resumen…",
+    sumNote: "1 al día gratis, 20 con Pro. El texto se envía a Google Gemini.",
+    sumError: "No se pudo hacer el resumen. Inténtalo más tarde.",
+    sumTooLong: "La grabación es demasiado larga para un resumen (hasta unas 3 horas de voz).",
+    sumCheck: "Hecho con IA. Comprueba lo importante en el texto.",
+    sumHeads: ["Resumen", "Decisiones", "Tareas", "plazo"],
     burnUploading: 'Subiendo…',
     burnQueued: 'En espera…',
     burnWorking: 'Añadiendo los subtítulos…',
@@ -1647,6 +1706,11 @@ function applyI18n() {
   document.getElementById('burn-opt-reels').textContent = t('burnReels');
   document.getElementById('burn-btn').textContent = t('burnBtn');
   document.getElementById('burn-dl').textContent = t('burnDownload');
+  document.getElementById('sum-title').textContent = t('sumTitle');
+  document.getElementById('sum-btn').textContent = t('sumBtn');
+  document.getElementById('tab-sum-btn').textContent = t('sumTab');
+  if (activeTab === 'sum') renderSummary();
+  document.getElementById('sum-status').textContent = t(document.getElementById('sum-btn').disabled ? 'sumWorking' : 'sumNote');
   const themeBtn = document.getElementById('theme-toggle');
   themeBtn.title = t('themeToggleTitle');
   document.getElementById('scroll-tts-label').textContent = t('ttsNavLabel');
@@ -1890,14 +1954,20 @@ tabTextBtn.addEventListener('click', () => { activeTab = 'text'; renderOutput();
 tabSrtBtn.addEventListener('click', () => { activeTab = 'srt'; renderOutput(); });
 const tabVttBtn = document.getElementById('tab-vtt-btn');
 tabVttBtn.addEventListener('click', () => { activeTab = 'vtt'; renderOutput(); });
+const tabSumBtn = document.getElementById('tab-sum-btn');
+const sumView = document.getElementById('sum-view');
+tabSumBtn.addEventListener('click', () => { activeTab = 'sum'; renderOutput(); });
 
 function renderOutput() {
   tabTextBtn.classList.toggle('active', activeTab === 'text');
   tabSrtBtn.classList.toggle('active', activeTab === 'srt');
   tabVttBtn.classList.toggle('active', activeTab === 'vtt');
+  tabSumBtn.classList.toggle('active', activeTab === 'sum');
   segmentListWrap.style.display = activeTab === 'text' ? 'block' : 'none';
-  srtListEl.style.display = activeTab !== 'text' ? 'block' : 'none';
+  srtListEl.style.display = activeTab === 'srt' || activeTab === 'vtt' ? 'block' : 'none';
+  sumView.style.display = activeTab === 'sum' ? 'block' : 'none';
   if (activeTab === 'text') renderSegmentList();
+  else if (activeTab === 'sum') renderSummary();
   else renderSrtList();
 }
 
@@ -1952,6 +2022,7 @@ function toVTT(segs) {
 function exportContent() {
   if (activeTab === 'text') return { content: segments.map(s => s.text.trim()).join('\n'), ext: 'txt' };
   if (activeTab === 'vtt') return { content: toVTT(segments), ext: 'vtt' };
+  if (activeTab === 'sum') return { content: summaryParts().map(([h, rows]) => [h, ...rows.map(r => '- ' + r)].join('\n')).join('\n\n'), ext: 'txt', suffix: '-summary' };
   return { content: toSRT(segments), ext: 'srt' };
 }
 function toSRT(segs) {
@@ -1986,6 +2057,7 @@ btn.addEventListener('click', async () => {
   const runKind = isSampleRun ? 'sample' : 'file';
   track('try', runKind);
   segments = []; totalDuration = 0;
+  clearSummary();
   errorMsg.style.display = 'none';
   emptyState.style.display = 'none';
   resultView.style.display = 'none';
@@ -2088,6 +2160,7 @@ btn.addEventListener('click', async () => {
         resultView.style.display = 'flex';
         renderOutput();
         showBurnBar();
+        showSumBar(msg.info && msg.info.language);
         track('result', runKind);
         markTried();
       } else {
@@ -2113,16 +2186,16 @@ document.getElementById('copy-btn').addEventListener('click', () => {
   navigator.clipboard.writeText(exportContent().content);
 });
 document.getElementById('dl-btn').addEventListener('click', () => {
-  const { content, ext } = exportContent();
+  const { content, ext, suffix = '' } = exportContent();
   const blob = new Blob([content], { type: ext === 'vtt' ? 'text/vtt;charset=utf-8' : 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   const base = (currentFile?.name || 'transcript').replace(/\.[^.]+$/, '');
-  a.download = `${base}.${ext}`;
+  a.download = `${base}${suffix}.${ext}`;
   a.click();
   URL.revokeObjectURL(url);
-  track('download', ext);
+  track('download', suffix ? 'summary' : ext);
 });
 
 // Server messages are in one language; show our own in the visitor's language.
@@ -2163,6 +2236,71 @@ async function uploadInPieces(file, onProgress) {
   }
   return upload_id;
 }
+
+/* ---------- Summary and minutes of the recording (Gemini, text only) ---------- */
+const sumBar = document.getElementById('sum-bar');
+const sumBtn = document.getElementById('sum-btn');
+const sumStatus = document.getElementById('sum-status');
+let sumData = null, sumLang = '', sumRun = 0;
+const plainText = () => segments.map(s => s.text.trim()).join('\n');
+// A new recording: forget the old summary, also one that is still on its way.
+function clearSummary() {
+  sumRun++;
+  sumData = null;
+  tabSumBtn.style.display = 'none';
+  sumBar.style.display = 'none';
+  if (activeTab === 'sum') activeTab = 'text';
+}
+function showSumBar(lang) {
+  sumLang = lang || '';
+  sumBtn.disabled = false;
+  sumStatus.textContent = t('sumNote');
+  sumBar.style.display = !isSampleRun && plainText().length >= 300 ? 'flex' : 'none';
+}
+// The summary is in the language of the recording, so are its headings when we have them.
+function summaryParts() {
+  const [sum, dec, tasks, due] = (I18N[sumLang] || {}).sumHeads || t('sumHeads');
+  return [
+    [sum, sumData.summary],
+    [dec, sumData.decisions],
+    [tasks, sumData.tasks.map(x => (x.who ? x.who + ': ' : '') + x.task + (x.due ? ` (${due}: ${x.due})` : ''))],
+  ].filter(p => p[1].length);
+}
+function renderSummary() {
+  sumView.replaceChildren();
+  const add = (tag, text, to = sumView) => { const el = document.createElement(tag); el.textContent = text; to.append(el); return el; };
+  for (const [head, rows] of summaryParts()) {
+    add('h3', head);
+    const ul = add('ul', '');
+    rows.forEach(r => add('li', r, ul));
+  }
+  add('p', t('sumCheck'));
+}
+sumBtn.addEventListener('click', async () => {
+  const text = plainText(), run = sumRun;
+  if (text.length > 200000) { sumStatus.textContent = '❌ ' + t('sumTooLong'); return; }
+  sumBtn.disabled = true;
+  sumStatus.textContent = t('sumWorking');
+  track('try', 'summary');
+  let data = null, err = 'sumError';
+  try {
+    const fd = new FormData();
+    fd.append('text', text);
+    const res = await fetch('/summary', { method: 'POST', body: fd });
+    if (res.ok) data = await res.json();
+    else if (res.status === 429) err = 'errLimit';
+    else if (res.status === 413) err = 'sumTooLong';
+  } catch (e) { /* shown below */ }
+  if (run !== sumRun) return;
+  sumBtn.disabled = false;
+  if (!data) { sumStatus.textContent = '❌ ' + t(err); return; }
+  sumData = data;
+  sumBar.style.display = 'none';  // one summary per recording; the tab keeps it
+  tabSumBtn.style.display = '';
+  activeTab = 'sum';
+  renderOutput();
+  track('result', 'summary');
+});
 
 /* ---------- Video with burned-in subtitles ---------- */
 // The request stays open while the server works: Cloud Run slows the work down without one.
@@ -2862,7 +3000,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url;
-    const metered = url === '/transcribe' || url === '/tts' || url === '/burn' || url === '/convert';
+    const metered = url === '/transcribe' || url === '/tts' || url === '/burn' || url === '/convert' || url === '/summary';
     if (metered && token()) {
       init.headers = new Headers(init.headers || {});
       init.headers.set('X-Pro-Token', token());

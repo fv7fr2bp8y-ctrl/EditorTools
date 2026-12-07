@@ -44,11 +44,15 @@ DAILY_BURN_LIMIT = 1     # videos with burned-in subtitles per day, free
 PRO_BURN_LIMIT = 20
 DAILY_CONVERT_LIMIT = 3   # conversions per day, free: MP3, compress, clean audio, no pauses, vertical video
 PRO_CONVERT_LIMIT = 50
+DAILY_SUMMARY_LIMIT = 1   # summaries of a recording (Gemini text), free
+PRO_SUMMARY_LIMIT = 20
+ALL_SUMMARY_LIMIT = 200   # everybody together per day: caps the Gemini bill
 QUOTA_LIMITS = {  # kind: (free per day, Pro per day)
     "transcribe": (DAILY_TRANSCRIBE_LIMIT, PRO_TRANSCRIBE_LIMIT),
     "tts": (DAILY_TTS_LIMIT, PRO_TTS_LIMIT),
     "burn": (DAILY_BURN_LIMIT, PRO_BURN_LIMIT),
     "convert": (DAILY_CONVERT_LIMIT, PRO_CONVERT_LIMIT),
+    "summary": (DAILY_SUMMARY_LIMIT, PRO_SUMMARY_LIMIT),
 }
 QUOTA_FILE = DATA_DIR / "quota.json"
 quota_lock = threading.Lock()
@@ -84,6 +88,7 @@ import persist
 import pro
 import seo
 import media
+import summary
 from media import take_upload
 PRO_DB = DATA_DIR / "pro.db"
 persist.restore(QUOTA_FILE, ANALYTICS_DB, PRO_DB)
@@ -92,6 +97,7 @@ pro.init(DATA_DIR)
 app.include_router(pro.router)
 app.include_router(seo.router)
 app.include_router(media.router)
+app.include_router(summary.router)
 persist.start(QUOTA_FILE, ANALYTICS_DB, PRO_DB)
 atexit.register(persist.sync, QUOTA_FILE, ANALYTICS_DB, PRO_DB)
 
@@ -223,6 +229,31 @@ def check_and_increment(ip: str, kind: str, limit: int):
         entry[kind] = used + 1
         data[ip] = entry
         save_quota(data)
+
+
+def give_back(who: str, kind: str):
+    with quota_lock:
+        data = load_quota()
+        entry = data.get(who)
+        if entry and entry.get("date") == date.today().isoformat() and entry.get(kind, 0) > 0:
+            entry[kind] -= 1
+            save_quota(data)
+
+
+def refund_quota(request: Request, kind: str):
+    """Undo check_quota after a failure on our side."""
+    token = request.headers.get("x-pro-token", "")
+    give_back("pro:" + token if pro.is_pro(token) else get_client_ip(request), kind)
+
+
+def check_summary_quota(request: Request, kind: str):
+    check_quota(request, kind)
+    try:
+        check_and_increment("all", kind, ALL_SUMMARY_LIMIT)
+    except HTTPException:
+        refund_quota(request, kind)
+        raise HTTPException(503, "Резюмето не е налично в момента")
+
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 TTS_MODEL = "gemini-2.5-flash-preview-tts"
@@ -593,6 +624,9 @@ async def index():
 pro.on_event = log_event
 media.log_event = log_event
 media.check_quota = check_quota
+summary.log_event = log_event
+summary.check_quota = check_summary_quota
+summary.refund_quota = refund_quota
 
 TRACK_EVENTS = {"pageview", "live", "download", "copy", "read_all", "seo_cta",
                 "pro_view", "pro_checkout_start", "try", "result", "slow_start"}
@@ -638,7 +672,7 @@ async def stats(request: Request, key: str = ""):
         by_browser = q("SELECT browser, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' GROUP BY browser ORDER BY n DESC")
         by_lang = q("SELECT ui_lang, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND ui_lang<>'' GROUP BY ui_lang ORDER BY n DESC")
         by_country = q("SELECT country, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND country<>'' GROUP BY country ORDER BY n DESC LIMIT 15")
-        feat = {k: totals.get(k, 0) for k in ("transcribe", "tts", "burn", "convert", "live", "download", "copy", "read_all")}
+        feat = {k: totals.get(k, 0) for k in ("transcribe", "tts", "burn", "convert", "summary", "live", "download", "copy", "read_all")}
 
         # A visit = one visitor on one day (ip_hash is salted per day, no cookies).
         # Its source and landing page come from that day's first pageview.
@@ -760,6 +794,7 @@ async def stats(request: Request, key: str = ""):
     <div class="card"><div class="n">{feat['tts']}</div><div class="l">TTS генерации</div></div>
     <div class="card"><div class="n">{feat['burn']}</div><div class="l">Видеа със субтитри</div></div>
     <div class="card"><div class="n">{feat['convert']}</div><div class="l">MP3, компресиране и чист звук</div></div>
+    <div class="card"><div class="n">{feat['summary']}</div><div class="l">Резюмета</div></div>
     <div class="card"><div class="n">{feat['live']}</div><div class="l">Live записи</div></div>
     <div class="card"><div class="n">{feat['download']}</div><div class="l">Изтегляния</div></div>
   </div>
