@@ -467,7 +467,7 @@
     font-size: 12px; line-height: 1.3; color: var(--et-muted-2); text-decoration: none; }
   .more-apps a:hover { color: var(--et-accent); }
   .more-apps img { width: 56px; height: 56px; border-radius: 13px; display: block; }
-  @media (max-width: 480px) { .more-apps-list { max-width: 260px; margin-left: auto; margin-right: auto; } }
+  @media (max-width: 480px) { .more-apps-list { max-width: 330px; margin-left: auto; margin-right: auto; } }
   html.app-subs .more-apps, html.app-clean .more-apps, html.in-app .more-apps { display: none; }
   @media (display-mode: standalone) { .play-badge, .more-apps { display: none; } }
 
@@ -919,6 +919,7 @@
     <div class="more-apps">
       <p id="more-apps-title">Отделни приложения за Android</p>
       <div class="more-apps-list">
+        <a href="https://play.google.com/store/apps/details?id=online.editortools.audiototext" target="_blank" rel="noopener"><img src="/icons/text-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-text">Аудио в текст</span></a>
         <a href="https://play.google.com/store/apps/details?id=online.editortools.subtitles" target="_blank" rel="noopener"><img src="/icons/subs-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-subs">Субтитри за видео</span></a>
         <a href="https://play.google.com/store/apps/details?id=online.editortools.cleanaudio" target="_blank" rel="noopener"><img src="/icons/clean-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-clean">Чист звук</span></a>
         <a href="https://play.google.com/store/apps/details?id=online.editortools.nopauses" target="_blank" rel="noopener"><img src="/icons/pauses-192.png" width="56" height="56" alt="" loading="lazy"><span id="more-app-pauses">Без паузи</span></a>
@@ -1073,7 +1074,7 @@ const I18N = {
     footerDesc: 'EditorTools помага да превърнеш аудио и видео в текст бързо и лесно — с транскрипция и генериране на глас на едно място.',
     footerRights: 'Всички права запазени.',
     moreApps: 'Отделни приложения за Android',
-    moreAppNames: { subs: 'Субтитри за видео', clean: 'Чист звук', pauses: 'Без паузи', vertical: 'Вертикално видео' },
+    moreAppNames: { text: 'Аудио в текст', subs: 'Субтитри за видео', clean: 'Чист звук', pauses: 'Без паузи', vertical: 'Вертикално видео' },
     footerPrivacy: 'Поверителност',
     footerCookies: 'Бисквитки',
     subsFooter: '„Субтитри за видео“ от EditorTools: субтитри от речта, вградени във видеото.',
@@ -1216,7 +1217,7 @@ const I18N = {
     footerDesc: 'EditorTools helps you turn audio and video into text quickly and easily — with transcription and voice generation in one place.',
     footerRights: 'All rights reserved.',
     moreApps: 'Separate Android apps',
-    moreAppNames: { subs: 'Video Subtitles', clean: 'Clean Audio', pauses: 'No Pauses', vertical: 'Vertical Video' },
+    moreAppNames: { text: 'Audio to Text', subs: 'Video Subtitles', clean: 'Clean Audio', pauses: 'No Pauses', vertical: 'Vertical Video' },
     footerPrivacy: 'Privacy',
     footerCookies: 'Cookies',
     subsFooter: 'Video Subtitles by EditorTools: subtitles from speech, burned into your video.',
@@ -1359,7 +1360,7 @@ const I18N = {
     footerDesc: 'EditorTools hilft dir, Audio und Video schnell und einfach in Text zu verwandeln — mit Transkription und Sprachgenerierung an einem Ort.',
     footerRights: 'Alle Rechte vorbehalten.',
     moreApps: 'Einzelne Android-Apps',
-    moreAppNames: { subs: 'Video Untertitel', clean: 'Ton säubern', pauses: 'Ohne Pausen', vertical: 'Hochkant-Video' },
+    moreAppNames: { text: 'Audio in Text', subs: 'Video Untertitel', clean: 'Ton säubern', pauses: 'Ohne Pausen', vertical: 'Hochkant-Video' },
     footerPrivacy: 'Datenschutz',
     footerCookies: 'Cookies',
     subsFooter: 'Video Untertitel von EditorTools: Untertitel aus Sprache, direkt ins Video eingebrannt.',
@@ -1502,7 +1503,7 @@ const I18N = {
     footerDesc: 'EditorTools t\'aide à transformer audio et vidéo en texte rapidement et facilement — transcription et génération vocale au même endroit.',
     footerRights: 'Tous droits réservés.',
     moreApps: 'Applications Android séparées',
-    moreAppNames: { subs: 'Sous-titres vidéo', clean: 'Son propre', pauses: 'Sans pauses', vertical: 'Vidéo verticale' },
+    moreAppNames: { text: 'Audio en texte', subs: 'Sous-titres vidéo', clean: 'Son propre', pauses: 'Sans pauses', vertical: 'Vidéo verticale' },
     footerPrivacy: 'Confidentialité',
     footerCookies: 'Cookies',
     subsFooter: 'Sous-titres vidéo par EditorTools : sous-titres depuis la voix, incrustés dans la vidéo.',
@@ -1645,7 +1646,7 @@ const I18N = {
     footerDesc: 'EditorTools te ayuda a convertir audio y vídeo en texto de forma rápida y sencilla — con transcripción y generación de voz en un solo lugar.',
     footerRights: 'Todos los derechos reservados.',
     moreApps: 'Apps independientes para Android',
-    moreAppNames: { subs: 'Subtítulos vídeo', clean: 'Audio limpio', pauses: 'Sin pausas', vertical: 'Vídeo vertical' },
+    moreAppNames: { text: 'Audio a texto', subs: 'Subtítulos vídeo', clean: 'Audio limpio', pauses: 'Sin pausas', vertical: 'Vídeo vertical' },
     footerPrivacy: 'Privacidad',
     footerCookies: 'Cookies',
     subsFooter: 'Subtítulos vídeo de EditorTools: subtítulos de la voz, incrustados en el vídeo.',
