@@ -50,7 +50,10 @@
       "namespace": "android_app",
       "package_name": "online.editortools.nopauses",
       "sha256_cert_fingerprints": [
-        "EF:A1:EF:02:CD:93:D8:18:A4:43:45:1F:15:01:7C:D5:4C:37:30:11:9F:0E:71:0C:B9:F2:F2:82:60:2F:8F:89"
+        "EF:A1:EF:02:CD:93:D8:18:A4:43:45:1F:15:01:7C:D5:4C:37:30:11:9F:0E:71:0C:B9:F2:F2:82:60:2F:8F:89",
+        "02:A1:64:73:0B:67:5D:19:B6:D7:4F:FE:06:66:95:28:08:53:EE:53:AE:72:B5:B3:BA:10:BC:97:C5:7F:61:CD",
+        "5B:61:F4:18:40:50:E9:99:EA:3D:E8:3F:73:EC:56:1C:D4:08:1E:5B:C2:F4:95:AD:5E:5A:24:5D:BE:79:58:F1",
+        "B8:F6:2C:C1:0E:E5:1A:38:4C:3C:67:1B:21:39:98:D3:BB:C2:DB:F2:0B:C7:1C:B3:21:83:E9:83:70:D5:85:32"
       ]
     }
   }
