@@ -927,6 +927,7 @@
       </div>
     </div>
     <p class="footer-meta footer-links" id="footer-links"><a href="/bg/audio-v-tekst">Аудио в текст</a> · <a href="/bg/subtitri-ot-video">Субтитри от видео</a> · <a href="/bg/tekst-v-govor">Озвучаване на текст</a> · <a href="/bg/video-sas-subtitri">Видео със субтитри</a></p>
+    <p class="footer-meta" id="footer-studio"><span id="footer-studio-pre">Още от New Age Studio:</span> <a href="https://onira.llc/?utm_source=editortools&amp;utm_medium=footer" target="_blank" rel="noopener">ONIRA</a><span id="footer-studio-post">, аудио за любопитни</span></p>
     <p class="footer-meta">© 2026 EditorTools. <span id="footer-rights">Всички права запазени.</span> · <a href="mailto:support@editortools.online">support@editortools.online</a> · <a href="/privacy.html" id="footer-privacy">Поверителност</a> · <a href="#" id="footer-cookies" onclick="etConsentOpen();return false">Бисквитки</a></p>
   </footer>
 </div>
@@ -1822,6 +1823,8 @@ function applyI18n() {
   document.getElementById('footer-privacy').textContent = t('footerPrivacy');
   document.getElementById('footer-cookies').textContent = t('footerCookies');
   document.getElementById('footer-rights').textContent = t('footerRights');
+  document.getElementById('footer-studio-pre').textContent = currentUiLang === 'bg' ? 'Още от New Age Studio:' : 'More from New Age Studio:';
+  document.getElementById('footer-studio-post').textContent = currentUiLang === 'bg' ? ', аудио за любопитни' : ', audio for the curious';
   document.getElementById('more-apps-title').textContent = t('moreApps');
   for (const [k, name] of Object.entries(t('moreAppNames'))) document.getElementById('more-app-' + k).textContent = name;
   renderFooterLinks();
