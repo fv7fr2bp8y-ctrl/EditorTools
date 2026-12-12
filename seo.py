@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from seo_pages import APP, SUBS_APP_URL, FREE, FREE_BURN, KEYS, LANG_NAME, LANGS, PAGES, UI
 
 SITE = "https://www.editortools.online"
-LASTMOD = "2026-11-29"
+LASTMOD = "2026-12-12"
 router = APIRouter()
 X_DEFAULT = "en"  # hreflang x-default: the English version
 

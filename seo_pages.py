@@ -483,19 +483,20 @@ PAGES = {
         "audio": {
             "slug": "audio-in-text",
             "nav": "Audio in Text",
-            "title": "Audio in Text umwandeln, kostenlos online transkribieren | EditorTools",
-            "desc": ("Audio oder Video online in Text umwandeln: Datei hochladen, die KI transkribiert sie, "
-                     "du kopierst den Text oder lädst ihn herunter. Deutsch und 7 weitere Sprachen, "
-                     "3 Dateien pro Tag kostenlos."),
+            "title": "Audio in Text umwandeln: Audio und Sprachdateien kostenlos online transkribieren | EditorTools",
+            "desc": ("Audio, Sprachdatei oder Video online in Text umwandeln: Datei hochladen, die KI "
+                     "transkribiert sie, du kopierst den Text oder lädst ihn herunter. Auch Sprachnachrichten "
+                     "als OGG oder OPUS. 3 Dateien pro Tag kostenlos, ohne Anmeldung."),
             "h1": "Audio in Text umwandeln, kostenlos",
             "lead": ("Lade die Aufnahme eines Interviews, einer Vorlesung, eines Meetings oder einer "
-                     "Sprachnachricht hoch und erhalte den Text in wenigen Minuten. EditorTools erkennt "
+                     "Sprachnachricht hoch und erhalte den Text in wenigen Minuten. So wandelst du jede Sprachdatei "
+                     "in Text um, ohne selbst abzutippen. EditorTools erkennt "
                      "Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Russisch und "
                      "Bulgarisch. Den fertigen Text kopierst du mit einem Klick oder lädst ihn als TXT-Datei "
                      "herunter."),
             "cta": "Audio in Text umwandeln",
             "steps": [
-                "Lade eine Audio- oder Videodatei bis 500 MB hoch: MP3, WAV, M4A, OGG, MP4, MOV und mehr.",
+                "Lade eine Audio- oder Videodatei bis 500 MB hoch: MP3, WAV, M4A, OGG, OPUS, MP4, MOV und mehr.",
                 "Wähle die Sprache der Aufnahme oder lass „Automatisch“ stehen.",
                 "Tippe auf „Transkribieren“. Der Text erscheint Zeile für Zeile, während die Datei verarbeitet wird.",
             ],
@@ -521,6 +522,10 @@ PAGES = {
                 ("Welche Dateien kann ich hochladen?",
                  "Audio- und Videodateien bis 500 MB: MP3, WAV, M4A, OGG, FLAC, MP4, MOV, WEBM und andere "
                  "gängige Formate. Bei Videos wird nur der Ton verwendet."),
+                ("Kann ich Sprachnachrichten transkribieren?",
+                 "Ja. Speichere oder teile die Sprachnachricht zuerst als Datei auf dein Handy oder deinen "
+                 "Computer. Sprachnachrichten sind meist OGG-, OPUS- oder M4A-Dateien, und alle drei kannst "
+                 "du hochladen. Danach tippst du auf „Transkribieren“ und bekommst den Text."),
                 ("Speichert ihr meine Aufnahmen?",
                  "Nein. Die Datei wird auf unserem Server verarbeitet und direkt nach der Transkription "
                  "gelöscht. Eine Anmeldung ist nicht nötig."),
@@ -584,7 +589,7 @@ PAGES = {
             "title": "Text in Sprache umwandeln, kostenlos online vorlesen lassen | EditorTools",
             "desc": ("Text online in Sprache umwandeln: Text einfügen, vorlesen lassen und als WAV-Datei "
                      "herunterladen. 10 KI-Stimmen, ohne Anmeldung, 3 Sprachausgaben pro Tag kostenlos."),
-            "h1": "Text in Sprache umwandeln, kostenlos",
+            "h1": "Text vorlesen lassen: Text in Sprache umwandeln, kostenlos",
             "lead": ("Lass dir Text in Sekunden mit natürlicher Stimme vorlesen, online und ohne Installation. "
                      "Füge den Text ein, wähle eine Stimme und tippe auf „Text vorlesen“. EditorTools liest "
                      "ihn mit KI-Stimmen von Google Gemini vor, spielt ihn im Browser ab und du kannst ihn als "
@@ -781,7 +786,7 @@ PAGES = {
             "title": "Synthèse vocale gratuite en ligne, texte en voix naturelle | EditorTools",
             "desc": ("Synthèse vocale en ligne : colle ton texte, écoute-le à voix haute et télécharge-le en "
                      "fichier WAV. 10 voix IA, sans inscription, 3 lectures par jour gratuites."),
-            "h1": "Synthèse vocale : ton texte lu à voix haute",
+            "h1": "Synthèse vocale gratuite en ligne : ton texte lu à voix haute",
             "lead": ("Transforme un texte en voix naturelle en quelques secondes, en ligne et sans rien "
                      "installer. Colle ton texte, choisis une voix et appuie sur « Lire le texte ». EditorTools "
                      "le lit avec des voix IA de Google Gemini, le joue dans le navigateur et te permet de le "
@@ -972,10 +977,10 @@ PAGES = {
             "slug": "texto-a-voz",
             "nav": "Texto a voz",
             "anchor": "#free-tts-anchor",
-            "title": "Texto a voz gratis online con voces naturales de IA | EditorTools",
-            "desc": ("Convierte texto a voz online: pega el texto, escúchalo en voz alta y descárgalo como "
-                     "archivo WAV. 10 voces de IA, sin registro, 3 locuciones al día gratis."),
-            "h1": "Convertir texto a voz gratis",
+            "title": "Texto a voz gratis: convertir texto en audio online | EditorTools",
+            "desc": ("Texto a voz gratis: convierte texto en audio online. Pega el texto, escúchalo en voz alta "
+                     "y descárgalo como archivo WAV. 10 voces de IA, sin registro, 3 locuciones al día gratis."),
+            "h1": "Texto a voz gratis: convierte texto en audio",
             "lead": ("Convierte un texto en voz natural en segundos, online y sin instalar nada. Pega el texto, "
                      "elige una voz y pulsa «Leer el texto». EditorTools lo lee con voces de IA de Google "
                      "Gemini, lo reproduce en el navegador y puedes descargarlo como archivo WAV. Útil para "
