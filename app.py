@@ -49,12 +49,15 @@ PRO_CONVERT_LIMIT = 50
 DAILY_SUMMARY_LIMIT = 1   # summaries of a recording (Gemini text), free
 PRO_SUMMARY_LIMIT = 20
 ALL_SUMMARY_LIMIT = 200   # everybody together per day: caps the Gemini bill
+DAILY_TRANSLATE_LIMIT = 3  # subtitle translations (Gemini text), free; the same cap for everybody applies
+PRO_TRANSLATE_LIMIT = 100
 QUOTA_LIMITS = {  # kind: (free per day, Pro per day)
     "transcribe": (DAILY_TRANSCRIBE_LIMIT, PRO_TRANSCRIBE_LIMIT),
     "tts": (DAILY_TTS_LIMIT, PRO_TTS_LIMIT),
     "burn": (DAILY_BURN_LIMIT, PRO_BURN_LIMIT),
     "convert": (DAILY_CONVERT_LIMIT, PRO_CONVERT_LIMIT),
     "summary": (DAILY_SUMMARY_LIMIT, PRO_SUMMARY_LIMIT),
+    "translate": (DAILY_TRANSLATE_LIMIT, PRO_TRANSLATE_LIMIT),
 }
 QUOTA_FILE = DATA_DIR / "quota.json"
 quota_lock = threading.Lock()
@@ -91,6 +94,7 @@ import pro
 import seo
 import media
 import summary
+import translate
 from media import take_upload
 PRO_DB = DATA_DIR / "pro.db"
 persist.restore(QUOTA_FILE, ANALYTICS_DB, PRO_DB)
@@ -100,6 +104,7 @@ app.include_router(pro.router)
 app.include_router(seo.router)
 app.include_router(media.router)
 app.include_router(summary.router)
+app.include_router(translate.router)
 persist.start(QUOTA_FILE, ANALYTICS_DB, PRO_DB)
 atexit.register(persist.sync, QUOTA_FILE, ANALYTICS_DB, PRO_DB)
 
@@ -254,7 +259,7 @@ def check_summary_quota(request: Request, kind: str):
         check_and_increment("all", kind, ALL_SUMMARY_LIMIT)
     except HTTPException:
         refund_quota(request, kind)
-        raise HTTPException(503, "Резюмето не е налично в момента")
+        raise HTTPException(503, "Услугата не е налична в момента, опитай утре")
 
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -645,6 +650,9 @@ media.check_quota = check_quota
 summary.log_event = log_event
 summary.check_quota = check_summary_quota
 summary.refund_quota = refund_quota
+translate.log_event = log_event
+translate.check_quota = check_summary_quota
+translate.refund_quota = refund_quota
 
 TRACK_EVENTS = {"pageview", "live", "download", "copy", "read_all", "seo_cta",
                 "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech", "tool_open"}

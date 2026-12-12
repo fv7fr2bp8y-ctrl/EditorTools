@@ -2,7 +2,8 @@
 
 Every claim here must match what the tool really does (index.html, app.py, media.py):
 3 free transcriptions and 3 voiceovers a day, Pro 100 a day for 4.99 EUR a month,
-1 video with burned-in subtitles a day free, Pro 20, videos up to 15 minutes, files up to 500 MB.
+1 video with burned-in subtitles a day free, Pro 20,
+3 subtitle translations a day free (bg, en, de, fr, es; Gemini), Pro 100, videos up to 15 minutes, files up to 500 MB.
 """
 
 LANGS = ["bg", "en", "de", "fr", "es"]
@@ -182,7 +183,10 @@ PAGES = {
                  "Да. След транскрипцията на видео под текста се появява „Видео със субтитри“. "
                  "Избираш стил и сваляш MP4 със субтитрите в картината. Безплатно е 1 видео на ден."),
                 ("Превежда ли субтитрите на друг език?",
-                 "Не. Субтитрите са на езика, на който се говори във видеото. Превод няма."),
+                 "Да. След транскрипцията избери език в „Превод на субтитрите“: български, английски, "
+                 "немски, френски или испански. Текстът се превежда с изкуствен интелект (Google Gemini), "
+                 "а времената остават същите, така че SRT, VTT и видеото със субтитри стават на новия език. "
+                 "3 превода на ден са безплатни. Прегледай превода, преди да го публикуваш."),
             ],
         },
         "tts": {
@@ -375,7 +379,10 @@ PAGES = {
                  "Yes. After you transcribe a video, “Video with subtitles” appears below the text. "
                  "Pick a style and download an MP4 with the subtitles in the picture. 1 video a day is free."),
                 ("Does it translate the subtitles?",
-                 "No. The subtitles are in the language spoken in the video. There is no translation."),
+                 "Yes. After the transcription, pick a language under “Translate subtitles”: Bulgarian, "
+                 "English, German, French or Spanish. The text is translated with AI (Google Gemini) and the "
+                 "timings stay the same, so the SRT, VTT and the video with subtitles switch to the new "
+                 "language. 3 translations a day are free. Read the translation before you publish it."),
             ],
         },
         "tts": {
@@ -578,8 +585,11 @@ PAGES = {
                  "Du wählst einen Stil und lädst ein MP4 mit den Untertiteln im Bild herunter. 1 Video pro "
                  "Tag ist kostenlos."),
                 ("Werden die Untertitel übersetzt?",
-                 "Nein. Die Untertitel sind in der Sprache, die im Video gesprochen wird. Eine Übersetzung "
-                 "gibt es nicht."),
+                 "Ja. Wähle nach der Transkription unter „Untertitel übersetzen“ eine Sprache: Bulgarisch, "
+                 "Englisch, Deutsch, Französisch oder Spanisch. Der Text wird mit KI (Google Gemini) übersetzt, "
+                 "die Zeitangaben bleiben gleich, so sind SRT, VTT und das Video mit Untertiteln in der neuen "
+                 "Sprache. 3 Übersetzungen pro Tag sind kostenlos. Lies die Übersetzung, bevor du sie "
+                 "veröffentlichst."),
             ],
         },
         "tts": {
@@ -776,7 +786,10 @@ PAGES = {
                  "Tu choisis un style et tu télécharges un MP4 avec les sous-titres dans l’image. 1 vidéo par "
                  "jour est gratuite."),
                 ("Les sous-titres sont-ils traduits ?",
-                 "Non. Les sous-titres sont dans la langue parlée dans la vidéo. Il n’y a pas de traduction."),
+                 "Oui. Après la transcription, choisis une langue dans « Traduire les sous-titres » : bulgare, "
+                 "anglais, allemand, français ou espagnol. Le texte est traduit par l’IA (Google Gemini) et les "
+                 "temps restent les mêmes, donc le SRT, le VTT et la vidéo sous-titrée passent dans la nouvelle "
+                 "langue. 3 traductions par jour sont gratuites. Relis la traduction avant de la publier."),
             ],
         },
         "tts": {
@@ -970,7 +983,10 @@ PAGES = {
                  "Sí. Después de transcribir un vídeo, debajo del texto aparece «Vídeo con subtítulos». Eliges "
                  "un estilo y descargas un MP4 con los subtítulos en la imagen. 1 vídeo al día es gratis."),
                 ("¿Traduce los subtítulos?",
-                 "No. Los subtítulos están en el idioma que se habla en el vídeo. No hay traducción."),
+                 "Sí. Después de la transcripción, elige un idioma en «Traducir subtítulos»: búlgaro, inglés, "
+                 "alemán, francés o español. El texto se traduce con IA (Google Gemini) y los tiempos no cambian, "
+                 "así que el SRT, el VTT y el vídeo con subtítulos pasan al nuevo idioma. 3 traducciones al día "
+                 "son gratis. Revisa la traducción antes de publicarla."),
             ],
         },
         "tts": {

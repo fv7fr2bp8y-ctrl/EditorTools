@@ -815,6 +815,18 @@
             <button class="toolbar-btn" id="sum-btn">Направи резюме</button>
             <span class="burn-status" id="sum-status" role="status"></span>
           </div>
+          <div class="burn-bar" id="tr-bar" style="display:none;">
+            <span class="burn-title" id="tr-title">Превод на субтитрите</span>
+            <select class="select-dd" id="tr-lang" aria-labelledby="tr-title">
+              <option value="" id="tr-opt-orig">Оригинал</option>
+              <option value="bg">Български</option>
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+              <option value="fr">Français</option>
+              <option value="es">Español</option>
+            </select>
+            <span class="burn-status" id="tr-status" role="status"></span>
+          </div>
           <div class="tab-content" id="segment-list-wrap"><div id="segment-list"></div></div>
           <div class="tab-content" id="srt-list" style="display:none;"></div>
           <div class="tab-content" id="sum-view" style="display:none;"></div>
@@ -1021,6 +1033,7 @@ const I18N = {
     sumError: "Резюмето не можа да се направи. Опитай пак по-късно.",
     sumTooLong: "Записът е твърде дълъг за резюме (до около 3 часа говор).",
     sumCheck: "Направено с изкуствен интелект. Провери важните неща в текста.",
+    trTitle: "Превод на субтитрите", trOrig: "Оригинал", trNote: "3 на ден безплатно, 100 с Pro. Текстът се изпраща до Google Gemini.", trWorking: "Превежда…", trError: "Преводът не стана. Опитай пак по-късно.", trTooLong: "Записът е твърде дълъг за превод.", trDone: "Преведено с изкуствен интелект. Текстът, SRT, VTT и видеото вече са на новия език.",
     sumHeads: ["Резюме", "Решения", "Задачи", "срок"],
     burnUploading: 'Качване…',
     burnQueued: 'Чака ред…',
@@ -1164,6 +1177,7 @@ const I18N = {
     sumError: "The summary could not be made. Try again later.",
     sumTooLong: "The recording is too long for a summary (up to about 3 hours of speech).",
     sumCheck: "Made with AI. Check the important points in the text.",
+    trTitle: "Translate subtitles", trOrig: "Original", trNote: "3 a day for free, 100 with Pro. The text is sent to Google Gemini.", trWorking: "Translating…", trError: "The translation did not work. Try again later.", trTooLong: "The recording is too long to translate.", trDone: "Translated with AI. The text, SRT, VTT and video now use the new language.",
     sumHeads: ["Summary", "Decisions", "Tasks", "due"],
     burnUploading: 'Uploading…',
     burnQueued: 'Waiting in line…',
@@ -1307,6 +1321,7 @@ const I18N = {
     sumError: "Die Zusammenfassung hat nicht geklappt. Versuch es später noch einmal.",
     sumTooLong: "Die Aufnahme ist zu lang für eine Zusammenfassung (bis etwa 3 Stunden Sprache).",
     sumCheck: "Mit KI erstellt. Prüfe wichtige Punkte im Text.",
+    trTitle: "Untertitel übersetzen", trOrig: "Original", trNote: "3 pro Tag kostenlos, 100 mit Pro. Der Text wird an Google Gemini gesendet.", trWorking: "Wird übersetzt…", trError: "Die Übersetzung hat nicht geklappt. Versuch es später noch einmal.", trTooLong: "Die Aufnahme ist zu lang für eine Übersetzung.", trDone: "Mit KI übersetzt. Text, SRT, VTT und Video sind jetzt in der neuen Sprache.",
     sumHeads: ["Zusammenfassung", "Beschlüsse", "Aufgaben", "bis"],
     burnUploading: 'Hochladen…',
     burnQueued: 'Wartet…',
@@ -1450,6 +1465,7 @@ const I18N = {
     sumError: "Le résumé n’a pas pu être fait. Réessaie plus tard.",
     sumTooLong: "L’enregistrement est trop long pour un résumé (jusqu’à environ 3 heures de parole).",
     sumCheck: "Fait avec l’IA. Vérifie les points importants dans le texte.",
+    trTitle: "Traduire les sous-titres", trOrig: "Original", trNote: "3 par jour gratuites, 100 avec Pro. Le texte est envoyé à Google Gemini.", trWorking: "Traduction…", trError: "La traduction n’a pas marché. Réessaie plus tard.", trTooLong: "L’enregistrement est trop long pour être traduit.", trDone: "Traduit avec l’IA. Le texte, le SRT, le VTT et la vidéo sont maintenant dans la nouvelle langue.",
     sumHeads: ["Résumé", "Décisions", "Tâches", "échéance"],
     burnUploading: 'Envoi…',
     burnQueued: 'En attente…',
@@ -1593,6 +1609,7 @@ const I18N = {
     sumError: "No se pudo hacer el resumen. Inténtalo más tarde.",
     sumTooLong: "La grabación es demasiado larga para un resumen (hasta unas 3 horas de voz).",
     sumCheck: "Hecho con IA. Comprueba lo importante en el texto.",
+    trTitle: "Traducir subtítulos", trOrig: "Original", trNote: "3 al día gratis, 100 con Pro. El texto se envía a Google Gemini.", trWorking: "Traduciendo…", trError: "La traducción no ha funcionado. Inténtalo más tarde.", trTooLong: "La grabación es demasiado larga para traducirla.", trDone: "Traducido con IA. El texto, el SRT, el VTT y el vídeo ya están en el nuevo idioma.",
     sumHeads: ["Resumen", "Decisiones", "Tareas", "plazo"],
     burnUploading: 'Subiendo…',
     burnQueued: 'En espera…',
@@ -1796,6 +1813,9 @@ function applyI18n() {
   document.getElementById('tab-sum-btn').textContent = t('sumTab');
   if (activeTab === 'sum') renderSummary();
   document.getElementById('sum-status').textContent = t(document.getElementById('sum-btn').disabled ? 'sumWorking' : 'sumNote');
+  document.getElementById('tr-title').textContent = t('trTitle');
+  document.getElementById('tr-opt-orig').textContent = t('trOrig');
+  if (typeof trStatusKey !== 'undefined') document.getElementById('tr-status').textContent = t(trStatusKey);
   const themeBtn = document.getElementById('theme-toggle');
   themeBtn.title = t('themeToggleTitle');
   document.getElementById('dz-title').textContent = t(view === 'subs' ? 'subsDz' : 'dzTitle');
@@ -2156,6 +2176,7 @@ btn.addEventListener('click', async () => {
   track('try', runKind);
   segments = []; totalDuration = 0;
   clearSummary();
+  clearTranslation();
   errorMsg.style.display = 'none';
   emptyState.style.display = 'none';
   resultView.style.display = 'none';
@@ -2267,6 +2288,7 @@ btn.addEventListener('click', async () => {
         renderOutput();
         showBurnBar();
         showSumBar(msg.info && msg.info.language);
+        showTrBar(msg.info && msg.info.language);
         track('result', runKind);
         markTried();
       }
@@ -2404,6 +2426,67 @@ sumBtn.addEventListener('click', async () => {
   activeTab = 'sum';
   renderOutput();
   track('result', 'summary');
+});
+
+/* ---------- Translation of the subtitles (Gemini, text only) ---------- */
+// The page keeps the original lines; a translation only swaps the text of each cue,
+// so the timings, SRT, VTT and the video with burned-in subtitles stay in step.
+const trBar = document.getElementById('tr-bar');
+const trSel = document.getElementById('tr-lang');
+const trStatus = document.getElementById('tr-status');
+let trOrigTexts = null, trCache = {}, trRun = 0;
+var trStatusKey = 'trNote';  // var: the language switch above may read it before this line runs
+function setTrStatus(key, bad) { trStatusKey = key; trStatus.textContent = (bad ? '❌ ' : '') + t(key); }
+function clearTranslation() {
+  trRun++;
+  trOrigTexts = null; trCache = {};
+  trSel.value = ''; trSel.disabled = false;
+  trBar.style.display = 'none';
+}
+function showTrBar(lang) {
+  trOrigTexts = segments.map(s => s.text);
+  [...trSel.options].forEach(o => { o.hidden = !!o.value && o.value === lang; });
+  setTrStatus('trNote');
+  trBar.style.display = !isSampleRun && segments.length ? 'flex' : 'none';
+}
+function applyTexts(texts) {
+  segments = segments.map((s, i) => ({ ...s, text: texts[i] }));
+  if (activeTab === 'sum') activeTab = 'text';
+  renderOutput();
+  if (burnBar.style.display !== 'none') showBurnBar();  // an old video would have the old language
+}
+trSel.addEventListener('change', async () => {
+  const lang = trSel.value, run = trRun;
+  if (!trOrigTexts) return;
+  if (!lang) { applyTexts(trOrigTexts); setTrStatus('trNote'); return; }
+  if (trCache[lang]) { applyTexts(trCache[lang]); setTrStatus('trDone'); return; }
+  const lines = trOrigTexts.map(x => x.trim());
+  if (lines.join('').length > 200000) { setTrStatus('trTooLong', true); trSel.value = ''; return; }
+  trSel.disabled = true;
+  setTrStatus('trWorking');
+  track('try', 'translate');
+  let data = null, err = 'trError';
+  try {
+    const fd = new FormData();
+    fd.append('lines', JSON.stringify(lines));
+    fd.append('lang', lang);
+    const res = await fetch('/translate', { method: 'POST', body: fd });
+    if (res.ok) data = await res.json();
+    else if (res.status === 429) err = 'errLimit';
+    else if (res.status === 413) err = 'trTooLong';
+  } catch (e) { /* shown below */ }
+  if (run !== trRun) return;
+  trSel.disabled = false;
+  if (!data || !Array.isArray(data.lines) || data.lines.length !== lines.length) {
+    setTrStatus(err, true);
+    trSel.value = segments.every((s, i) => s.text === trOrigTexts[i]) ? '' :
+      (Object.keys(trCache).find(k => trCache[k].every((x, i) => x === segments[i].text)) || '');
+    return;
+  }
+  trCache[lang] = data.lines;
+  applyTexts(data.lines);
+  setTrStatus('trDone');
+  track('result', 'translate');
 });
 
 /* ---------- Video with burned-in subtitles ---------- */
@@ -3064,6 +3147,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   document.getElementById('info-dur').textContent = '22:00';
   document.getElementById('info-count').textContent = segments.length;
   renderOutput();
+  showTrBar('bg');
   fileCard.classList.add('show');
   fileNameEl.textContent = 'podcast-epizod-42.mp3';
   fileSubEl.textContent = '18.4 MB';
@@ -3091,25 +3175,25 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
 (function () {
   const PRO_KEY = 'et-pro-token';
   const S = {
-    bg: { free: '3 безплатни транскрипции и 3 озвучавания на ден. С Pro на ден: 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри и 20 резюмета.', buy: 'Вземи Pro за 4,99 €/месец',
+    bg: { free: '3 безплатни транскрипции и 3 озвучавания на ден. С Pro на ден: 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри, 20 резюмета и 100 превода на субтитри.', buy: 'Вземи Pro за 4,99 €/месец',
           active: 'Pro е активен до {d}.', manage: 'Управлявай абонамента', limitTitle: 'Дневният лимит е изчерпан',
-          limitText: 'Безплатно са 3 транскрипции и 3 озвучавания на ден. За 4,99 € на месец EditorTools Pro дава на ден 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри и 20 резюмета. Отказваш се по всяко време.',
+          limitText: 'Безплатно са 3 транскрипции и 3 озвучавания на ден. За 4,99 € на месец EditorTools Pro дава на ден 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри, 20 резюмета и 100 превода на субтитри. Отказваш се по всяко време.',
           later: 'По-късно', welcome: 'Добре дошъл в Pro! Лимитът вече е 100 на ден.', claimFail: 'Плащането не е потвърдено. Пиши ни на support@editortools.online.' },
-    en: { free: '3 free transcriptions and 3 voiceovers a day. With Pro, every day: 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles and 20 summaries.', buy: 'Get Pro for €4.99/month',
+    en: { free: '3 free transcriptions and 3 voiceovers a day. With Pro, every day: 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles, 20 summaries and 100 subtitle translations.', buy: 'Get Pro for €4.99/month',
           active: 'Pro is active until {d}.', manage: 'Manage subscription', limitTitle: 'Daily limit reached',
-          limitText: 'You get 3 transcriptions and 3 voiceovers a day for free. For €4.99 a month EditorTools Pro gives you 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles and 20 summaries a day. Cancel anytime.',
+          limitText: 'You get 3 transcriptions and 3 voiceovers a day for free. For €4.99 a month EditorTools Pro gives you 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles, 20 summaries and 100 subtitle translations a day. Cancel anytime.',
           later: 'Later', welcome: 'Welcome to Pro! Your limit is now 100 a day.', claimFail: 'Payment not confirmed. Write to support@editortools.online.' },
-    de: { free: '3 kostenlose Transkriptionen und 3 Sprachausgaben pro Tag. Mit Pro pro Tag: 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln und 20 Zusammenfassungen.', buy: 'Pro für 4,99 €/Monat',
+    de: { free: '3 kostenlose Transkriptionen und 3 Sprachausgaben pro Tag. Mit Pro pro Tag: 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln, 20 Zusammenfassungen und 100 Untertitel-Übersetzungen.', buy: 'Pro für 4,99 €/Monat',
           active: 'Pro ist aktiv bis {d}.', manage: 'Abo verwalten', limitTitle: 'Tageslimit erreicht',
-          limitText: 'Kostenlos sind 3 Transkriptionen und 3 Sprachausgaben pro Tag. Für 4,99 € im Monat bekommst du mit EditorTools Pro pro Tag 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln und 20 Zusammenfassungen. Jederzeit kündbar.',
+          limitText: 'Kostenlos sind 3 Transkriptionen und 3 Sprachausgaben pro Tag. Für 4,99 € im Monat bekommst du mit EditorTools Pro pro Tag 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln, 20 Zusammenfassungen und 100 Untertitel-Übersetzungen. Jederzeit kündbar.',
           later: 'Später', welcome: 'Willkommen bei Pro! Dein Limit liegt jetzt bei 100 pro Tag.', claimFail: 'Zahlung nicht bestätigt. Schreib an support@editortools.online.' },
-    fr: { free: '3 transcriptions et 3 voix gratuites par jour. Avec Pro, chaque jour : 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées et 20 résumés.', buy: 'Passer à Pro pour 4,99 €/mois',
+    fr: { free: '3 transcriptions et 3 voix gratuites par jour. Avec Pro, chaque jour : 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées, 20 résumés et 100 traductions de sous-titres.', buy: 'Passer à Pro pour 4,99 €/mois',
           active: 'Pro est actif jusqu’au {d}.', manage: 'Gérer l’abonnement', limitTitle: 'Limite quotidienne atteinte',
-          limitText: 'Gratuitement : 3 transcriptions et 3 voix par jour. Pour 4,99 € par mois, EditorTools Pro vous donne chaque jour 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées et 20 résumés. Résiliable à tout moment.',
+          limitText: 'Gratuitement : 3 transcriptions et 3 voix par jour. Pour 4,99 € par mois, EditorTools Pro vous donne chaque jour 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées, 20 résumés et 100 traductions de sous-titres. Résiliable à tout moment.',
           later: 'Plus tard', welcome: 'Bienvenue dans Pro ! Votre limite est maintenant de 100 par jour.', claimFail: 'Paiement non confirmé. Écrivez à support@editortools.online.' },
-    es: { free: '3 transcripciones y 3 locuciones gratis al día. Con Pro, cada día: 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos y 20 resúmenes.', buy: 'Hazte Pro por 4,99 €/mes',
+    es: { free: '3 transcripciones y 3 locuciones gratis al día. Con Pro, cada día: 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos, 20 resúmenes y 100 traducciones de subtítulos.', buy: 'Hazte Pro por 4,99 €/mes',
           active: 'Pro está activo hasta el {d}.', manage: 'Gestionar suscripción', limitTitle: 'Límite diario alcanzado',
-          limitText: 'Gratis tienes 3 transcripciones y 3 locuciones al día. Por 4,99 € al mes, EditorTools Pro te da cada día 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos y 20 resúmenes. Cancela cuando quieras.',
+          limitText: 'Gratis tienes 3 transcripciones y 3 locuciones al día. Por 4,99 € al mes, EditorTools Pro te da cada día 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos, 20 resúmenes y 100 traducciones de subtítulos. Cancela cuando quieras.',
           later: 'Más tarde', welcome: '¡Bienvenido a Pro! Tu límite ahora es de 100 al día.', claimFail: 'Pago no confirmado. Escríbenos a support@editortools.online.' },
   };
   const L = () => S[(typeof currentUiLang !== 'undefined' && S[currentUiLang]) ? currentUiLang : 'bg'];
@@ -3127,7 +3211,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url;
-    const metered = url === '/transcribe' || url === '/tts' || url === '/burn' || url === '/convert' || url === '/summary';
+    const metered = url === '/transcribe' || url === '/tts' || url === '/burn' || url === '/convert' || url === '/summary' || url === '/translate';
     if (metered && token()) {
       init.headers = new Headers(init.headers || {});
       init.headers.set('X-Pro-Token', token());
