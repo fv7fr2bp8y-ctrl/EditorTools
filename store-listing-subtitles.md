@@ -23,6 +23,7 @@ AAB: `~/editortools-subs-build/VideoSubtitles-1.0.2.aab`
 
 Още:
 • Изтегли субтитрите и като SRT файл
+• Преведи субтитрите на английски, немски, френски, испански или български, 3 превода на ден безплатно
 • Видео до 15 минути и до 500 MB
 • Разпознава реч на много езици, вкл. български, английски, немски, френски и испански
 • Без регистрация. Безплатно: 1 видео със субтитри на ден
@@ -46,6 +47,7 @@ Two styles:
 
 Also:
 • Download the subtitles as an SRT file
+• Translate the subtitles into English, German, French, Spanish or Bulgarian, 3 translations a day for free
 • Videos up to 15 minutes and 500 MB
 • Recognizes speech in many languages, including English, German, French, Spanish and Bulgarian
 • No sign-up. Free: 1 video with subtitles a day
@@ -67,6 +69,7 @@ Zwei Stile:
 
 Außerdem:
 • Untertitel auch als SRT-Datei herunterladen
+• Untertitel ins Englische, Deutsche, Französische, Spanische oder Bulgarische übersetzen, 3 Übersetzungen pro Tag kostenlos
 • Videos bis 15 Minuten und 500 MB
 • Erkennt Sprache in vielen Sprachen, u. a. Deutsch, Englisch, Französisch, Spanisch
 • Ohne Anmeldung. Kostenlos: 1 Video mit Untertiteln pro Tag
@@ -88,6 +91,7 @@ Deux styles :
 
 En plus :
 • Télécharge aussi les sous-titres en fichier SRT
+• Traduis les sous-titres en anglais, allemand, français, espagnol ou bulgare, 3 traductions gratuites par jour
 • Vidéos jusqu'à 15 minutes et 500 Mo
 • Reconnaît la voix dans de nombreuses langues, dont le français, l'anglais, l'allemand et l'espagnol
 • Sans inscription. Gratuit : 1 vidéo sous-titrée par jour
@@ -109,6 +113,7 @@ Dos estilos:
 
 Además:
 • Descarga también los subtítulos en archivo SRT
+• Traduce los subtítulos al inglés, alemán, francés, español o búlgaro, 3 traducciones gratis al día
 • Vídeos de hasta 15 minutos y 500 MB
 • Reconoce la voz en muchos idiomas, como español, inglés, francés y alemán
 • Sin registro. Gratis: 1 vídeo con subtítulos al día
@@ -116,3 +121,4 @@ Además:
 ## Състояние
 В Google Play е от 06.12.2026, версия 1.0.1.
 Версия 1.0.2 с новото лого и новите картинки е публикувана на 07.12.2026.
+На 12.12.2026 в описанието на 5-те езика е добавен редът за превод на субтитрите (сайт v47); изпратено за проверка.
