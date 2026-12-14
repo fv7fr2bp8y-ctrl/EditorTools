@@ -7,7 +7,7 @@ Every claim here must match what the tool really does (index.html, app.py, media
 """
 
 LANGS = ["bg", "en", "de", "fr", "es", "pt"]
-KEYS = ["audio", "subs", "tts", "burn"]
+KEYS = ["audio", "subs", "tts", "burn", "voice"]
 
 UI = {
     "bg": {"locale": "bg_BG", "to_tool": "Към инструмента", "how": "Как работи",
@@ -1294,3 +1294,220 @@ PAGES = {
         },
     },
 }
+
+# Voice messages (WhatsApp, Telegram...) to text: the audio tool, a separate search intent.
+WA = {
+"bg": {
+ "slug": "glasovo-saobshtenie-v-tekst", "nav": "Гласово съобщение в текст",
+ "title": "Гласово съобщение от WhatsApp или Viber в текст, безплатно | EditorTools",
+ "desc": ("Превърни гласово съобщение от WhatsApp, Viber или Telegram в текст. Запазваш аудиото, качваш го "
+          "и прочиташ какво е казано. 3 файла на ден безплатно, без регистрация."),
+ "h1": "Гласово съобщение в текст",
+ "lead": ("Не можеш да слушаш дълго гласово съобщение в момента? Запази го от WhatsApp, Viber или Telegram, "
+          "качи го тук и след секунди го прочиташ като текст. Работи с OPUS, OGG, M4A, MP3 и други формати."),
+ "cta": "Превърни гласовото съобщение в текст",
+ "steps": [
+   "В чата задръж гласовото съобщение и избери „Сподели“ или „Запази“, за да имаш аудио файла на телефона.",
+   "Отвори EditorTools, докосни полето за файл и избери аудиото.",
+   "Натисни „Транскрибирай“ и копирай текста.",
+ ],
+ "uses_title": "Кога е полезно",
+ "uses": [
+   "На среща, в транспорта или навсякъде, където не можеш да пуснеш звук",
+   "Дълги гласови съобщения, от които ти трябва само едно нещо",
+   "Да запазиш важна информация (адрес, час, списък) като текст",
+   "Да преведеш или препратиш казаното като съобщение",
+ ],
+ "faq": [
+   ("Безплатно ли е?", "FREE"),
+   ("Как да запазя гласовото съобщение от WhatsApp?",
+    "На Android задръж съобщението, натисни „Сподели“ и го запази във файловете, или го намери в папка "
+    "WhatsApp Voice Notes. На iPhone задръж, избери „Препрати“ или „Сподели“ и „Запази във Файлове“."),
+   ("Кои езици разпознава?",
+    "Български, английски, немски, френски, испански, италиански, португалски и руски. Избери езика или остави „Автоматично“."),
+   ("Пазите ли съобщенията ми?",
+    "Не. Файлът се обработва на нашия сървър и се изтрива веднага след транскрипцията. Не е нужна регистрация."),
+   ("Колко точен е текстът?",
+    "При ясен глас и малко шум текстът е много близо до казаното. При силен шум или лошо качество на записа "
+    "може да има грешки, затова провери важните части."),
+ ],
+},
+"en": {
+ "slug": "voice-message-to-text", "nav": "Voice message to text",
+ "title": "WhatsApp voice message to text, free online | EditorTools",
+ "desc": ("Turn a WhatsApp, Telegram or Signal voice message into text. Save the audio, upload it and read what "
+          "was said. 3 files a day for free, no sign-up."),
+ "h1": "Voice message to text",
+ "lead": ("Can't listen to a long voice message right now? Save it from WhatsApp, Telegram or Signal, upload it "
+          "here and read it as text in seconds. Works with OPUS, OGG, M4A, MP3 and other formats."),
+ "cta": "Turn a voice message into text",
+ "steps": [
+   "In the chat, long-press the voice message and choose Share or Save so the audio file is on your phone.",
+   "Open EditorTools, tap the file area and pick the audio.",
+   "Tap Transcribe and copy the text.",
+ ],
+ "uses_title": "When it helps",
+ "uses": [
+   "In a meeting, on the bus or anywhere you can't play sound",
+   "Long voice messages when you only need one detail",
+   "Keeping important details (an address, a time, a list) as text",
+   "Translating or forwarding what was said as a written message",
+ ],
+ "faq": [
+   ("Is it free?", "FREE"),
+   ("How do I save a WhatsApp voice message?",
+    "On Android, long-press the message, tap Share and save it to your files, or find it in the WhatsApp Voice "
+    "Notes folder. On iPhone, long-press, choose Forward or Share, then Save to Files."),
+   ("Which languages does it understand?",
+    "English, Spanish, Portuguese, German, French, Italian, Russian and Bulgarian. Pick the language or leave it on Automatic."),
+   ("Do you keep my messages?",
+    "No. The file is processed on our server and deleted right after the transcription. No sign-up needed."),
+   ("How accurate is the text?",
+    "With a clear voice and little noise the text is very close to what was said. With loud noise or a poor "
+    "recording there can be mistakes, so check the important parts."),
+ ],
+},
+"de": {
+ "slug": "sprachnachricht-in-text", "nav": "Sprachnachricht in Text",
+ "title": "WhatsApp-Sprachnachricht in Text umwandeln, kostenlos | EditorTools",
+ "desc": ("Wandle eine Sprachnachricht aus WhatsApp, Telegram oder Signal in Text um. Audio speichern, hochladen "
+          "und lesen, was gesagt wurde. 3 Dateien pro Tag kostenlos, ohne Anmeldung."),
+ "h1": "Sprachnachricht in Text umwandeln",
+ "lead": ("Du kannst eine lange Sprachnachricht gerade nicht anhören? Speichere sie aus WhatsApp, Telegram oder "
+          "Signal, lade sie hier hoch und lies sie in Sekunden als Text. Funktioniert mit OPUS, OGG, M4A, MP3 und mehr."),
+ "cta": "Sprachnachricht in Text umwandeln",
+ "steps": [
+   "Im Chat die Sprachnachricht lange drücken und „Teilen“ oder „Speichern“ wählen, damit die Audiodatei auf dem Handy ist.",
+   "EditorTools öffnen, auf das Dateifeld tippen und die Audiodatei auswählen.",
+   "Auf „Transkribieren“ tippen und den Text kopieren.",
+ ],
+ "uses_title": "Wann es hilft",
+ "uses": [
+   "In einer Besprechung, im Bus oder überall, wo du keinen Ton abspielen kannst",
+   "Lange Sprachnachrichten, aus denen du nur eine Info brauchst",
+   "Wichtiges (Adresse, Uhrzeit, Liste) als Text behalten",
+   "Das Gesagte übersetzen oder als Textnachricht weiterleiten",
+ ],
+ "faq": [
+   ("Ist es kostenlos?", "FREE"),
+   ("Wie speichere ich eine WhatsApp-Sprachnachricht?",
+    "Auf Android die Nachricht lange drücken, „Teilen“ tippen und in den Dateien speichern, oder sie im Ordner "
+    "„WhatsApp Voice Notes“ finden. Auf dem iPhone lange drücken, „Weiterleiten“ oder „Teilen“ und „In Dateien sichern“ wählen."),
+   ("Welche Sprachen werden erkannt?",
+    "Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Russisch und Bulgarisch. Wähle die Sprache oder lass „Automatisch“."),
+   ("Speichert ihr meine Nachrichten?",
+    "Nein. Die Datei wird auf unserem Server verarbeitet und direkt nach der Transkription gelöscht. Keine Anmeldung nötig."),
+   ("Wie genau ist der Text?",
+    "Bei klarer Stimme und wenig Lärm ist der Text sehr nah am Gesagten. Bei starkem Lärm oder schlechter Aufnahme "
+    "kann es Fehler geben, prüfe also die wichtigen Stellen."),
+ ],
+},
+"fr": {
+ "slug": "message-vocal-en-texte", "nav": "Message vocal en texte",
+ "title": "Message vocal WhatsApp en texte, gratuit en ligne | EditorTools",
+ "desc": ("Transforme un message vocal WhatsApp, Telegram ou Signal en texte. Enregistre l’audio, importe-le et lis "
+          "ce qui a été dit. 3 fichiers par jour gratuits, sans inscription."),
+ "h1": "Message vocal en texte",
+ "lead": ("Tu ne peux pas écouter un long message vocal maintenant ? Enregistre-le depuis WhatsApp, Telegram ou "
+          "Signal, importe-le ici et lis-le en texte en quelques secondes. Fonctionne avec OPUS, OGG, M4A, MP3 et d’autres formats."),
+ "cta": "Transformer un message vocal en texte",
+ "steps": [
+   "Dans la discussion, appuie longuement sur le message vocal et choisis Partager ou Enregistrer pour avoir le fichier audio sur ton téléphone.",
+   "Ouvre EditorTools, touche la zone de fichier et sélectionne l’audio.",
+   "Touche « Transcrire » et copie le texte.",
+ ],
+ "uses_title": "Quand c’est utile",
+ "uses": [
+   "En réunion, dans le bus ou partout où tu ne peux pas mettre le son",
+   "Les longs messages vocaux dont tu n’as besoin que d’une info",
+   "Garder une info importante (adresse, heure, liste) en texte",
+   "Traduire ou transférer ce qui a été dit en message écrit",
+ ],
+ "faq": [
+   ("C’est gratuit ?", "FREE"),
+   ("Comment enregistrer un message vocal WhatsApp ?",
+    "Sur Android, appuie longuement sur le message, touche Partager et enregistre-le dans tes fichiers, ou trouve-le "
+    "dans le dossier WhatsApp Voice Notes. Sur iPhone, appuie longuement, choisis Transférer ou Partager, puis Enregistrer dans Fichiers."),
+   ("Quelles langues sont reconnues ?",
+    "Français, anglais, allemand, espagnol, italien, portugais, russe et bulgare. Choisis la langue ou laisse « Automatique »."),
+   ("Gardez-vous mes messages ?",
+    "Non. Le fichier est traité sur notre serveur et supprimé juste après la transcription. Pas besoin d’inscription."),
+   ("Le texte est-il précis ?",
+    "Avec une voix claire et peu de bruit, le texte est très proche de ce qui a été dit. Avec beaucoup de bruit ou "
+    "un enregistrement de mauvaise qualité, il peut y avoir des erreurs, vérifie donc les passages importants."),
+ ],
+},
+"es": {
+ "slug": "audio-de-whatsapp-a-texto", "nav": "Audio de WhatsApp a texto",
+ "title": "Pasar audio de WhatsApp a texto gratis online | EditorTools",
+ "desc": ("Convierte un audio de WhatsApp, Telegram o Signal en texto. Guarda el audio, súbelo y lee lo que se dijo. "
+          "3 archivos al día gratis, sin registro."),
+ "h1": "Pasar audio de WhatsApp a texto",
+ "lead": ("¿No puedes escuchar un audio largo ahora? Guárdalo desde WhatsApp, Telegram o Signal, súbelo aquí y léelo "
+          "como texto en segundos. Funciona con OPUS, OGG, M4A, MP3 y otros formatos."),
+ "cta": "Pasar el audio a texto",
+ "steps": [
+   "En el chat, mantén pulsado el audio y elige Compartir o Guardar para tener el archivo en el móvil.",
+   "Abre EditorTools, toca la zona de archivo y selecciona el audio.",
+   "Toca «Transcribir» y copia el texto.",
+ ],
+ "uses_title": "Cuándo sirve",
+ "uses": [
+   "En una reunión, en el transporte o donde no puedas poner sonido",
+   "Audios largos de los que solo necesitas un dato",
+   "Guardar información importante (una dirección, una hora, una lista) como texto",
+   "Traducir o reenviar lo que se dijo como mensaje escrito",
+ ],
+ "faq": [
+   ("¿Es gratis?", "FREE"),
+   ("¿Cómo guardo un audio de WhatsApp?",
+    "En Android, mantén pulsado el mensaje, toca Compartir y guárdalo en tus archivos, o búscalo en la carpeta "
+    "WhatsApp Voice Notes. En iPhone, mantén pulsado, elige Reenviar o Compartir y luego Guardar en Archivos."),
+   ("¿Qué idiomas reconoce?",
+    "Español, inglés, portugués, alemán, francés, italiano, ruso y búlgaro. Elige el idioma o deja «Automático»."),
+   ("¿Guardáis mis audios?",
+    "No. El archivo se procesa en nuestro servidor y se borra justo después de la transcripción. No hace falta registrarse."),
+   ("¿Qué precisión tiene?",
+    "Con una voz clara y poco ruido, el texto es muy fiel a lo que se dijo. Con mucho ruido o una grabación de mala "
+    "calidad puede haber errores, así que revisa las partes importantes."),
+ ],
+},
+"pt": {
+ "slug": "transcrever-audio-do-whatsapp", "nav": "Áudio do WhatsApp em texto",
+ "title": "Transcrever áudio do WhatsApp em texto grátis | EditorTools",
+ "desc": ("Transforme um áudio do WhatsApp, Telegram ou Signal em texto. Salve o áudio, envie e leia o que foi dito. "
+          "3 arquivos por dia grátis, sem cadastro."),
+ "h1": "Transcrever áudio do WhatsApp em texto",
+ "lead": ("Não dá para ouvir um áudio longo agora? Salve do WhatsApp, Telegram ou Signal, envie aqui e leia como texto "
+          "em segundos. Funciona com OPUS, OGG, M4A, MP3 e outros formatos."),
+ "cta": "Transcrever o áudio",
+ "steps": [
+   "No chat, toque e segure o áudio e escolha Compartilhar ou Salvar para ter o arquivo no celular.",
+   "Abra o EditorTools, toque na área de arquivo e selecione o áudio.",
+   "Toque em \"Transcrever\" e copie o texto.",
+ ],
+ "uses_title": "Quando ajuda",
+ "uses": [
+   "Em reunião, no ônibus ou onde você não pode ligar o som",
+   "Áudios longos dos quais você só precisa de uma informação",
+   "Guardar algo importante (endereço, horário, lista) como texto",
+   "Traduzir ou encaminhar o que foi dito como mensagem escrita",
+ ],
+ "faq": [
+   ("É grátis?", "FREE"),
+   ("Como salvo um áudio do WhatsApp?",
+    "No Android, toque e segure a mensagem, toque em Compartilhar e salve nos seus arquivos, ou procure na pasta "
+    "WhatsApp Voice Notes. No iPhone, toque e segure, escolha Encaminhar ou Compartilhar e depois Salvar em Arquivos."),
+   ("Quais idiomas reconhece?",
+    "Português, inglês, espanhol, alemão, francês, italiano, russo e búlgaro. Escolha o idioma ou deixe \"Automático\"."),
+   ("Vocês guardam meus áudios?",
+    "Não. O arquivo é processado no nosso servidor e apagado logo depois da transcrição. Não precisa de cadastro."),
+   ("O texto é preciso?",
+    "Com voz clara e pouco ruído, o texto fica bem fiel ao que foi dito. Com muito ruído ou gravação ruim pode haver "
+    "erros, então confira as partes importantes."),
+ ],
+},
+}
+
+for _l, _p in WA.items():
+    PAGES[_l]["voice"] = _p
