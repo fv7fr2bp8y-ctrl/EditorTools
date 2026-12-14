@@ -444,6 +444,13 @@
   .pro-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
     align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
   .pro-modal.show { display: flex; }
+  .rate-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; display: none;
+    max-width: 460px; margin: 0 auto; padding: 14px 16px; border-radius: 14px; gap: 10px;
+    background: var(--et-surface); border: 1px solid var(--et-border-strong); color: inherit; box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    flex-direction: column; }
+  .rate-bar.show { display: flex; }
+  .rate-bar p { margin: 0; font-size: 14px; line-height: 1.4; }
+  .rate-bar-actions { display: flex; justify-content: flex-end; gap: 10px; }
   .pro-modal-box { max-width: 420px; width: 100%; border-radius: 16px; padding: 24px;
     background: var(--et-surface, #16161d); color: inherit; border: 1px solid rgba(124,92,255,0.4); }
   .pro-modal-box h3 { margin: 0 0 8px; font-size: 1.2rem; }
@@ -3121,6 +3128,7 @@ if ('serviceWorker' in navigator) {
 
 /* ---------- Privacy-friendly analytics ---------- */
 function track(event, extra, more) {
+  if (event === 'result') window.dispatchEvent(new Event('et-result'));
   try {
     const fd = new FormData();
     fd.append('event', event);
@@ -3229,6 +3237,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     }
     const res = await origFetch(input, init);
     if (metered && res.status === 429 && (!inApp || play.price) && !state.active) openModal();
+    else if (metered && res.status === 429 && APP_MODE && inApp && !play.price && !state.active) window.dispatchEvent(new Event('et-limit-small-app'));
     return res;
   };
 
@@ -3336,6 +3345,89 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
 
   window.addEventListener('et-tried', render);
   claimFromUrl().then(playInit).then(refresh);
+})();
+</script>
+<div class="pro-modal" id="app-modal" role="dialog" aria-modal="true">
+  <div class="pro-modal-box">
+    <h3 id="app-modal-title"></h3>
+    <p id="app-modal-text"></p>
+    <div class="pro-modal-actions">
+      <button class="pro-link-btn" id="app-modal-close"></button>
+      <a class="toolbar-btn" id="app-modal-go" target="_blank" rel="noopener"></a>
+    </div>
+  </div>
+</div>
+<div class="rate-bar" id="rate-bar" role="dialog">
+  <p id="rate-text"></p>
+  <div class="rate-bar-actions">
+    <button class="pro-link-btn" id="rate-no"></button>
+    <a class="toolbar-btn" id="rate-go" target="_blank" rel="noopener"></a>
+  </div>
+</div>
+<script>
+/* ---------- Small apps: the way to Pro, and one request for a rating ---------- */
+(function () {
+  const T = {
+    bg: { title: 'Дневният лимит е изчерпан', text: 'Утре пак имаш безплатни опити. В приложението EditorTools са всички инструменти на едно място, а с EditorTools Pro лимитът става до 100 на ден.',
+          go: 'Към EditorTools в Google Play', later: 'По-късно',
+          rate: 'Помогна ли ти? Оценка в Google Play ни помага да ни намерят повече хора.', rateGo: 'Оцени ⭐', rateNo: 'Не сега' },
+    en: { title: 'Daily limit reached', text: 'You get free tries again tomorrow. The EditorTools app has all the tools in one place, and with EditorTools Pro the limit goes up to 100 a day.',
+          go: 'Get EditorTools on Google Play', later: 'Later',
+          rate: 'Did it help? A rating on Google Play helps more people find us.', rateGo: 'Rate ⭐', rateNo: 'Not now' },
+    de: { title: 'Tageslimit erreicht', text: 'Morgen hast du wieder kostenlose Versuche. In der App EditorTools sind alle Tools an einem Ort, und mit EditorTools Pro steigt das Limit auf bis zu 100 pro Tag.',
+          go: 'EditorTools bei Google Play', later: 'Später',
+          rate: 'Hat es dir geholfen? Eine Bewertung bei Google Play hilft, dass mehr Leute uns finden.', rateGo: 'Bewerten ⭐', rateNo: 'Nicht jetzt' },
+    fr: { title: 'Limite du jour atteinte', text: 'Tu auras de nouveaux essais gratuits demain. L’app EditorTools réunit tous les outils, et avec EditorTools Pro la limite passe à 100 par jour.',
+          go: 'EditorTools sur Google Play', later: 'Plus tard',
+          rate: 'Ça t’a aidé ? Une note sur Google Play aide plus de gens à nous trouver.', rateGo: 'Noter ⭐', rateNo: 'Pas maintenant' },
+    es: { title: 'Límite diario alcanzado', text: 'Mañana tendrás de nuevo intentos gratis. La app EditorTools reúne todas las herramientas, y con EditorTools Pro el límite sube hasta 100 al día.',
+          go: 'EditorTools en Google Play', later: 'Más tarde',
+          rate: '¿Te ha servido? Una valoración en Google Play ayuda a que más gente nos encuentre.', rateGo: 'Valorar ⭐', rateNo: 'Ahora no' },
+  };
+  const L = () => T[(typeof currentUiLang !== 'undefined' && T[currentUiLang]) ? currentUiLang : 'bg'];
+  const PKG = { subs: 'online.editortools.subtitles', text: 'online.editortools.audiototext', clean: 'online.editortools.cleanaudio',
+                pauses: 'online.editortools.nopauses', vertical: 'online.editortools.verticalvideo', '': 'editortools.online' };
+  const playUrl = (pkg, from) => 'https://play.google.com/store/apps/details?id=' + pkg +
+    (from ? '&referrer=' + encodeURIComponent('utm_source=' + from + '&utm_medium=app') : '');
+  const $ = id => document.getElementById(id);
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const inApp = document.documentElement.classList.contains('in-app');
+
+  // 1. A small app has no Pro of its own: at the limit show the way to the EditorTools app.
+  window.addEventListener('et-limit-small-app', () => {
+    const l = L();
+    $('app-modal-title').textContent = l.title;
+    $('app-modal-text').textContent = l.text;
+    $('app-modal-close').textContent = l.later;
+    $('app-modal-go').textContent = l.go;
+    $('app-modal-go').href = playUrl(PKG[''], 'app-' + APP_MODE);
+    $('app-modal').classList.add('show');
+    track('cta', 'limit_view:' + APP_MODE);
+  });
+  const closeApp = () => $('app-modal').classList.remove('show');
+  $('app-modal-close').addEventListener('click', closeApp);
+  $('app-modal').addEventListener('click', e => { if (e.target.id === 'app-modal') closeApp(); });
+  $('app-modal-go').addEventListener('click', () => { track('cta', 'limit_go:' + APP_MODE); closeApp(); });
+
+  // 2. In the Play apps: after the second good result ask once for a rating.
+  const pkg = PKG[APP_MODE] || PKG[''];
+  window.addEventListener('et-result', () => {
+    if (!inApp || get('et-rate-asked')) return;
+    const n = (parseInt(get('et-results') || '0', 10) || 0) + 1;
+    set('et-results', String(n));
+    if (n < 2) return;
+    set('et-rate-asked', '1');
+    const l = L();
+    $('rate-text').textContent = l.rate;
+    $('rate-go').textContent = l.rateGo;
+    $('rate-no').textContent = l.rateNo;
+    $('rate-go').href = playUrl(pkg, '');
+    setTimeout(() => $('rate-bar').classList.add('show'), 1500);  // let them see the result first
+    track('cta', 'rate_view:' + (APP_MODE || 'main'));
+  });
+  $('rate-go').addEventListener('click', () => { track('cta', 'rate_go:' + (APP_MODE || 'main')); $('rate-bar').classList.remove('show'); });
+  $('rate-no').addEventListener('click', () => { track('cta', 'rate_no:' + (APP_MODE || 'main')); $('rate-bar').classList.remove('show'); });
 })();
 </script>
 </body>

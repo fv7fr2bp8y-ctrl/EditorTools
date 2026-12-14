@@ -707,7 +707,7 @@ translate.check_quota = check_summary_quota
 translate.refund_quota = refund_quota
 
 TRACK_EVENTS = {"pageview", "live", "download", "copy", "read_all", "seo_cta",
-                "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech", "tool_open", "fail"}
+                "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech", "tool_open", "fail", "cta"}
 
 
 @app.post("/track")
@@ -787,7 +787,7 @@ async def stats(request: Request, key: str = ""):
         fv["paid"] = totals.get("pro_paid", 0)
         # Where trials start and where they stop (client events: try / result / slow_start).
         steps = q("SELECT event || ' · ' || extra k, COUNT(DISTINCT day||ip_hash) n FROM events "
-                  "WHERE event IN ('try','result','slow_start','no_speech','tool_open','fail') GROUP BY event, extra ORDER BY event DESC, n DESC")
+                  "WHERE event IN ('try','result','slow_start','no_speech','tool_open','fail','cta') GROUP BY event, extra ORDER BY event DESC, n DESC")
         seo_cta = q("SELECT extra k, COUNT(*) n FROM events WHERE event='seo_cta' GROUP BY extra ORDER BY n DESC")
 
     def rows(data, k1, k2):
@@ -880,7 +880,7 @@ async def stats(request: Request, key: str = ""):
   <table><tbody>{funnel_html}</tbody></table>
   <h2>🧪 Стъпки на пробата (посетители)</h2>
   <table><tbody>{rows(steps,'k','n')}</tbody></table>
-  <div class="sub" style="margin-top:6px">try = започнал (file, sample, tts) · result = получил резултат · slow_start = чакал над 8 секунди · no_speech = файл без говор или без звук · tool_open = отворен инструмент от горния ред · fail = неуспех (upload, conn, lost, server:код, error)</div>
+  <div class="sub" style="margin-top:6px">try = започнал (file, sample, tts) · result = получил резултат · slow_start = чакал над 8 секунди · no_speech = файл без говор или без звук · tool_open = отворен инструмент от горния ред · fail = неуспех (upload, conn, lost, server:код, error) · cta = карта към EditorTools при лимит и молба за оценка (view, go, no)</div>
   <h2>🧭 По източник</h2>
   <div class="scroll"><table>{attr_head.format('Източник')}<tbody>{attr_rows(by_source)}</tbody></table></div>
   <h2>🚪 По входна страница</h2>
