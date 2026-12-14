@@ -929,6 +929,32 @@ async def privacy():
         return f.read()
 
 
+# Google Play checks that the policy names the exact app, so these apps have their own page.
+PRIVACY_APPS = {
+    "clean-audio": {
+        "NAME": "Remove Background Noise", "PACKAGE": "online.editortools.cleanaudio",
+        "ALSO": "Clean Audio, Чист звук, Ton säubern, Son propre, Audio limpio, Áudio limpo (EditorTools)",
+        "PURPOSE": "reduce the background noise and even out the volume of the voice",
+    },
+    "no-pauses": {
+        "NAME": "Cut Silence from Video", "PACKAGE": "online.editortools.nopauses",
+        "ALSO": "No Pauses, Без паузи, Ohne Pausen, Sans pauses, Sin pausas, Sem pausas (EditorTools)",
+        "PURPOSE": "cut the long silences out of it",
+    },
+}
+
+
+@app.get("/privacy-{key}.html", response_class=HTMLResponse)
+async def privacy_app(key: str):
+    info = PRIVACY_APPS.get(key)
+    if not info:
+        raise HTTPException(404)
+    html = (Path(__file__).parent / "privacy-app.html").read_text(encoding="utf-8")
+    for name, value in info.items():
+        html = html.replace("{{" + name + "}}", value)
+    return html
+
+
 @app.get("/.well-known/assetlinks.json")
 async def assetlinks():
     path = Path(__file__).parent / ".well-known" / "assetlinks.json"

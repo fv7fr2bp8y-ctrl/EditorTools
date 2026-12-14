@@ -187,4 +187,4 @@ Em português, inglês, espanhol, búlgaro, alemão e francês.
 Категория: Productivity · Сайт: https://www.editortools.online · Поверителност: https://www.editortools.online/privacy.html
 14.12.2026: добавен португалски (pt-BR) и изпратен за проверка в Google Play.
 14.12.2026: португалският публикуван; английското име сменено на „EditorTools: Subtitles & Text“, изпратено за проверка (след одобрение трябва ръчно „Публикувай“).
-15.12.2026: новото име публикувано.
+14.12.2026: новото име публикувано.
