@@ -1098,7 +1098,7 @@ const I18N = {
     progTranscribing: 'Транскрибирам...',
     progDone: 'Готово',
     progError: 'Грешка',
-    progConnError: 'Грешка при връзката',
+    progConnError: 'Грешка при връзката', progQueued: 'На опашка: довършваме предишния файл, твоят е следващ. Не затваряй страницата.', errLost: 'Сървърът прекъсна обработката. Пусни файла отново.',
     errLimit: 'Дневният безплатен лимит е изчерпан. Опитай пак утре или вземи Pro.',
     errTooBig: 'Файлът е твърде голям (до 500 MB).',
     errNoSpeech: 'Не открихме говор в този файл. Провери дали записът има звук и дали гласът се чува ясно.',
@@ -1242,7 +1242,7 @@ const I18N = {
     progTranscribing: 'Transcribing...',
     progDone: 'Done',
     progError: 'Error',
-    progConnError: 'Connection error',
+    progConnError: 'Connection error', progQueued: 'In line: we are finishing the previous file, yours is next. Please keep this page open.', errLost: 'The server stopped the processing. Please start the file again.',
     errLimit: "You have used today's free limit. Try again tomorrow or get Pro.",
     errTooBig: 'The file is too big (up to 500 MB).',
     errNoSpeech: 'We found no speech in this file. Check that the recording has sound and that the voice is clear.',
@@ -1386,7 +1386,7 @@ const I18N = {
     progTranscribing: 'Transkribiere...',
     progDone: 'Fertig',
     progError: 'Fehler',
-    progConnError: 'Verbindungsfehler',
+    progConnError: 'Verbindungsfehler', progQueued: 'In der Warteschlange: Wir beenden die vorherige Datei, deine ist als Nächstes dran. Bitte lass die Seite offen.', errLost: 'Der Server hat die Verarbeitung abgebrochen. Bitte starte die Datei noch einmal.',
     errLimit: 'Das kostenlose Tageslimit ist aufgebraucht. Versuch es morgen wieder oder hol dir Pro.',
     errTooBig: 'Die Datei ist zu groß (bis 500 MB).',
     errNoSpeech: 'In dieser Datei wurde keine Sprache gefunden. Prüfe, ob die Aufnahme Ton hat und die Stimme gut zu hören ist.',
@@ -1530,7 +1530,7 @@ const I18N = {
     progTranscribing: 'Transcription en cours...',
     progDone: 'Terminé',
     progError: 'Erreur',
-    progConnError: 'Erreur de connexion',
+    progConnError: 'Erreur de connexion', progQueued: 'En file d’attente : nous terminons le fichier précédent, le tien est le suivant. Garde la page ouverte.', errLost: 'Le serveur a interrompu le traitement. Relance le fichier.',
     errLimit: 'La limite gratuite du jour est atteinte. Réessaie demain ou passe à Pro.',
     errTooBig: 'Le fichier est trop volumineux (500 Mo max).',
     errNoSpeech: 'Aucune parole trouvée dans ce fichier. Vérifiez que l’enregistrement a du son et que la voix est bien audible.',
@@ -1674,7 +1674,7 @@ const I18N = {
     progTranscribing: 'Transcribiendo...',
     progDone: 'Listo',
     progError: 'Error',
-    progConnError: 'Error de conexión',
+    progConnError: 'Error de conexión', progQueued: 'En cola: estamos terminando el archivo anterior, el tuyo va después. No cierres la página.', errLost: 'El servidor interrumpió el proceso. Vuelve a iniciar el archivo.',
     errLimit: 'Has usado el límite gratuito de hoy. Vuelve mañana o hazte Pro.',
     errTooBig: 'El archivo es demasiado grande (hasta 500 MB).',
     errNoSpeech: 'No encontramos voz en este archivo. Comprueba que la grabación tiene sonido y que la voz se oye bien.',
@@ -2215,13 +2215,14 @@ btn.addEventListener('click', async () => {
   fd.append('language', selectedLang);
   fd.append('word_timestamps', wordTsOn ? 'true' : 'false');
 
-  const res = await fetch('/transcribe', { method: 'POST', body: fd });
-  if (!res.ok) {
-    const errData = await res.json().catch(() => ({}));
+  const res = await fetch('/transcribe', { method: 'POST', body: fd }).catch(() => null);
+  if (!res || !res.ok) {
+    track('fail', res ? 'server:' + res.status : 'conn');
+    const errData = res ? await res.json().catch(() => ({})) : {};
     skeletonWrap.classList.remove('show');
     emptyState.style.display = 'flex';
     progressWrap.classList.remove('show');
-    errorMsg.textContent = '❌ ' + errText(res.status, currentUiLang === 'bg' ? errData.detail : '');
+    errorMsg.textContent = '❌ ' + (res ? errText(res.status, currentUiLang === 'bg' ? errData.detail : '') : t('errRequestFailed'));
     errorMsg.style.display = 'block';
     btn.disabled = false;
     btn.textContent = t('btnTranscribe');
@@ -2230,9 +2231,9 @@ btn.addEventListener('click', async () => {
   const { job_id } = await res.json();
   progLabel.textContent = t('progLoadingModel');
   // Cold start: say so instead of leaving the visitor guessing.
-  let gotFirst = false;
+  let gotFirst = false, inLine = false;
   const slowTimer = setTimeout(() => {
-    if (!gotFirst) { progLabel.textContent = t('slowStart'); track('slow_start', runKind); }
+    if (!gotFirst && !inLine) { progLabel.textContent = t('slowStart'); track('slow_start', runKind); }
   }, 8000);
 
   // Long files: phones drop quiet connections. Reconnect and continue from the segments we have.
@@ -2246,6 +2247,8 @@ btn.addEventListener('click', async () => {
     const msg = JSON.parse(e.data);
     drops = 0;
     if (msg.info && msg.info.duration && !msg.done) totalDuration = msg.info.duration;
+    // Another file is being processed: say so instead of the "server is waking up" text.
+    if ('queued' in msg && !gotFirst) (inLine = msg.queued, progLabel.textContent = msg.queued ? t('progQueued') : t('progLoadingModel'));
     if (msg.segment || msg.done) { gotFirst = true; clearTimeout(slowTimer); }
     if (msg.segment) {
       segments.push(msg.segment);
@@ -2280,7 +2283,9 @@ btn.addEventListener('click', async () => {
         emptyState.style.display = 'flex';
         track('no_speech', noText === 'errNoAudio' ? 'no_audio' : runKind);
       } else if (msg.error) {
-        errorMsg.textContent = '❌ ' + msg.error;
+        track('fail', msg.error === 'lost' ? 'lost' : 'error');
+        progLabel.textContent = t('progError');
+        errorMsg.textContent = '❌ ' + (msg.error === 'lost' ? t('errLost') : msg.error);
         errorMsg.style.display = 'block';
         emptyState.style.display = 'flex';
       } else if (segments.length > 0) {
@@ -2298,6 +2303,7 @@ btn.addEventListener('click', async () => {
     es.close();
     if (++drops <= 5) { setTimeout(connect, 2000 * drops); return; }
     clearTimeout(slowTimer);
+    track('fail', 'conn');
     skeletonWrap.classList.remove('show');
     emptyState.style.display = 'flex';
     progLabel.textContent = t('progConnError');
@@ -2335,6 +2341,11 @@ function errText(status, fallback) {
 const BIG_FILE = 24 * 1024 * 1024;
 const PIECE = 8 * 1024 * 1024;
 async function uploadInPieces(file, onProgress) {
+  // Count failed uploads for every tool, then let the caller show the message.
+  try { return await uploadPieces(file, onProgress); }
+  catch (e) { track('fail', 'upload'); throw e; }
+}
+async function uploadPieces(file, onProgress) {
   const start = new FormData();
   start.append('name', file.name || 'file');
   const r = await fetch('/upload/start', { method: 'POST', body: start });

@@ -7,6 +7,7 @@ import struct
 import asyncio
 import tempfile
 import threading
+import subprocess
 import time
 import re
 import sqlite3
@@ -355,8 +356,49 @@ def has_audio(path: str) -> bool:
         return True  # unreadable file: keep the original error
 
 
+# One transcription at a time: two big models or two long files at once ran the
+# 4 GB instance out of memory and every running job was lost. The rest wait in line.
+_transcribe_slot = threading.Semaphore(1)
+SHRINK_OVER = 8 * 1024 * 1024  # bigger files are cut down to speech-only audio first
+
+
+def shrink_to_audio(path: str) -> str:
+    """Keeps only a small mono speech track (about 10 MB an hour) and deletes the original.
+    Files on Cloud Run sit in memory, so a 450 MB video would hold 450 MB for the whole job."""
+    try:
+        if os.path.getsize(path) <= SHRINK_OVER:
+            return path
+    except OSError:
+        return path
+    out = path + ".speech.ogg"
+    try:
+        r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", path,
+                            "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "24k", out],
+                           capture_output=True, timeout=15 * 60)
+        if r.returncode == 0 and os.path.getsize(out) > 0:
+            os.unlink(path)
+            return out
+    except Exception as e:
+        print("shrink failed:", e)
+    try:
+        os.unlink(out)
+    except OSError:
+        pass
+    return path  # no sound or odd file: let the normal path give its error
+
+
 def run_transcription(job_id: str, audio_path: str, model_name: str, language: str | None, word_ts: bool,
                       sample_key: tuple | None = None):
+    try:
+        audio_path = shrink_to_audio(audio_path)
+        if not _transcribe_slot.acquire(blocking=False):
+            jobs[job_id]["queued"] = True
+            _transcribe_slot.acquire()
+            jobs[job_id]["queued"] = False
+    except Exception as e:
+        jobs[job_id]["error"] = str(e)
+        jobs[job_id]["done"] = True
+        return
     try:
         model = get_model(model_name)
         segments_gen, info = model.transcribe(
@@ -390,6 +432,7 @@ def run_transcription(job_id: str, audio_path: str, model_name: str, language: s
         # A video without sound gets a code; the page explains it in the visitor's language.
         jobs[job_id]["error"] = str(e) if has_audio(audio_path) else "no_audio"
     finally:
+        _transcribe_slot.release()
         jobs[job_id]["done"] = True
         # clean up temp file
         try:
@@ -468,19 +511,28 @@ async def transcribe(
 @app.get("/stream/{job_id}")
 async def stream(job_id: str, start: int = 0):
     if job_id not in jobs:
-        return {"error": "Not found"}
+        # The server restarted and forgot the job (or it is too old): say so once,
+        # so the page shows a clear message instead of reconnecting in circles.
+        lost = json.dumps({"done": True, "error": "lost"})
+        return StreamingResponse(iter([f"data: {lost}\n\n"]), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache"})
 
     # Long files: the phone may drop the connection. The page reconnects with ?start=N
     # (segments it already has), so a finished job is kept a few minutes for that.
     async def event_gen():
         sent = max(0, start)
         info_sent = False
+        queued_sent = None
         quiet = 0.0
         while True:
             job = jobs.get(job_id)
             if not job:
-                yield f"data: {json.dumps({'error': 'job not found'})}\n\n"
+                yield f"data: {json.dumps({'done': True, 'error': 'lost'})}\n\n"
                 break
+
+            if job.get("queued") != queued_sent and not job["done"]:
+                queued_sent = bool(job.get("queued"))
+                yield f"data: {json.dumps({'queued': queued_sent})}\n\n"
 
             if not info_sent and job.get("info"):
                 # Duration first, so the page can show real progress.
@@ -655,7 +707,7 @@ translate.check_quota = check_summary_quota
 translate.refund_quota = refund_quota
 
 TRACK_EVENTS = {"pageview", "live", "download", "copy", "read_all", "seo_cta",
-                "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech", "tool_open"}
+                "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech", "tool_open", "fail"}
 
 
 @app.post("/track")
@@ -735,7 +787,7 @@ async def stats(request: Request, key: str = ""):
         fv["paid"] = totals.get("pro_paid", 0)
         # Where trials start and where they stop (client events: try / result / slow_start).
         steps = q("SELECT event || ' · ' || extra k, COUNT(DISTINCT day||ip_hash) n FROM events "
-                  "WHERE event IN ('try','result','slow_start','no_speech','tool_open') GROUP BY event, extra ORDER BY event DESC, n DESC")
+                  "WHERE event IN ('try','result','slow_start','no_speech','tool_open','fail') GROUP BY event, extra ORDER BY event DESC, n DESC")
         seo_cta = q("SELECT extra k, COUNT(*) n FROM events WHERE event='seo_cta' GROUP BY extra ORDER BY n DESC")
 
     def rows(data, k1, k2):
@@ -828,7 +880,7 @@ async def stats(request: Request, key: str = ""):
   <table><tbody>{funnel_html}</tbody></table>
   <h2>🧪 Стъпки на пробата (посетители)</h2>
   <table><tbody>{rows(steps,'k','n')}</tbody></table>
-  <div class="sub" style="margin-top:6px">try = започнал (file, sample, tts) · result = получил резултат · slow_start = чакал над 8 секунди · no_speech = файл без говор или без звук · tool_open = отворен инструмент от горния ред</div>
+  <div class="sub" style="margin-top:6px">try = започнал (file, sample, tts) · result = получил резултат · slow_start = чакал над 8 секунди · no_speech = файл без говор или без звук · tool_open = отворен инструмент от горния ред · fail = неуспех (upload, conn, lost, server:код, error)</div>
   <h2>🧭 По източник</h2>
   <div class="scroll"><table>{attr_head.format('Източник')}<tbody>{attr_rows(by_source)}</tbody></table></div>
   <h2>🚪 По входна страница</h2>
