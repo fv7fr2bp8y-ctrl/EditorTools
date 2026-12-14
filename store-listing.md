@@ -153,5 +153,36 @@ Conviene saber:
 
 En español, inglés, búlgaro, alemán y francés.
 
+## Português (pt-BR)
+**Име:** EditorTools
+**Кратко:** Oito ferramentas de áudio e vídeo: texto, legendas, voz e mais.
+**Описание:**
+Oito ferramentas de áudio e vídeo em um só app. Escolha um arquivo, toque no botão e baixe o resultado.
+
+• Em texto: escreve as palavras de um áudio ou vídeo, com tempos e legendas SRT e VTT. Se quiser, também um resumo curto com ata
+• Legendas: coloca as legendas direto no seu vídeo
+• Texto em voz: lê o seu texto em voz alta, com 10 vozes
+• Limpar áudio: reduz o ruído constante atrás da voz
+• Sem pausas: corta o silêncio entre as palavras
+• Vertical: transforma um vídeo horizontal em vertical 9:16 para Reels, TikTok e Shorts
+• Vídeo em MP3: tira o som de um vídeo
+• Vídeo menor: diminui o tamanho para enviar mais fácil
+
+Grátis todo dia, sem cadastro:
+• 3 arquivos em texto e 1 resumo
+• 3 textos lidos em voz alta
+• 1 vídeo com legendas
+• 3 trabalhos no total com as outras ferramentas
+Com o Pro você tem mais por dia.
+
+Bom saber:
+• Arquivos de até 500 MB. Vídeo para Limpar áudio, Sem pausas e Vertical: até 300 MB. Vídeo para Legendas, Sem pausas e Vertical: até 15 minutos
+• Voz clara dá o melhor resultado. O ruído pode causar erros
+• Precisa de internet. Os arquivos são processados no nosso servidor
+• Para o resumo e a voz, o texto é enviado ao Google Gemini
+
+Em português, inglês, espanhol, búlgaro, alemão e francês.
+
 ## Общи полета
 Категория: Productivity · Сайт: https://www.editortools.online · Поверителност: https://www.editortools.online/privacy.html
+14.12.2026: добавен португалски (pt-BR) и изпратен за проверка в Google Play.

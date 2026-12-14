@@ -134,6 +134,32 @@ Conviene saber:
 • El archivo se sube y se procesa en nuestro servidor, así que necesitas internet
 • Sin registro. Gratis: 3 archivos al día
 
+## Português (pt-BR)
+**Título:** Áudio limpo – EditorTools
+**Corta:** Menos ruído atrás da voz e volume uniforme. Para áudio e vídeo.
+**Descripción:**
+Tem um ventilador, zumbido ou chiado atrás da sua gravação? Escolha o arquivo e o app reduz o ruído e iguala a voz.
+
+Como funciona:
+1. Escolha um arquivo de áudio ou vídeo do celular.
+2. Toque em "Limpar o áudio".
+3. Ouça o antes e o depois e baixe o arquivo.
+
+O que faz:
+• Reduz o ruído constante: ventilador, ar-condicionado, zumbido, chiado
+• Aumenta as partes baixas e deixa um volume normal
+• Pode encurtar as pausas longas (o resultado é um MP3)
+• Nos vídeos a imagem continua e só o som muda
+
+Bom saber:
+• É para voz, não para música
+• Não tira sons repentinos como latidos, buzinas ou outras conversas
+• O som final é mono
+• Até 60 minutos. Áudio até 500 MB, vídeo até 300 MB
+• O arquivo é enviado e processado no nosso servidor, então precisa de internet
+• Sem cadastro. Grátis: 3 arquivos por dia
+
 ## Състояние
 Публикувано в Google Play на 06.12.2026: версия 1.0.0, безплатно, 178 държави, 5 езика.
 Версия 1.0.1 с новото лого и новите картинки е публикувана на 07.12.2026.
+14.12.2026: добавен португалски (pt-BR) и изпратен за проверка в Google Play.

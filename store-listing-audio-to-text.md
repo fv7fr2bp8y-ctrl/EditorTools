@@ -144,6 +144,34 @@ Conviene saber:
 • Solo si pides un resumen, el texto se envía a Google Gemini
 • Sin registro. Gratis: 3 archivos al día
 
+## Português (pt-BR)
+**Título:** Áudio em texto – EditorTools
+**Corta:** Transforme a fala de um áudio ou vídeo em texto, com tempos e resumo.
+**Descripción:**
+Tem a gravação de uma reunião, aula ou entrevista e precisa dela em texto? Escolha o arquivo e o app escreve as palavras para você.
+
+Como funciona:
+1. Escolha um áudio ou vídeo do celular.
+2. Escolha o idioma falado e toque em "Criar o texto".
+3. Copie o texto ou baixe.
+
+O que você recebe:
+• Texto em que cada linha mostra o seu momento na gravação
+• Legendas em SRT e VTT
+• Se quiser: um resumo curto com ata, 1 por dia
+
+Idiomas falados: português, inglês, espanhol, búlgaro, alemão, francês, italiano e russo.
+
+Bom saber:
+• Para áudios e vídeos já gravados, de até 500 MB. Não grava ligações
+• Voz clara dá o melhor resultado. Ruído ou várias vozes ao mesmo tempo podem causar erros
+• Não indica quem está falando
+• Gravações longas demoram mais
+• O arquivo é processado no nosso servidor e apagado logo depois. Precisa de internet
+• Só se você pedir um resumo, o texto é enviado ao Google Gemini
+• Sem cadastro. Grátis: 3 arquivos por dia
+
 ## Състояние
 07.12.2026: одобрено и публикувано в Google Play (app id 4976166732158454042, версия 1.0.0, 5 езика, 177 държави и останалия свят). Сайтът е v44, ключовете на Google са в assetlinks.json.
 Връзката на сайта е на живо (v45). Новото име „EditorTools“ на голямото приложение е изпратено за проверка на 07.12.2026.
+14.12.2026: добавен португалски (pt-BR) и изпратен за проверка в Google Play.

@@ -124,6 +124,30 @@ Conviene saber:
 • El vídeo se sube y se procesa en nuestro servidor, así que necesitas internet
 • Sin registro. Gratis: 3 archivos al día
 
+## Português (pt-BR)
+**Título:** Vídeo vertical – EditorTools
+**Corta:** Transforme um vídeo horizontal em vertical 9:16 para Reels, TikTok e Shorts.
+**Descripción:**
+Tem um vídeo horizontal e precisa dele vertical para Reels, TikTok ou Shorts? Escolha o vídeo, ajuste o enquadramento e baixe.
+
+Como funciona:
+1. Escolha um vídeo do celular.
+2. Escolha como vai ficar o enquadramento.
+3. Veja o resultado e baixe.
+
+Duas opções:
+• Imagem inteira com fundo desfocado: nada é cortado
+• Uma parte da imagem: com um controle deslizante você escolhe qual parte fica
+
+Bom saber:
+• Você vê o enquadramento antes de começar, se o seu celular conseguir reproduzir o vídeo
+• O corte fica no mesmo lugar durante todo o vídeo e não segue as pessoas
+• Vídeo de até 15 minutos e 300 MB. O resultado é um MP4 de no máximo 1080 x 1920
+• Vídeos de mais de 5 minutos são salvos com no máximo 30 quadros por segundo
+• O vídeo é enviado e processado no nosso servidor, então precisa de internet
+• Sem cadastro. Grátis: 3 arquivos por dia
+
 ## Състояние
 Одобрено и публикувано в Google Play на 07.12.2026: версия 1.0.0, 5 езика, безплатно.
 Play Console app id: 4972232088296821046. Ключовете на Google са на сайта (v37). Картинките са отбелязани като направени с изкуствен интелект.
+14.12.2026: добавен португалски (pt-BR) и изпратен за проверка в Google Play.

@@ -118,7 +118,30 @@ Además:
 • Reconoce la voz en muchos idiomas, como español, inglés, francés y alemán
 • Sin registro. Gratis: 1 vídeo con subtítulos al día
 
+## Português (pt-BR)
+**Título:** Legendas de vídeo EditorTools
+**Corta:** Legendas automáticas da fala, gravadas no vídeo. Texto grande para Reels.
+**Descripción:**
+Envie um vídeo e o app reconhece o que é dito. Depois grava as legendas no vídeo e entrega um MP4 pronto.
+
+Como funciona:
+1. Escolha um vídeo do celular.
+2. Toque em "Criar legendas". O texto aparece com os tempos.
+3. Escolha um estilo e toque em "Criar vídeo".
+
+Dois estilos:
+• Texto grande no centro, para Reels, TikTok e Shorts
+• Legendas clássicas embaixo
+
+E mais:
+• Baixe também as legendas em arquivo SRT
+• Traduza as legendas para português, inglês, espanhol, alemão, francês ou búlgaro, 3 traduções grátis por dia
+• Vídeos de até 15 minutos e 500 MB
+• Reconhece a fala em vários idiomas, como português, inglês, espanhol e francês
+• Sem cadastro. Grátis: 1 vídeo com legendas por dia
+
 ## Състояние
 В Google Play е от 06.12.2026, версия 1.0.1.
 Версия 1.0.2 с новото лого и новите картинки е публикувана на 07.12.2026.
 На 12.12.2026 в описанието на 5-те езика е добавен редът за превод на субтитрите (сайт v47); изпратено за проверка.
+14.12.2026: добавен португалски (pt-BR) и изпратен за проверка в Google Play.

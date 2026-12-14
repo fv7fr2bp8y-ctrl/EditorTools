@@ -124,7 +124,31 @@ Conviene saber:
 • El archivo se sube y se procesa en nuestro servidor, así que necesitas internet
 • Sin registro. Gratis: 3 archivos al día
 
+## Português (pt-BR)
+**Título:** Sem pausas – EditorTools
+**Corta:** Corta os silêncios dos vídeos em que você fala. Para Reels e TikTok.
+**Descripción:**
+Você se grava falando e depois corta as pausas na mão? Escolha o vídeo e o app corta os silêncios longos para você.
+
+Como funciona:
+1. Escolha um vídeo ou gravação do celular.
+2. Escolha o ritmo e toque em "Cortar as pausas".
+3. Veja o resultado e baixe.
+
+Dois ritmos:
+• Natural: corta as pausas de mais de 0,8 segundo
+• Rápido, para Reels e TikTok: corta as pausas de mais de 0,4 segundo
+
+Bom saber:
+• É para vídeos e gravações com voz, não para música
+• Com música ou muito ruído atrás da voz, as pausas podem não ser encontradas
+• Não tira palavras como "é...", só os silêncios
+• Vídeo de até 15 minutos e 300 MB, salvo em Full HD no máximo. Só áudio: até 60 minutos (o resultado é um MP3)
+• O arquivo é enviado e processado no nosso servidor, então precisa de internet
+• Sem cadastro. Grátis: 3 arquivos por dia
+
 ## Състояние
 Одобрено и публикувано в Google Play на 07.12.2026: версия 1.0.0, 178 държави, 5 езика, безплатно.
 Play Console app id: 4973375851530171859. Ключовете на Google са на сайта (v33).
 Версия 1.0.1 с новото лого и новите картинки е публикувана на 07.12.2026.
+14.12.2026: добавен португалски (pt-BR) и изпратен за проверка в Google Play.
