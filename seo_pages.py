@@ -1,12 +1,12 @@
-"""Text of the landing pages: 4 pages (audio, subs, tts, burn) in 5 languages.
+"""Text of the landing pages: 4 pages (audio, subs, tts, burn) in 6 languages.
 
 Every claim here must match what the tool really does (index.html, app.py, media.py):
 3 free transcriptions and 3 voiceovers a day, Pro 100 a day for 4.99 EUR a month,
 1 video with burned-in subtitles a day free, Pro 20,
-3 subtitle translations a day free (bg, en, de, fr, es; Gemini), Pro 100, videos up to 15 minutes, files up to 500 MB.
+3 subtitle translations a day free (bg, en, de, fr, es, pt; Gemini), Pro 100, videos up to 15 minutes, files up to 500 MB.
 """
 
-LANGS = ["bg", "en", "de", "fr", "es"]
+LANGS = ["bg", "en", "de", "fr", "es", "pt"]
 KEYS = ["audio", "subs", "tts", "burn"]
 
 UI = {
@@ -35,6 +35,11 @@ UI = {
            "privacy": "Privacidad", "cookies": "Cookies", "langs": "Otros idiomas",
            "note": "Sin registro. 3 veces al día gratis.",
            "note_burn": "Sin registro. 1 vídeo al día gratis."},
+    "pt": {"locale": "pt_BR", "to_tool": "Abrir a ferramenta", "how": "Como funciona",
+           "faq": "Perguntas frequentes", "try": "Experimente agora", "more": "Mais ferramentas",
+           "privacy": "Privacidade", "cookies": "Cookies", "langs": "Outros idiomas",
+           "note": "Sem cadastro. 3 vezes por dia grátis.",
+           "note_burn": "Sem cadastro. 1 vídeo por dia grátis."},
 }
 
 # Google Play block on the "burn" pages: the Video Subtitles app does exactly this task.
@@ -55,9 +60,12 @@ APP = {
     "es": {"title": "También como app para Android",
            "text": "«Subtítulos vídeo» hace lo mismo desde el móvil: elige un vídeo y un estilo y descarga un MP4 listo.",
            "top": "Disponible en", "name": "Google Play"},
+    "pt": {"title": "Também como app para Android",
+           "text": "\u201cLegendas de vídeo\u201d faz o mesmo pelo celular: escolha um vídeo e um estilo e baixe um MP4 pronto.",
+           "top": "Disponível no", "name": "Google Play"},
 }
 
-LANG_NAME = {"bg": "Български", "en": "English", "de": "Deutsch", "fr": "Français", "es": "Español"}
+LANG_NAME = {"bg": "Български", "en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "pt": "Português"}
 
 FREE = {
     "bg": ("Да. Всеки ден имаш 3 транскрипции и 3 озвучавания безплатно, без регистрация. "
@@ -75,6 +83,9 @@ FREE = {
     "es": ("Sí. Tienes 3 transcripciones y 3 locuciones gratis al día, sin registro. "
            "Si necesitas más, EditorTools Pro te da hasta 100 al día por 4,99 € al mes "
            "y puedes cancelarlo cuando quieras."),
+    "pt": ("Sim. Você tem 3 transcrições e 3 locuções grátis por dia, sem cadastro. "
+           "Se precisar de mais, o EditorTools Pro dá até 100 por dia por 4,99 € por mês "
+           "e você pode cancelar quando quiser."),
 }
 
 FREE_BURN = {
@@ -93,6 +104,9 @@ FREE_BURN = {
     "es": ("Sí. Puedes crear 1 vídeo con subtítulos al día gratis, sin registro. "
            "Primero se transcribe el vídeo, y eso cuenta como una de tus 3 transcripciones gratis "
            "del día. Con EditorTools Pro por 4,99 € al mes puedes crear hasta 20 vídeos al día."),
+    "pt": ("Sim. Você pode criar 1 vídeo com legendas por dia grátis, sem cadastro. "
+           "Primeiro o vídeo é transcrito, e isso conta como uma das suas 3 transcrições grátis "
+           "do dia. Com o EditorTools Pro por 4,99 € por mês você cria até 20 vídeos por dia."),
 }
 
 PAGES = {
@@ -184,7 +198,7 @@ PAGES = {
                  "Избираш стил и сваляш MP4 със субтитрите в картината. Безплатно е 1 видео на ден."),
                 ("Превежда ли субтитрите на друг език?",
                  "Да. След транскрипцията избери език в „Превод на субтитрите“: български, английски, "
-                 "немски, френски или испански. Текстът се превежда с изкуствен интелект (Google Gemini), "
+                 "немски, френски, испански или португалски. Текстът се превежда с изкуствен интелект (Google Gemini), "
                  "а времената остават същите, така че SRT, VTT и видеото със субтитри стават на новия език. "
                  "3 превода на ден са безплатни. Прегледай превода, преди да го публикуваш."),
             ],
@@ -380,7 +394,7 @@ PAGES = {
                  "Pick a style and download an MP4 with the subtitles in the picture. 1 video a day is free."),
                 ("Does it translate the subtitles?",
                  "Yes. After the transcription, pick a language under “Translate subtitles”: Bulgarian, "
-                 "English, German, French or Spanish. The text is translated with AI (Google Gemini) and the "
+                 "English, German, French, Spanish or Portuguese. The text is translated with AI (Google Gemini) and the "
                  "timings stay the same, so the SRT, VTT and the video with subtitles switch to the new "
                  "language. 3 translations a day are free. Read the translation before you publish it."),
             ],
@@ -586,7 +600,7 @@ PAGES = {
                  "Tag ist kostenlos."),
                 ("Werden die Untertitel übersetzt?",
                  "Ja. Wähle nach der Transkription unter „Untertitel übersetzen“ eine Sprache: Bulgarisch, "
-                 "Englisch, Deutsch, Französisch oder Spanisch. Der Text wird mit KI (Google Gemini) übersetzt, "
+                 "Englisch, Deutsch, Französisch, Spanisch oder Portugiesisch. Der Text wird mit KI (Google Gemini) übersetzt, "
                  "die Zeitangaben bleiben gleich, so sind SRT, VTT und das Video mit Untertiteln in der neuen "
                  "Sprache. 3 Übersetzungen pro Tag sind kostenlos. Lies die Übersetzung, bevor du sie "
                  "veröffentlichst."),
@@ -787,7 +801,7 @@ PAGES = {
                  "jour est gratuite."),
                 ("Les sous-titres sont-ils traduits ?",
                  "Oui. Après la transcription, choisis une langue dans « Traduire les sous-titres » : bulgare, "
-                 "anglais, allemand, français ou espagnol. Le texte est traduit par l’IA (Google Gemini) et les "
+                 "anglais, allemand, français, espagnol ou portugais. Le texte est traduit par l’IA (Google Gemini) et les "
                  "temps restent les mêmes, donc le SRT, le VTT et la vidéo sous-titrée passent dans la nouvelle "
                  "langue. 3 traductions par jour sont gratuites. Relis la traduction avant de la publier."),
             ],
@@ -984,7 +998,7 @@ PAGES = {
                  "un estilo y descargas un MP4 con los subtítulos en la imagen. 1 vídeo al día es gratis."),
                 ("¿Traduce los subtítulos?",
                  "Sí. Después de la transcripción, elige un idioma en «Traducir subtítulos»: búlgaro, inglés, "
-                 "alemán, francés o español. El texto se traduce con IA (Google Gemini) y los tiempos no cambian, "
+                 "alemán, francés, español o portugués. El texto se traduce con IA (Google Gemini) y los tiempos no cambian, "
                  "así que el SRT, el VTT y el vídeo con subtítulos pasan al nuevo idioma. 3 traducciones al día "
                  "son gratis. Revisa la traducción antes de publicarla."),
             ],
@@ -1085,6 +1099,197 @@ PAGES = {
                 ("¿Cuánto tiempo puedo descargar el vídeo?",
                  "El vídeo terminado se puede descargar durante 30 minutos. Después se borra del servidor. "
                  "El original se borra justo después del procesamiento."),
+            ],
+        },
+    },
+    # ------------------------------------------------------------------ PT (Brazil)
+    "pt": {
+        "audio": {
+            "slug": "transcrever-audio-em-texto",
+            "nav": "Áudio em texto",
+            "title": "Transcrever áudio em texto grátis online | EditorTools",
+            "desc": ("Transcreva áudio ou vídeo em texto online e grátis. Envie o arquivo, a IA transcreve e "
+                     "você copia ou baixa o texto. Português e mais 7 idiomas, 3 arquivos por dia grátis."),
+            "h1": "Transcrever áudio em texto grátis",
+            "lead": ("Envie a gravação de uma entrevista, aula, reunião ou mensagem de voz e receba o texto em "
+                     "minutos. O EditorTools reconhece português, inglês, espanhol, alemão, francês, italiano, "
+                     "russo e búlgaro. Você copia o texto com um toque ou baixa como arquivo TXT."),
+            "cta": "Transcrever áudio em texto",
+            "steps": [
+                "Envie um arquivo de áudio ou vídeo de até 500 MB: MP3, WAV, M4A, OGG, MP4, MOV e outros.",
+                "Escolha o idioma da gravação ou deixe \"Automático\".",
+                "Toque em \"Transcrever\". O texto aparece linha por linha enquanto o arquivo é processado.",
+            ],
+            "uses_title": "Para que serve",
+            "uses": [
+                "Entrevistas e podcasts que precisam virar artigo",
+                "Aulas, webinars e treinamentos",
+                "Reuniões, ligações e atas",
+                "Áudios do WhatsApp, notas de voz e ditados",
+                "Vídeos para YouTube e redes sociais",
+            ],
+            "faq": [
+                ("É grátis?", "FREE"),
+                ("A transcrição é precisa?",
+                 "A transcrição usa o modelo de reconhecimento de fala Whisper. Com uma gravação clara e pouco "
+                 "ruído, o texto fica bem fiel ao que foi dito. Com muito ruído de fundo, várias pessoas falando "
+                 "ao mesmo tempo ou sotaque forte haverá erros, então revise o texto antes de usar. Os modelos "
+                 "grandes são mais precisos, mas mais lentos."),
+                ("Quais idiomas são aceitos?",
+                 "Português, inglês, espanhol, alemão, francês, italiano, russo e búlgaro. Escolha o idioma da "
+                 "gravação ou deixe \"Automático\"."),
+                ("Quais arquivos posso enviar?",
+                 "Arquivos de áudio e vídeo de até 500 MB: MP3, WAV, M4A, OGG, OPUS, FLAC, MP4, MOV, WEBM e outros "
+                 "formatos comuns. Do vídeo só o som é usado."),
+                ("Vocês guardam minhas gravações?",
+                 "Não. O arquivo é processado no nosso servidor e apagado logo depois da transcrição. Não precisa "
+                 "de cadastro."),
+                ("Posso transcrever ao vivo pelo microfone?",
+                 "Sim. Toque em \"Gravar com o microfone\", fale e o texto aparece na hora. Esse modo usa o "
+                 "reconhecimento de voz do navegador e funciona melhor no Chrome."),
+            ],
+        },
+        "subs": {
+            "slug": "legendas-para-video",
+            "nav": "Legendas para vídeo",
+            "title": "Gerar legendas automáticas para vídeo, SRT e VTT grátis | EditorTools",
+            "desc": ("Gere legendas automáticas de um vídeo online. Envie o vídeo, receba o texto com os tempos "
+                     "e baixe um arquivo SRT ou VTT pronto para YouTube, Premiere Pro ou DaVinci Resolve. "
+                     "3 arquivos por dia grátis."),
+            "h1": "Legendas automáticas para vídeo: arquivo SRT ou VTT",
+            "lead": ("Envie um vídeo e o EditorTools reconhece a fala, divide em frases curtas com hora de início "
+                     "e de fim e entrega um arquivo SRT ou VTT. Você sobe no YouTube ou arrasta para o seu "
+                     "programa de edição, e as legendas ficam no lugar certo."),
+            "cta": "Gerar legendas",
+            "steps": [
+                "Envie o vídeo de até 500 MB: MP4, MOV, WEBM, MKV e outros.",
+                "Escolha o idioma falado no vídeo.",
+                "Toque em \"Transcrever\", abra a aba SRT ou VTT e toque em \"Baixar\".",
+            ],
+            "uses_title": "O que você recebe",
+            "uses": [
+                "Um arquivo SRT ou VTT com frases numeradas e tempos exatos",
+                "Texto sem tempos, se você só precisa da transcrição",
+                "Frases que seguem as pausas naturais da fala",
+                "VTT para players e sites, SRT para programas de edição",
+                "Se quiser as legendas na imagem, a ferramenta também cria um MP4 com as legendas gravadas",
+            ],
+            "faq": [
+                ("É grátis?", "FREE"),
+                ("Como envio o arquivo SRT para o YouTube?",
+                 "No YouTube Studio, abra o vídeo, entre em \"Legendas\", adicione um idioma e escolha enviar um "
+                 "arquivo com sincronização. Selecione o arquivo SRT ou VTT que você baixou do EditorTools."),
+                ("Posso corrigir o texto das legendas?",
+                 "Sim. Os arquivos SRT e VTT são texto simples. Abra no Bloco de Notas ou no TextEdit e corrija "
+                 "as palavras sem mexer nas linhas com os tempos. Os programas de edição também deixam editar "
+                 "legendas."),
+                ("SRT ou VTT: qual escolher?",
+                 "SRT é o formato mais comum e funciona no YouTube, Premiere Pro, DaVinci Resolve e VLC. VTT é o "
+                 "formato para vídeo no navegador e players da web. O texto e os tempos são os mesmos, só muda "
+                 "como a hora é escrita."),
+                ("Posso gravar as legendas no vídeo?",
+                 "Sim. Depois de transcrever um vídeo, aparece \"Vídeo com legendas\" embaixo do texto. Você "
+                 "escolhe um estilo e baixa um MP4 com as legendas na imagem. 1 vídeo por dia é grátis."),
+                ("Dá para traduzir as legendas?",
+                 "Sim. Depois da transcrição, escolha um idioma em \"Traduzir legendas\": português, inglês, "
+                 "espanhol, alemão, francês ou búlgaro. O texto é traduzido com IA (Google Gemini) e os tempos não "
+                 "mudam, então o SRT, o VTT e o vídeo com legendas passam para o novo idioma. 3 traduções por dia "
+                 "são grátis. Revise a tradução antes de publicar."),
+            ],
+        },
+        "tts": {
+            "slug": "texto-para-fala",
+            "nav": "Texto para fala",
+            "anchor": "#free-tts-anchor",
+            "title": "Texto para fala grátis: converter texto em áudio online | EditorTools",
+            "desc": ("Texto para fala grátis: converta texto em áudio online. Cole o texto, ouça em voz alta e "
+                     "baixe como arquivo WAV. 10 vozes de IA, sem cadastro, 3 locuções por dia grátis."),
+            "h1": "Texto para fala grátis: converta texto em áudio",
+            "lead": ("Transforme um texto em voz natural em segundos, online e sem instalar nada. Cole o texto, "
+                     "escolha uma voz e toque em \"Ler o texto\". O EditorTools lê com vozes de IA do Google "
+                     "Gemini, toca no navegador e você pode baixar como arquivo WAV. Útil para ouvir um roteiro "
+                     "antes de gravar, conferir como um texto soa ou ouvir em vez de ler."),
+            "cta": "Converter texto em fala",
+            "steps": [
+                "Digite ou cole o texto no campo de texto livre.",
+                "Escolha uma das 10 vozes: 5 masculinas e 5 femininas.",
+                "Toque em \"Ler o texto\", ouça e, se quiser o arquivo, toque em \"Baixar áudio (WAV)\".",
+            ],
+            "uses_title": "Para que é útil",
+            "uses": [
+                "Narração para vídeos do YouTube, TikTok ou Instagram: baixe a voz em WAV e coloque na edição",
+                "Uma voz para apresentação, aula ou anúncio, em arquivo WAV",
+                "Ouvir um roteiro ou anúncio antes de gravar",
+                "Conferir o ritmo e a duração de um texto",
+                "Ouvir um artigo ou anotações em vez de ler",
+                "Ouvir uma transcrição com o botão \"Ler tudo\"",
+            ],
+            "faq": [
+                ("É grátis?", "FREE"),
+                ("A voz soa natural?",
+                 "As vozes são do Google Gemini e leem com entonação natural. Elas leem o texto no idioma em que "
+                 "ele está escrito, também em português. Às vezes a pronúncia de palavras raras e nomes não sai "
+                 "certa, então ouça o texto todo antes de usar."),
+                ("Como converto um texto em fala?",
+                 "Abra a ferramenta, cole o texto no campo de texto livre, escolha uma voz e toque em \"Ler o "
+                 "texto\". Depois toque em \"Baixar áudio (WAV)\" se quiser o arquivo."),
+                ("Preciso instalar alguma coisa?",
+                 "Não. Funciona online no navegador, no computador ou no celular. Também existe um app para "
+                 "Android no Google Play."),
+                ("Quantas vozes existem?",
+                 "10 vozes: 5 masculinas e 5 femininas. Você escolhe no menu ao lado do botão."),
+                ("Posso baixar o áudio?",
+                 "Sim. Depois de ouvir o texto, toque em \"Baixar áudio (WAV)\". O arquivo WAV abre em qualquer "
+                 "programa de edição e no celular."),
+                ("Para onde vai o meu texto?",
+                 "O texto é enviado ao Google Gemini para gerar a voz. Guardamos o resultado por pouco tempo na "
+                 "memória do servidor para não gerar duas vezes. Sem cadastro e sem conta que guarde seus textos."),
+            ],
+        },
+        "burn": {
+            "slug": "colocar-legenda-no-video",
+            "nav": "Colocar legenda no vídeo",
+            "title": "Colocar legenda no vídeo online, para Reels e TikTok | EditorTools",
+            "desc": ("Coloque legenda no vídeo online: você envia, a fala é reconhecida e você baixa um MP4 com "
+                     "as legendas gravadas na imagem. Clássicas ou grandes para Reels e TikTok. 1 vídeo por dia grátis."),
+            "h1": "Colocar legenda no vídeo, gravada na imagem",
+            "lead": ("Envie um vídeo e o EditorTools reconhece a fala, cria as legendas e grava na imagem. Você "
+                     "baixa um MP4 pronto e publica direto no Instagram, TikTok, YouTube ou Facebook, sem programa "
+                     "de edição. Escolha legendas clássicas embaixo ou textos grandes de poucas palavras para "
+                     "Reels e TikTok."),
+            "cta": "Colocar legenda no meu vídeo",
+            "note": "note_burn",
+            "steps": [
+                "Envie um vídeo de até 15 minutos: MP4, MOV, WEBM, MKV e outros.",
+                "Escolha o idioma falado e toque em \"Transcrever\".",
+                "Embaixo do texto escolha \"Clássicas, embaixo\" ou \"Grandes, para Reels e TikTok\" e toque em \"Criar vídeo\".",
+                "Quando ficar pronto, toque em \"Baixar vídeo (MP4)\".",
+            ],
+            "uses_title": "O que você recebe",
+            "uses": [
+                "Estilo clássico: legendas brancas com contorno preto embaixo, no máximo duas linhas",
+                "Estilo Reels e TikTok: poucas palavras por vez, em maiúsculas, mais para cima na imagem",
+                "O vídeo vertical continua vertical e o horizontal continua horizontal",
+                "Um MP4 de até 1080p com o som original",
+                "Legendas em português, inglês, espanhol e outros idiomas",
+                "Muita gente assiste vídeos sem som: com legendas entende o que você diz",
+            ],
+            "faq": [
+                ("É grátis?", "FREE_BURN"),
+                ("Qual a duração máxima do vídeo?",
+                 "Até 15 minutos, e o arquivo até 500 MB. Os vídeos são processados um de cada vez, então às "
+                 "vezes há uma pequena espera."),
+                ("Serve para Instagram Reels e TikTok?",
+                 "Sim. Escolha \"Grandes, para Reels e TikTok\". As legendas mostram poucas palavras por vez, em "
+                 "maiúsculas, e ficam mais para cima na imagem, acima da área da descrição e dos botões."),
+                ("Posso corrigir uma palavra antes de gravar as legendas?",
+                 "Ainda não na ferramenta: as legendas são gravadas como foram reconhecidas. Se precisar de "
+                 "controle total, baixe o arquivo SRT, corrija e coloque as legendas no seu programa de edição."),
+                ("Posso escolher a fonte ou a cor?",
+                 "Não. As legendas são brancas com contorno preto, numa fonte fácil de ler em qualquer fundo."),
+                ("Por quanto tempo posso baixar o vídeo?",
+                 "O vídeo pronto pode ser baixado por 30 minutos. Depois é apagado do servidor. O original é "
+                 "apagado logo depois do processamento."),
             ],
         },
     },

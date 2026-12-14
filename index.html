@@ -642,6 +642,7 @@
         <option value="de">🇩🇪 Deutsch</option>
         <option value="fr">🇫🇷 Français</option>
         <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português</option>
       </select>
       <button class="icon-btn" id="theme-toggle" title="Смени темата">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="theme-icon">
@@ -831,6 +832,7 @@
               <option value="de">Deutsch</option>
               <option value="fr">Français</option>
               <option value="es">Español</option>
+              <option value="pt">Português</option>
             </select>
             <span class="burn-status" id="tr-status" role="status"></span>
           </div>
@@ -1703,6 +1705,150 @@ const I18N = {
     micDenied: 'Acceso al micrófono denegado. Permítelo en los ajustes del navegador.',
     micUnsupported: 'La grabación en vivo no es compatible con este navegador. Prueba Chrome.',
   },
+  pt: {
+    brandSub: 'Áudio e vídeo em texto',
+    subsBrand: 'Legendas para vídeo',
+    subsEmptyTitle: 'Suas legendas vão aparecer aqui',
+    subsEmptySub: 'Envie um vídeo e toque em "Criar legendas". Depois escolha um estilo e baixe o vídeo pronto.',
+    subsBy: 'por EditorTools',
+    subsStep1: 'Escolha um vídeo',
+    subsStep2: 'Crie as legendas',
+    subsStep3: 'Baixe o vídeo',
+    subsBtn: 'Criar legendas',
+    subsBtnAgain: 'Criar legendas de novo',
+    subsStyle: 'Escolha um estilo',
+    subsReels: 'Grandes, para Reels',
+    subsClassic: 'Clássicas',
+    subsLang: 'Idioma falado',
+    subsDz: 'Solte um vídeo aqui',
+    subsNote: 'Grátis: 1 vídeo com legendas por dia, sem cadastro.',
+    themeToggleTitle: 'Mudar tema',
+    dzTitle: 'Solte um arquivo de áudio/vídeo aqui',
+    dzOr: 'ou',
+    dzChoose: 'escolha no aparelho',
+    fileRemoveTitle: 'Remover',
+    labelModel: 'Modelo',
+    labelLang: 'Idioma',
+    toggleTitle: 'Tempo por palavra',
+    toggleNote: 'Marcação de tempo para cada palavra',
+    btnTranscribe: 'Transcrever',
+    btnProcessing: 'Processando…',
+    btnTranscribeAgain: 'Transcrever de novo',
+    emptyTitle: 'A transcrição vai aparecer aqui',
+    emptySub: 'Envie um arquivo e toque em "Transcrever". O resultado sai como texto e legendas SRT/VTT.',
+    skeletonStatus: 'Transcrevendo…',
+    tabText: 'Texto',
+    readAll: 'Ler tudo',
+    readAllStop: 'Parar',
+    copyTitle: 'Copiar',
+    downloadLabel: 'Baixar',
+    statLang: 'Idioma',
+    statProb: 'Precisão',
+    statDur: 'Duração',
+    statCount: 'Segmentos',
+    freeTextPlaceholder: 'Digite ou cole um texto aqui para ouvir em voz alta...',
+    freeTtsBtn: 'Ler o texto',
+    freeTtsBtnStop: 'Parar',
+    freeTtsBtnLoading: 'Carregando…',
+    burnTitle: 'Vídeo com legendas',
+    burnClassic: 'Clássicas, embaixo',
+    burnReels: 'Grandes, para Reels e TikTok',
+    burnBtn: 'Criar vídeo',
+    sumTitle: "Resumo e ata",
+    sumBtn: "Fazer resumo",
+    sumTab: "Resumo",
+    sumWorking: "Lendo o texto e escrevendo o resumo…",
+    sumNote: "1 por dia grátis, 20 com Pro. O texto é enviado ao Google Gemini.",
+    sumError: "Não foi possível fazer o resumo. Tente mais tarde.",
+    sumTooLong: "A gravação é longa demais para um resumo (até umas 3 horas de fala).",
+    sumCheck: "Feito com IA. Confira o que for importante no texto.",
+    trTitle: "Traduzir legendas", trOrig: "Original", trNote: "3 por dia grátis, 100 com Pro. O texto é enviado ao Google Gemini.", trWorking: "Traduzindo…", trError: "A tradução não funcionou. Tente mais tarde.", trTooLong: "A gravação é longa demais para traduzir.", trDone: "Traduzido com IA. O texto, o SRT, o VTT e o vídeo já estão no novo idioma.",
+    sumHeads: ["Resumo", "Decisões", "Tarefas", "prazo"],
+    burnUploading: 'Enviando…',
+    burnQueued: 'Na fila…',
+    burnWorking: 'Colocando as legendas…',
+    burnDownload: 'Baixar vídeo (MP4)',
+    burnError: 'Não foi possível criar o vídeo. Tente de novo.',
+    progUploadingBig: 'Enviando o arquivo…',
+    toolMp3: 'Vídeo para MP3',
+    toolCompress: 'Comprimir vídeo',
+    toolClean: 'Limpar áudio',
+    toolHintClean: 'Reduz o ruído constante atrás da voz (ventilador, zumbido, chiado) e iguala o volume. Para voz, não para música. O som fica mono.',
+    cleanOpt: 'Resultado',
+    cleanKeep: 'Áudio limpo, o vídeo continua vídeo',
+    cleanCut: 'Áudio limpo com pausas curtas (só MP3)',
+    cleanBefore: 'Antes',
+    cleanAfter: 'Depois',
+    cleanShorter: 'Mais curto em',
+    cleanTooBig: 'O vídeo passa de 300 MB. Escolha "só MP3" ou um arquivo menor.',
+    toolVertical: 'Vídeo vertical',
+    toolHintVertical: 'Transforma um vídeo horizontal em vertical 9:16 para Reels, TikTok e Shorts. Vídeo de até 15 minutos e 300 MB.',
+    vertFrame: 'Enquadramento',
+    vertBlur: 'Imagem inteira com fundo desfocado',
+    vertCrop: 'Cortar uma parte da imagem',
+    vertMove: 'Mova o enquadramento para a esquerda ou a direita',
+    vertRules: 'O vídeo deve ter no máximo 15 minutos e não pode já ser vertical.',
+    toolPauses: 'Sem pausas',
+    toolHintPauses: 'Corta os silêncios de um vídeo ou gravação em que alguém fala. Vídeo de até 15 minutos e 300 MB. Com música ou muito ruído atrás da voz, as pausas podem não ser encontradas.',
+    pausePace: 'Ritmo',
+    paceNatural: 'Natural',
+    paceFast: 'Rápido, para Reels e TikTok',
+    pauseCount: 'Pausas cortadas',
+    pauseNone: 'Não há pausas longas para cortar.',
+    pauseRules: 'O vídeo deve ter no máximo 15 minutos e ter som.',
+    pauseTooBig: 'O vídeo passa de 300 MB. Escolha um arquivo menor.',
+    toolPick: 'Escolher arquivo',
+    toolNoFile: 'Nenhum arquivo escolhido',
+    mp3Quality: 'Qualidade',
+    compressLevel: 'Compressão',
+    lvlLight: 'Leve (até 1080p)',
+    lvlMedium: 'Média (até 720p)',
+    lvlStrong: 'Forte (até 480p)',
+    toolRun: 'Começar',
+    toolWorking: 'Processando…',
+    toolDownload: 'Baixar',
+    toolSaved: 'Menor em',
+    toolHintMp3: 'Tira o som de um vídeo e salva como MP3.',
+    toolHintCompress: 'Diminui o tamanho de um vídeo para enviar mais fácil.',
+    ttsDownload: 'Baixar áudio (WAV)',
+    sampleBtn: "Sem arquivo à mão? Teste com uma gravação de exemplo (búlgaro, 12 s)", slowStart: "O servidor está acordando. O primeiro arquivo leva até um minuto, não feche a página.",
+    ttsSample: "Olá! Esta é uma voz de exemplo do EditorTools. Apague este texto, cole o seu e toque no botão para ouvir.",
+    freeNote: "3 transcrições e 3 locuções grátis por dia, sem cadastro. Os exemplos não contam.",
+    footerDesc: 'O EditorTools ajuda você a transformar áudio e vídeo em texto de forma rápida e fácil, com transcrição e geração de voz no mesmo lugar.',
+    footerRights: 'Todos os direitos reservados.',
+    moreApps: 'Apps separados para Android',
+    moreAppNames: { text: 'Áudio em texto', subs: 'Legendas de vídeo', clean: 'Áudio limpo', pauses: 'Sem pausas', vertical: 'Vídeo vertical' },
+    footerPrivacy: 'Privacidade',
+    footerCookies: 'Cookies',
+    subsFooter: 'Legendas de vídeo do EditorTools: legendas da fala, gravadas no vídeo.',
+    listenTitle: 'Ouvir',
+    progUploading: 'Enviando...',
+    progLoadingModel: 'Carregando o modelo...',
+    progTranscribing: 'Transcrevendo...',
+    progDone: 'Pronto',
+    progError: 'Erro',
+    progConnError: 'Erro de conexão', progQueued: 'Na fila: estamos terminando o arquivo anterior, o seu é o próximo. Não feche a página.', errLost: 'O servidor interrompeu o processamento. Envie o arquivo de novo.',
+    errLimit: 'Você usou o limite grátis de hoje. Volte amanhã ou assine o Pro.',
+    errTooBig: 'O arquivo é grande demais (até 500 MB).',
+    errNoSpeech: 'Não encontramos fala neste arquivo. Verifique se a gravação tem som e se a voz está clara.',
+    errNoAudio: 'Este arquivo não tem faixa de áudio, então não há nada para virar texto.',
+    errTtsLong: 'O texto é longo demais (até 5000 caracteres).',
+    burnRules: 'O vídeo deve ter no máximo 15 minutos e ser um arquivo de vídeo comum.',
+    errRequestFailed: 'Falha na solicitação.',
+    errTtsFailed: 'Falha ao gerar a voz.',
+    langAuto: 'Automático',
+    modelNoteTiny: 'mais rápido, menos preciso', modelTagTiny: 'rápido',
+    modelNoteBase: 'opção básica', modelTagBase: 'básico',
+    modelNoteSmall: 'equilíbrio recomendado', modelTagSmall: 'equilibrado',
+    modelNoteMedium: 'mais lento, mais preciso', modelTagMedium: 'preciso',
+    modelNoteLargeV2: 'o mais preciso', modelTagLargeV2: 'máx',
+    modelNoteLargeV3: 'mais novo, o mais preciso', modelTagLargeV3: 'máx',
+    voiceMale: 'M', voiceFemale: 'F', voiceCalm: 'calmo',
+    micDividerText: 'ou grave ao vivo', micBtn: 'Gravar com o microfone', micStop: 'Parar',
+    micRecording: 'Gravando…', micDone: 'Pronto', liveHint: 'Fale, seu texto aparece aqui…',
+    micDenied: 'Acesso ao microfone negado. Permita nas configurações do navegador.',
+    micUnsupported: 'A gravação ao vivo não funciona neste navegador. Use o Chrome.',
+  },
 };
 
 // Short names for the tool row, in the order of the buttons.
@@ -1712,8 +1858,9 @@ const NAV_NAMES = {
   de: ['In Text', 'Untertitel', 'Text in Stimme', 'Ton säubern', 'Ohne Pausen', 'Hochkant', 'Video in MP3', 'Video kleiner'],
   fr: ['En texte', 'Sous-titres', 'Texte en voix', 'Nettoyer le son', 'Sans pauses', 'Verticale', 'Vidéo en MP3', 'Alléger la vidéo'],
   es: ['A texto', 'Subtítulos', 'Texto a voz', 'Limpiar audio', 'Sin pausas', 'Vertical', 'Vídeo a MP3', 'Vídeo más ligero'],
+  pt: ['Em texto', 'Legendas', 'Texto em voz', 'Limpar áudio', 'Sem pausas', 'Vertical', 'Vídeo em MP3', 'Vídeo menor'],
 };
-const NAV_LABEL = {'bg': 'Инструменти', 'en': 'Tools', 'de': 'Tools', 'fr': 'Outils', 'es': 'Herramientas'};
+const NAV_LABEL = {'bg': 'Инструменти', 'en': 'Tools', 'de': 'Tools', 'fr': 'Outils', 'es': 'Herramientas', 'pt': 'Ferramentas'};
 
 const UI_LANG_KEY = 'et-ui-lang';
 function detectDefaultUiLang() {
@@ -1740,6 +1887,7 @@ const CLEAN_I18N = {
   de: { appBrand: "Ton säubern", appStep1: "Aufnahme wählen", appStep2: "Säubern", appStep3: "Anhören und sichern", appPick: "Aufnahme oder Video wählen", appRun: "Ton säubern", appNote: "Kostenlos: 3 Dateien pro Tag, ohne Anmeldung.", appFooter: "Ton säubern von EditorTools: weniger Rauschen, gleichmäßige Stimme.", appLimit: "Das kostenlose Tageslimit ist aufgebraucht. Versuch es morgen wieder." },
   fr: { appBrand: "Son propre", appStep1: "Choisis un audio", appStep2: "Nettoie", appStep3: "Écoute et télécharge", appPick: "Choisis un audio ou une vidéo", appRun: "Nettoyer le son", appNote: "Gratuit : 3 fichiers par jour, sans inscription.", appFooter: "Son propre par EditorTools : moins de bruit, une voix régulière.", appLimit: "La limite gratuite du jour est atteinte. Réessaie demain." },
   es: { appBrand: "Audio limpio", appStep1: "Elige un audio", appStep2: "Límpialo", appStep3: "Escucha y descarga", appPick: "Elige un audio o un vídeo", appRun: "Limpiar el audio", appNote: "Gratis: 3 archivos al día, sin registro.", appFooter: "Audio limpio de EditorTools: menos ruido y una voz uniforme.", appLimit: "Has usado el límite gratuito de hoy. Vuelve mañana." },
+  pt: { appBrand: "Áudio limpo", appStep1: "Escolha um áudio", appStep2: "Limpe", appStep3: "Ouça e baixe", appPick: "Escolha um áudio ou vídeo", appRun: "Limpar o áudio", appNote: "Grátis: 3 arquivos por dia, sem cadastro.", appFooter: "Áudio limpo do EditorTools: menos ruído e uma voz uniforme.", appLimit: "Você usou o limite grátis de hoje. Volte amanhã." },
 };
 const PAUSES_I18N = {
   bg: { appBrand: "Без паузи", appStep1: "Избери видео", appStep2: "Махни паузите", appStep3: "Виж и изтегли", appPick: "Избери видео или запис", appRun: "Махни паузите", appFooter: "„Без паузи“ от EditorTools: видео с говор без дългото мълчание." },
@@ -1747,6 +1895,7 @@ const PAUSES_I18N = {
   de: { appBrand: "Ohne Pausen", appStep1: "Video wählen", appStep2: "Pausen schneiden", appStep3: "Ansehen und sichern", appPick: "Video oder Aufnahme wählen", appRun: "Pausen schneiden", appFooter: "Ohne Pausen von EditorTools: Sprechvideos ohne lange Stille." },
   fr: { appBrand: "Sans pauses", appStep1: "Choisis une vidéo", appStep2: "Coupe les pauses", appStep3: "Regarde et télécharge", appPick: "Choisis une vidéo ou un audio", appRun: "Couper les pauses", appFooter: "Sans pauses par EditorTools : des vidéos parlées sans longs silences." },
   es: { appBrand: "Sin pausas", appStep1: "Elige un vídeo", appStep2: "Corta las pausas", appStep3: "Mira y descarga", appPick: "Elige un vídeo o un audio", appRun: "Cortar las pausas", appFooter: "Sin pausas de EditorTools: vídeos hablados sin silencios largos." },
+  pt: { appBrand: "Sem pausas", appStep1: "Escolha um vídeo", appStep2: "Corte as pausas", appStep3: "Veja e baixe", appPick: "Escolha um vídeo ou áudio", appRun: "Cortar as pausas", appFooter: "Sem pausas do EditorTools: vídeos falados sem silêncios longos." },
 };
 const VERTICAL_I18N = {
   bg: { appBrand: "Вертикално видео", appStep1: "Избери видео", appStep2: "Нагласи кадъра", appStep3: "Виж и изтегли", appPick: "Избери широко видео", appRun: "Направи го вертикално", appFooter: "„Вертикално видео“ от EditorTools: широко видео за Reels, TikTok и Shorts." },
@@ -1754,6 +1903,7 @@ const VERTICAL_I18N = {
   de: { appBrand: "Hochkant-Video", appStep1: "Video wählen", appStep2: "Bild einstellen", appStep3: "Ansehen und sichern", appPick: "Breites Video wählen", appRun: "Hochkant machen", appFooter: "Hochkant-Video von EditorTools: breite Videos für Reels, TikTok und Shorts." },
   fr: { appBrand: "Vidéo verticale", appStep1: "Choisis une vidéo", appStep2: "Règle le cadre", appStep3: "Regarde et télécharge", appPick: "Choisis une vidéo large", appRun: "La rendre verticale", appFooter: "Vidéo verticale par EditorTools : des vidéos larges pour Reels, TikTok et Shorts." },
   es: { appBrand: "Vídeo vertical", appStep1: "Elige un vídeo", appStep2: "Ajusta el encuadre", appStep3: "Mira y descarga", appPick: "Elige un vídeo horizontal", appRun: "Hacerlo vertical", appFooter: "Vídeo vertical de EditorTools: vídeos horizontales para Reels, TikTok y Shorts." },
+  pt: { appBrand: "Vídeo vertical", appStep1: "Escolha um vídeo", appStep2: "Ajuste o enquadramento", appStep3: "Veja e baixe", appPick: "Escolha um vídeo horizontal", appRun: "Deixar vertical", appFooter: "Vídeo vertical do EditorTools: vídeos horizontais para Reels, TikTok e Shorts." },
 };
 const TEXT_I18N = {
   bg: { appBrand: "Аудио в текст", appStep1: "Избери запис", appStep2: "Направи текст", appStep3: "Вземи текста", appPick: "Избери запис или видео", appRun: "Направи текст", appFooter: "„Аудио в текст“ от EditorTools: речта от запис или видео като текст.", appNote: "Безплатно: 3 записа на ден, без регистрация. Примерът не се брои.", textEmptyTitle: "Тук ще се появи текстът", textEmptySub: "Избери файл и натисни „Направи текст“. После можеш да го копираш или изтеглиш.", textSumNote: "1 на ден безплатно. Текстът се изпраща до Google Gemini." },
@@ -1761,6 +1911,7 @@ const TEXT_I18N = {
   de: { appBrand: "Audio in Text", appStep1: "Aufnahme wählen", appStep2: "Text erstellen", appStep3: "Text sichern", appPick: "Aufnahme oder Video wählen", appRun: "Text erstellen", appFooter: "Audio in Text von EditorTools: Sprache aus Aufnahmen und Videos als Text.", appNote: "Kostenlos: 3 Aufnahmen pro Tag, ohne Anmeldung. Das Beispiel zählt nicht.", textEmptyTitle: "Hier erscheint dein Text", textEmptySub: "Wähle eine Datei und tippe auf „Text erstellen“. Danach kannst du ihn kopieren oder herunterladen.", textSumNote: "1 pro Tag kostenlos. Der Text wird an Google Gemini gesendet." },
   fr: { appBrand: "Audio en texte", appStep1: "Choisis un audio", appStep2: "Crée le texte", appStep3: "Télécharge", appPick: "Choisis un audio ou une vidéo", appRun: "Créer le texte", appFooter: "Audio en texte par EditorTools : la parole d'un audio ou d'une vidéo en texte.", appNote: "Gratuit : 3 fichiers par jour, sans inscription. L'exemple ne compte pas.", textEmptyTitle: "Ton texte apparaîtra ici", textEmptySub: "Choisis un fichier et appuie sur « Créer le texte ». Ensuite, copie-le ou télécharge-le.", textSumNote: "1 par jour gratuit. Le texte est envoyé à Google Gemini." },
   es: { appBrand: "Audio a texto", appStep1: "Elige un audio", appStep2: "Crea el texto", appStep3: "Guárdalo", appPick: "Elige un audio o un vídeo", appRun: "Crear el texto", appFooter: "Audio a texto de EditorTools: la voz de un audio o un vídeo en texto.", appNote: "Gratis: 3 archivos al día, sin registro. El ejemplo no cuenta.", textEmptyTitle: "Aquí aparecerá tu texto", textEmptySub: "Elige un archivo y pulsa \"Crear el texto\". Después puedes copiarlo o descargarlo.", textSumNote: "1 al día gratis. El texto se envía a Google Gemini." },
+  pt: { appBrand: "Áudio em texto", appStep1: "Escolha um áudio", appStep2: "Crie o texto", appStep3: "Salve", appPick: "Escolha um áudio ou vídeo", appRun: "Criar o texto", appFooter: "Áudio em texto do EditorTools: a fala de um áudio ou vídeo em texto.", appNote: "Grátis: 3 arquivos por dia, sem cadastro. O exemplo não conta.", textEmptyTitle: "Seu texto vai aparecer aqui", textEmptySub: "Escolha um arquivo e toque em \"Criar o texto\". Depois copie ou baixe.", textSumNote: "1 por dia grátis. O texto é enviado ao Google Gemini." },
 };
 const APP_I18N = { pauses: PAUSES_I18N, vertical: VERTICAL_I18N, text: TEXT_I18N }[APP_MODE] || {};
 Object.keys(CLEAN_I18N).forEach(l => Object.assign(I18N[l], CLEAN_I18N[l], APP_I18N[l]));
@@ -1785,6 +1936,7 @@ const SEO_LINKS = {
   de: [['audio-in-text', 'Audio in Text'], ['untertitel-erstellen', 'Untertitel erstellen'], ['text-in-sprache', 'Text in Sprache'], ['untertitel-ins-video', 'Untertitel ins Video']],
   fr: [['transcription-audio-texte', 'Audio en texte'], ['sous-titres-video', 'Sous-titres vidéo'], ['synthese-vocale', 'Synthèse vocale'], ['incruster-sous-titres', 'Incruster des sous-titres']],
   es: [['audio-a-texto', 'Audio a texto'], ['subtitulos-de-video', 'Subtítulos de vídeo'], ['texto-a-voz', 'Texto a voz'], ['video-con-subtitulos', 'Vídeo con subtítulos']],
+  pt: [['transcrever-audio-em-texto', 'Áudio em texto'], ['legendas-para-video', 'Legendas para vídeo'], ['texto-para-fala', 'Texto para fala'], ['colocar-legenda-no-video', 'Colocar legenda no vídeo']],
 };
 function renderFooterLinks() {
   const box = document.getElementById('footer-links');
@@ -1948,7 +2100,7 @@ const LANGS = [
   { id: 'es', label: 'Español', flag: '🇪🇸' },
   { id: 'it', label: 'Italiano', flag: '🇮🇹' },
   { id: 'ru', label: 'Русский', flag: '🇷🇺' },
-  { id: 'pt', label: 'Português', flag: '🇵🇹' },
+  { id: 'pt', label: 'Português', flag: '🇧🇷' },
 ];
 
 let selectedModel = 'small';
@@ -2965,7 +3117,7 @@ const liveStatusText = document.getElementById('live-status-text');
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const LANG_BCP47 = {
   '': 'bg-BG', bg: 'bg-BG', en: 'en-US', de: 'de-DE', fr: 'fr-FR',
-  es: 'es-ES', it: 'it-IT', ru: 'ru-RU', pt: 'pt-PT',
+  es: 'es-ES', it: 'it-IT', ru: 'ru-RU', pt: 'pt-BR',
 };
 
 let recognition = null;
@@ -3214,6 +3366,10 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
           active: 'Pro está activo hasta el {d}.', manage: 'Gestionar suscripción', limitTitle: 'Límite diario alcanzado',
           limitText: 'Gratis tienes 3 transcripciones y 3 locuciones al día. Por 4,99 € al mes, EditorTools Pro te da cada día 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos, 20 resúmenes y 100 traducciones de subtítulos. Cancela cuando quieras.',
           later: 'Más tarde', welcome: '¡Bienvenido a Pro! Tu límite ahora es de 100 al día.', claimFail: 'Pago no confirmado. Escríbenos a support@editortools.online.' },
+    pt: { free: '3 transcrições e 3 locuções grátis por dia. Com Pro, todo dia: 100 transcrições, 100 locuções, 50 arquivos nas outras ferramentas, 20 vídeos com legendas, 20 resumos e 100 traduções de legendas.', buy: 'Assine o Pro por 4,99 €/mês',
+          active: 'O Pro está ativo até {d}.', manage: 'Gerenciar assinatura', limitTitle: 'Limite diário atingido',
+          limitText: 'Grátis você tem 3 transcrições e 3 locuções por dia. Por 4,99 € por mês, o EditorTools Pro dá todo dia 100 transcrições, 100 locuções, 50 arquivos nas outras ferramentas, 20 vídeos com legendas, 20 resumos e 100 traduções de legendas. Cancele quando quiser.',
+          later: 'Mais tarde', welcome: 'Bem-vindo ao Pro! Seu limite agora é de 100 por dia.', claimFail: 'Pagamento não confirmado. Escreva para support@editortools.online.' },
   };
   const L = () => S[(typeof currentUiLang !== 'undefined' && S[currentUiLang]) ? currentUiLang : 'bg'];
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -3383,6 +3539,9 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     es: { title: 'Límite diario alcanzado', text: 'Mañana tendrás de nuevo intentos gratis. La app EditorTools reúne todas las herramientas, y con EditorTools Pro el límite sube hasta 100 al día.',
           go: 'EditorTools en Google Play', later: 'Más tarde',
           rate: '¿Te ha servido? Una valoración en Google Play ayuda a que más gente nos encuentre.', rateGo: 'Valorar ⭐', rateNo: 'Ahora no' },
+    pt: { title: 'Limite diário atingido', text: 'Amanhã você tem novas tentativas grátis. O app EditorTools reúne todas as ferramentas, e com o EditorTools Pro o limite sobe para até 100 por dia.',
+          go: 'EditorTools no Google Play', later: 'Mais tarde',
+          rate: 'Ajudou você? Uma avaliação no Google Play ajuda mais pessoas a nos encontrar.', rateGo: 'Avaliar ⭐', rateNo: 'Agora não' },
   };
   const L = () => T[(typeof currentUiLang !== 'undefined' && T[currentUiLang]) ? currentUiLang : 'bg'];
   const PKG = { subs: 'online.editortools.subtitles', text: 'online.editortools.audiototext', clean: 'online.editortools.cleanaudio',

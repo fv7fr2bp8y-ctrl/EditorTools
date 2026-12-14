@@ -340,6 +340,7 @@ SAMPLE_TTS_TEXTS = {
     "Hallo! Das ist eine Beispielstimme von EditorTools. Lösche diesen Text, füge deinen eigenen ein und drücke den Knopf, um ihn zu hören.",
     "Bonjour ! Voici une voix d’exemple d’EditorTools. Efface ce texte, colle le tien et appuie sur le bouton pour l’écouter.",
     "¡Hola! Esta es una voz de ejemplo de EditorTools. Borra este texto, pega el tuyo y pulsa el botón para escucharlo.",
+    "Olá! Esta é uma voz de exemplo do EditorTools. Apague este texto, cole o seu e toque no botão para ouvir.",
 }
 
 

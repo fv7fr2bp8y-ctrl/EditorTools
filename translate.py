@@ -17,7 +17,7 @@ refund_quota = lambda request, kind: None
 log_event = lambda request, name, **kw: None
 
 MODEL = "gemini-3.5-flash-lite"
-LANGS = {"bg": "Bulgarian", "en": "English", "de": "German", "fr": "French", "es": "Spanish"}
+LANGS = {"bg": "Bulgarian", "en": "English", "de": "German", "fr": "French", "es": "Spanish", "pt": "Brazilian Portuguese"}
 MAX_CHARS = 200_000    # about 3 hours of speech (same number in index.html)
 MAX_LINES = 5000
 CHUNK = 120            # lines per Gemini call: short answers, fast and rarely cut
