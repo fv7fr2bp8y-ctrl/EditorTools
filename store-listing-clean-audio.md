@@ -20,6 +20,7 @@ AAB: `~/editortools-clean-build/CleanAudio-1.0.1.aab` (ключ и парола 
 
 Какво прави:
 • Намалява постоянен шум: вентилатор, климатик, бучене, съскане
+• Омекотява острите „с“ и „ш“
 • Вдига тихите места и докарва записа до нормална сила
 • По избор скъсява дългите паузи (резултатът е MP3)
 • При видео картината остава, сменя се звукът
@@ -47,6 +48,7 @@ How it works:
 
 What it does:
 • Reduces steady noise: fan, air conditioner, hum, hiss
+• Softens sharp "s" sounds
 • Lifts quiet parts and sets a normal volume
 • Can shorten long pauses (the result is an MP3)
 • With video, the picture stays and the sound is replaced
@@ -72,6 +74,7 @@ So geht's:
 
 Das macht die App:
 • Verringert gleichmäßiges Rauschen: Lüfter, Klimaanlage, Brummen, Zischen
+• Macht scharfe S-Laute weicher
 • Hebt leise Stellen an und stellt eine normale Lautstärke ein
 • Kürzt auf Wunsch lange Pausen (Ergebnis ist eine MP3)
 • Bei Videos bleibt das Bild, nur der Ton wird ersetzt
@@ -97,6 +100,7 @@ Comment ça marche :
 
 Ce que fait l'app :
 • Réduit le bruit constant : ventilateur, climatisation, ronflement, souffle
+• Adoucit les « s » trop sifflants
 • Remonte les passages faibles et règle un volume normal
 • Peut raccourcir les longues pauses (le résultat est un MP3)
 • Pour une vidéo, l'image reste et le son est remplacé
@@ -122,6 +126,7 @@ Cómo funciona:
 
 Qué hace:
 • Reduce el ruido constante: ventilador, aire acondicionado, zumbido, siseo
+• Suaviza las «s» demasiado fuertes
 • Sube las partes bajas y ajusta un volumen normal
 • Puede acortar las pausas largas (el resultado es un MP3)
 • En los vídeos la imagen se mantiene y se cambia el sonido
@@ -147,6 +152,7 @@ Como funciona:
 
 O que faz:
 • Reduz o ruído constante: ventilador, ar-condicionado, zumbido, chiado
+• Suaviza o "s" muito forte
 • Aumenta as partes baixas e deixa um volume normal
 • Pode encurtar as pausas longas (o resultado é um MP3)
 • Nos vídeos a imagem continua e só o som muda
@@ -166,3 +172,4 @@ Bom saber:
 14.12.2026: английското име сменено на „Remove Background Noise“, изпратено за проверка.
 14.12.2026: първото изпращане на името отхвърлено (поверителност без име на приложение/разработчик). Сайт v52 с нова privacy.html, изпратено отново.
 14.12.2026: името отхвърлено втори път (автоматична проверка, „App or developer details don’t match“). Готова е отделна страница за поверителност на английски, качена с v53 и адресът в Play е сменен. Изпратено за трети път.
+17.12.2026: в описанията е добавен ред за по-меките „с“ и „ш“. Само в този файл, в Google Play НЕ е изпратено. Изпраща се чак след като новият звук е на живо.
