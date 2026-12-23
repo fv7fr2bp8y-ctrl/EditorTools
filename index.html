@@ -457,6 +457,16 @@
   .app-banner-text strong { font-size: 14px; }
   .app-banner-text span { opacity: 0.75; }
   .app-banner .toolbar-btn { flex: none; text-decoration: none; }
+  .more-card { display: flex; align-items: center; gap: 12px; width: 100%; margin: 14px 0 0; padding: 12px 14px; border-radius: 14px;
+    background: var(--et-accent-soft); border: 1px solid var(--et-accent-border); text-align: left; }
+  .more-card[hidden] { display: none; }
+  .more-card img { border-radius: 10px; flex: none; }
+  .more-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; color: var(--et-body); }
+  .more-card-text strong { font-size: 14px; color: var(--et-ink); }
+  .more-card .toolbar-btn { flex: none; text-decoration: none; }
+  .more-card-x { flex: none; background: none; border: none; color: var(--et-muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }
+  #result-view > .more-card { width: auto; margin: 10px 16px 0; }
+  @media (max-width: 520px) { .more-card { flex-wrap: wrap; } .more-card .toolbar-btn { order: 3; flex: 1 1 100%; justify-content: center; } }
   .rate-bar p { margin: 0; font-size: 14px; line-height: 1.4; }
   .rate-bar-actions { display: flex; justify-content: flex-end; gap: 10px; }
   .pro-modal-box { max-width: 420px; width: 100%; border-radius: 16px; padding: 24px;
@@ -3295,7 +3305,7 @@ if ('serviceWorker' in navigator) {
 
 /* ---------- Privacy-friendly analytics ---------- */
 function track(event, extra, more) {
-  if (event === 'result') window.dispatchEvent(new Event('et-result'));
+  if (event === 'result') window.dispatchEvent(new CustomEvent('et-result', { detail: extra }));
   try {
     const fd = new FormData();
     fd.append('event', event);
@@ -3528,6 +3538,12 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     </div>
   </div>
 </div>
+<div class="more-card" id="more-card" hidden>
+  <img src="/icons/icon-192.png?v=2" width="40" height="40" alt="">
+  <div class="more-card-text"><strong id="more-card-title"></strong><span id="more-card-sub"></span></div>
+  <a class="toolbar-btn" id="more-card-go" target="_blank" rel="noopener"></a>
+  <button type="button" class="more-card-x" id="more-card-x">×</button>
+</div>
 <div class="rate-bar" id="rate-bar" role="dialog">
   <p id="rate-text"></p>
   <div class="rate-bar-actions">
@@ -3600,6 +3616,40 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     setTimeout(() => $('rate-bar').classList.add('show'), 1500);  // let them see the result first
     track('cta', 'rate_view:' + (APP_MODE || 'main'));
   });
+  // 4. Small apps: after the first good result, once, a card under it with the way to the EditorTools app and Pro.
+  //    Shown before people reach the daily limit, most never do. Pro limits per tool are in app.py QUOTA_LIMITS.
+  const M = {
+    bg: { title: 'Още инструменти в EditorTools', sub: 'Субтитри, текст, глас, чист звук и още в едно приложение. С Pro до {n} файла на ден.', go: 'Виж в Google Play', x: 'Затвори' },
+    en: { title: 'More tools in EditorTools', sub: 'Subtitles, text, voice, clean audio and more in one app. With Pro up to {n} files a day.', go: 'See on Google Play', x: 'Close' },
+    de: { title: 'Mehr Tools in EditorTools', sub: 'Untertitel, Text, Stimme, sauberer Ton und mehr in einer App. Mit Pro bis zu {n} Dateien am Tag.', go: 'Bei Google Play ansehen', x: 'Schließen' },
+    fr: { title: 'Plus d’outils dans EditorTools', sub: 'Sous-titres, texte, voix, son propre et plus dans une seule app. Avec Pro jusqu’à {n} fichiers par jour.', go: 'Voir sur Google Play', x: 'Fermer' },
+    es: { title: 'Más herramientas en EditorTools', sub: 'Subtítulos, texto, voz, audio limpio y más en una sola app. Con Pro hasta {n} archivos al día.', go: 'Ver en Google Play', x: 'Cerrar' },
+    pt: { title: 'Mais ferramentas no EditorTools', sub: 'Legendas, texto, voz, áudio limpo e mais em um só app. Com Pro até {n} arquivos por dia.', go: 'Ver no Google Play', x: 'Fechar' },
+  };
+  const PRO_PER_DAY = { subs: 20, text: 100, clean: 50, pauses: 50, vertical: 50 };
+  const moreSpot = { subs: 'burn-bar', text: 'tr-bar', clean: 'clean-note', pauses: 'clean-note', vertical: 'clean-note' };
+  function renderMore() {
+    const m = M[currentUiLang] || M.bg;
+    $('more-card-title').textContent = m.title;
+    $('more-card-sub').textContent = m.sub.replace('{n}', PRO_PER_DAY[APP_MODE]);
+    $('more-card-go').textContent = m.go;
+    $('more-card-x').setAttribute('aria-label', m.x);
+  }
+  if (moreSpot[APP_MODE] && !get('et-more-shown')) {
+    window.addEventListener('et-result', e => {
+      if (get('et-more-shown') || (APP_MODE === 'subs' && e.detail !== 'burn')) return;  // subs: the video is the result
+      set('et-more-shown', '1');
+      const card = $('more-card');
+      $(moreSpot[APP_MODE]).after(card);
+      renderMore();
+      window.addEventListener('et-i18n', renderMore);
+      $('more-card-go').href = playUrl(PKG[''], 'app-' + APP_MODE);
+      card.hidden = false;
+      track('cta', 'more_view:' + APP_MODE);
+    });
+    $('more-card-go').addEventListener('click', () => track('cta', 'more_go:' + APP_MODE));
+    $('more-card-x').addEventListener('click', () => { $('more-card').hidden = true; track('cta', 'more_no:' + APP_MODE); });
+  }
   // 3. Android phones on the website: a small bar with the app for the tool they are using.
   const B = { bg: ['Безплатно приложение за Android', 'Изтегли'], en: ['Free Android app', 'Install'],
               de: ['Kostenlose Android-App', 'Installieren'], fr: ['App Android gratuite', 'Installer'],
