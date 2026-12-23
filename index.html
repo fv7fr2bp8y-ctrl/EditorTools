@@ -3555,22 +3555,22 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
 /* ---------- Small apps: the way to Pro, and one request for a rating ---------- */
 (function () {
   const T = {
-    bg: { title: 'Дневният лимит е изчерпан', text: 'Утре пак имаш безплатни опити. В приложението EditorTools са всички инструменти на едно място, а с EditorTools Pro лимитът става до 100 на ден.',
+    bg: { title: 'Дневният лимит е изчерпан', text: 'Утре пак имаш безплатни опити. В приложението EditorTools са всички инструменти на едно място, а с EditorTools Pro лимитът става до {n} на ден.',
           go: 'Към EditorTools в Google Play', later: 'По-късно',
           rate: 'Помогна ли ти? Оценка в Google Play ни помага да ни намерят повече хора.', rateGo: 'Оцени ⭐', rateNo: 'Не сега' },
-    en: { title: 'Daily limit reached', text: 'You get free tries again tomorrow. The EditorTools app has all the tools in one place, and with EditorTools Pro the limit goes up to 100 a day.',
+    en: { title: 'Daily limit reached', text: 'You get free tries again tomorrow. The EditorTools app has all the tools in one place, and with EditorTools Pro the limit goes up to {n} a day.',
           go: 'Get EditorTools on Google Play', later: 'Later',
           rate: 'Did it help? A rating on Google Play helps more people find us.', rateGo: 'Rate ⭐', rateNo: 'Not now' },
-    de: { title: 'Tageslimit erreicht', text: 'Morgen hast du wieder kostenlose Versuche. In der App EditorTools sind alle Tools an einem Ort, und mit EditorTools Pro steigt das Limit auf bis zu 100 pro Tag.',
+    de: { title: 'Tageslimit erreicht', text: 'Morgen hast du wieder kostenlose Versuche. In der App EditorTools sind alle Tools an einem Ort, und mit EditorTools Pro steigt das Limit auf bis zu {n} pro Tag.',
           go: 'EditorTools bei Google Play', later: 'Später',
           rate: 'Hat es dir geholfen? Eine Bewertung bei Google Play hilft, dass mehr Leute uns finden.', rateGo: 'Bewerten ⭐', rateNo: 'Nicht jetzt' },
-    fr: { title: 'Limite du jour atteinte', text: 'Tu auras de nouveaux essais gratuits demain. L’app EditorTools réunit tous les outils, et avec EditorTools Pro la limite passe à 100 par jour.',
+    fr: { title: 'Limite du jour atteinte', text: 'Tu auras de nouveaux essais gratuits demain. L’app EditorTools réunit tous les outils, et avec EditorTools Pro la limite passe à {n} par jour.',
           go: 'EditorTools sur Google Play', later: 'Plus tard',
           rate: 'Ça t’a aidé ? Une note sur Google Play aide plus de gens à nous trouver.', rateGo: 'Noter ⭐', rateNo: 'Pas maintenant' },
-    es: { title: 'Límite diario alcanzado', text: 'Mañana tendrás de nuevo intentos gratis. La app EditorTools reúne todas las herramientas, y con EditorTools Pro el límite sube hasta 100 al día.',
+    es: { title: 'Límite diario alcanzado', text: 'Mañana tendrás de nuevo intentos gratis. La app EditorTools reúne todas las herramientas, y con EditorTools Pro el límite sube hasta {n} al día.',
           go: 'EditorTools en Google Play', later: 'Más tarde',
           rate: '¿Te ha servido? Una valoración en Google Play ayuda a que más gente nos encuentre.', rateGo: 'Valorar ⭐', rateNo: 'Ahora no' },
-    pt: { title: 'Limite diário atingido', text: 'Amanhã você tem novas tentativas grátis. O app EditorTools reúne todas as ferramentas, e com o EditorTools Pro o limite sobe para até 100 por dia.',
+    pt: { title: 'Limite diário atingido', text: 'Amanhã você tem novas tentativas grátis. O app EditorTools reúne todas as ferramentas, e com o EditorTools Pro o limite sobe para até {n} por dia.',
           go: 'EditorTools no Google Play', later: 'Mais tarde',
           rate: 'Ajudou você? Uma avaliação no Google Play ajuda mais pessoas a nos encontrar.', rateGo: 'Avaliar ⭐', rateNo: 'Agora não' },
   };
@@ -3583,12 +3583,14 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const inApp = document.documentElement.classList.contains('in-app');
+  // Pro daily limit per small app, the same as app.py QUOTA_LIMITS (subs: videos, text: transcriptions, others: conversions).
+  const PRO_PER_DAY = { subs: 20, text: 100, clean: 50, pauses: 50, vertical: 50 };
 
   // 1. A small app has no Pro of its own: at the limit show the way to the EditorTools app.
   window.addEventListener('et-limit-small-app', () => {
     const l = L();
     $('app-modal-title').textContent = l.title;
-    $('app-modal-text').textContent = l.text;
+    $('app-modal-text').textContent = l.text.replace('{n}', PRO_PER_DAY[APP_MODE] || 100);
     $('app-modal-close').textContent = l.later;
     $('app-modal-go').textContent = l.go;
     $('app-modal-go').href = playUrl(PKG[''], 'app-' + APP_MODE);
@@ -3626,7 +3628,6 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     es: { title: 'Más herramientas en EditorTools', sub: 'Subtítulos, texto, voz, audio limpio y más en una sola app. Con Pro hasta {n} archivos al día.', go: 'Ver en Google Play', x: 'Cerrar' },
     pt: { title: 'Mais ferramentas no EditorTools', sub: 'Legendas, texto, voz, áudio limpo e mais em um só app. Com Pro até {n} arquivos por dia.', go: 'Ver no Google Play', x: 'Fechar' },
   };
-  const PRO_PER_DAY = { subs: 20, text: 100, clean: 50, pauses: 50, vertical: 50 };
   const moreSpot = { subs: 'burn-bar', text: 'tr-bar', clean: 'clean-note', pauses: 'clean-note', vertical: 'clean-note' };
   function renderMore() {
     const m = M[currentUiLang] || M.bg;
