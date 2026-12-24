@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/consent.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EditorTools — Аудио и видео в текст</title>
+<title>EditorTools: Аудио и видео в текст</title>
 <meta name="description" content="Аудио и видео в текст на български и още 7 езика, SRT субтитри и озвучаване на текст с изкуствен интелект. Безплатно, без регистрация.">
 <link rel="canonical" href="https://www.editortools.online/">
 <meta property="og:type" content="website">
@@ -21,6 +21,7 @@
 <meta name="twitter:title" content="EditorTools: аудио и видео в текст">
 <meta name="twitter:description" content="Аудио и видео в текст на български, SRT и VTT субтитри и озвучаване на текст. Безплатно.">
 <meta name="twitter:image" content="https://www.editortools.online/icons/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.editortools.online/#org", "name": "New Age Studio", "url": "https://www.editortools.online/", "logo": "https://www.editortools.online/icons/icon-512.png", "email": "support@editortools.online"}, {"@type": "WebSite", "@id": "https://www.editortools.online/#website", "name": "EditorTools", "url": "https://www.editortools.online/", "inLanguage": ["bg", "en", "de", "fr", "es", "pt"], "publisher": {"@id": "https://www.editortools.online/#org"}}, {"@type": "WebApplication", "@id": "https://www.editortools.online/#app", "name": "EditorTools", "url": "https://www.editortools.online/", "image": "https://www.editortools.online/icons/og-image.png", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web, Android", "browserRequirements": "Requires JavaScript", "inLanguage": ["bg", "en", "de", "fr", "es", "pt"], "publisher": {"@id": "https://www.editortools.online/#org"}, "description": "Аудио и видео в текст на 8 езика, SRT и VTT субтитри, видео с вградени субтитри, озвучаване на текст, чист звук и рязане на паузи.", "featureList": ["Аудио и видео в текст", "SRT и VTT субтитри", "Видео с вградени субтитри", "Озвучаване на текст", "Чист звук", "Без паузи", "Вертикално видео"], "offers": [{"@type": "Offer", "name": "Безплатно", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "EditorTools Pro", "price": "4.99", "priceCurrency": "EUR", "category": "subscription"}], "sameAs": ["https://play.google.com/store/apps/details?id=editortools.online"]}]}</script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#5B4BE8">
 <link rel="icon" href="/icons/icon-192.png?v=2">
@@ -98,7 +99,7 @@
     box-shadow: 0 6px 18px -4px rgba(0,0,0,0.45);
   }
   .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .brand-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.15; }
+  .brand-text { display: flex; flex-direction: column; gap: 3px; line-height: 1.15; font-size: inherit; font-weight: inherit; color: inherit; }
   .brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
   .brand-title span { color: var(--et-accent); }
   .brand-sub { font-size: 12.5px; color: var(--et-muted); font-weight: 500; }
@@ -521,7 +522,7 @@
   }
   html.app-subs #tools-anchor, html.app-subs #free-tts-anchor,
   html.app-subs [data-sample], html.app-subs .mic-divider, html.app-subs #mic-btn,
-  html.app-subs .coffee-btn, html.in-app .coffee-btn, html.app-subs .dz-chip:nth-child(n+4), html.app-subs #pro-card, html.app-subs #read-all-btn, html.app-subs .play-badge, html.app-subs #footer-links { display: none !important; }
+  html.app-subs .coffee-btn, html.in-app .coffee-btn, html.app-subs .dz-chip:nth-child(n+4), html.app-subs #pro-card, html.app-subs #read-all-btn, html.app-subs .play-badge, html.app-subs #footer-links, html.app-subs #footer-langs { display: none !important; }
 
   /* "Субтитри за видео" app (/?app=subs): own colours, a simpler screen */
   .subs-steps, .subs-styles { display: none; }
@@ -560,7 +561,7 @@
      All use app-clean; app-pauses and app-vertical change the colours. */
   .clean-steps, #clean-note { display: none; }
   html.app-clean .app-card, html.app-clean #free-tts-anchor, html.app-clean .coffee-btn,
-  html.app-clean #pro-card, html.app-clean .play-badge, html.app-clean #footer-links, html.app-clean .free-tts-title,
+  html.app-clean #pro-card, html.app-clean .play-badge, html.app-clean #footer-links, html.app-clean #footer-langs, html.app-clean .free-tts-title,
   html.app-clean .tool-nav, html.app-subs .tool-nav, #tool-opt { display: none !important; }
   html.app-clean [data-et-theme="dark"] {
     --et-accent:#4FDDB0; --et-accent-2:#7DF2C6; --et-accent-ink:#B5F5DF;
@@ -611,7 +612,7 @@
 
   /* "Аудио в текст" app (/?app=text): the transcription card alone, light paper look with raspberry */
   html.app-text .tool-nav, html.app-text #tools-anchor, html.app-text #free-tts-anchor, html.app-text .coffee-btn,
-  html.app-text #pro-card, html.app-text .play-badge, html.app-text .more-apps, html.app-text #footer-links,
+  html.app-text #pro-card, html.app-text .play-badge, html.app-text .more-apps, html.app-text #footer-links, html.app-text #footer-langs,
   html.app-text .mic-divider, html.app-text #mic-btn, html.app-text #read-all-btn, html.app-text .seg-listen,
   html.app-text #burn-bar, html.app-text #sample-btn-right, html.app-text #word-toggle-row,
   html.app-text .field:has(#model-select) { display: none !important; }
@@ -654,10 +655,10 @@
       <div class="brand-mark">
         <img src="/icons/icon-192.png?v=2" alt="EditorTools" width="40" height="40">
       </div>
-      <div class="brand-text">
+      <h1 class="brand-text">
         <span class="brand-title">Editor<span>Tools</span></span>
         <span class="brand-sub" id="brand-sub">Аудио и видео в текст</span>
-      </div>
+      </h1>
     </div>
     <div class="topbar-actions">
       <select class="select-dd" id="ui-lang-select" style="width:auto; min-width:118px; padding:9px 30px 9px 13px;">
@@ -972,6 +973,7 @@
       </div>
     </div>
     <p class="footer-meta footer-links" id="footer-links"><a href="/bg/audio-v-tekst">Аудио в текст</a> · <a href="/bg/subtitri-ot-video">Субтитри от видео</a> · <a href="/bg/tekst-v-govor">Озвучаване на текст</a> · <a href="/bg/video-sas-subtitri">Видео със субтитри</a></p>
+    <p class="footer-meta footer-links" id="footer-langs"><a href="/en/audio-to-text" hreflang="en" lang="en">English</a> · <a href="/de/audio-in-text" hreflang="de" lang="de">Deutsch</a> · <a href="/fr/transcription-audio-texte" hreflang="fr" lang="fr">Français</a> · <a href="/es/audio-a-texto" hreflang="es" lang="es">Español</a> · <a href="/pt/transcrever-audio-em-texto" hreflang="pt" lang="pt">Português</a> · <a href="/bg/audio-v-tekst" hreflang="bg" lang="bg">Български</a></p>
     <p class="footer-meta" id="footer-studio"><span id="footer-studio-pre">Още от New Age Studio:</span> <a href="https://onira.llc/?utm_source=editortools&amp;utm_medium=footer" target="_blank" rel="noopener">ONIRA</a><span id="footer-studio-post">, аудио за любопитни</span></p>
     <p class="footer-meta">© 2026 EditorTools. <span id="footer-rights">Всички права запазени.</span> · <a href="mailto:support@editortools.online">support@editortools.online</a> · <a href="/privacy.html" id="footer-privacy">Поверителност</a> · <a href="#" id="footer-cookies" onclick="etConsentOpen();return false">Бисквитки</a></p>
   </footer>
@@ -1977,7 +1979,7 @@ function renderFooterLinks() {
 
 function applyI18n() {
   document.documentElement.lang = currentUiLang;
-  document.title = `EditorTools — ${t('brandSub')}`;
+  document.title = `EditorTools: ${t('brandSub')}`;
   document.getElementById('brand-sub').textContent = t('brandSub');
   document.getElementById('burn-title').textContent = t('burnTitle');
   if (window.etToolsReady) renderTools();

@@ -115,10 +115,8 @@ PAGES = {
         "audio": {
             "slug": "audio-v-tekst",
             "nav": "Аудио в текст",
-            "title": "Аудио в текст на български, безплатно онлайн | EditorTools",
-            "desc": ("Превърни аудио или видео запис в текст на български. Качваш файла, "
-                     "изкуственият интелект го транскрибира, а ти копираш или сваляш текста. "
-                     "3 файла на ден безплатно."),
+            "title": "Аудио в текст на български, безплатно | EditorTools",
+            "desc": "Превърни аудио или видео в текст на български. Качваш файла, изкуственият интелект го транскрибира, копираш или сваляш текста. 3 файла на ден безплатно.",
             "h1": "Аудио в текст на български",
             "lead": ("Качи запис на интервю, лекция, среща или гласово съобщение и получи текста "
                      "след минути. EditorTools разпознава българска реч и още 7 езика. Готовият "
@@ -158,10 +156,8 @@ PAGES = {
         "subs": {
             "slug": "subtitri-ot-video",
             "nav": "Субтитри от видео",
-            "title": "Субтитри от видео, SRT и VTT файл онлайн безплатно | EditorTools",
-            "desc": ("Направи субтитри от видео на български. Качваш видеото, получаваш текста с "
-                     "времена и сваляш готов SRT или VTT файл за YouTube, Premiere Pro или DaVinci Resolve. "
-                     "3 файла на ден безплатно."),
+            "title": "Субтитри от видео, SRT и VTT онлайн | EditorTools",
+            "desc": "Направи субтитри от видео на български и свали готов SRT или VTT файл за YouTube, Premiere Pro или DaVinci Resolve. 3 файла на ден безплатно.",
             "h1": "Субтитри от видео: готов SRT или VTT файл",
             "lead": ("Качи видео и EditorTools ще разпознае речта, ще я раздели на кратки реплики "
                      "с начален и краен час и ще ти даде SRT или VTT файл. Качваш го в YouTube или го "
@@ -207,9 +203,8 @@ PAGES = {
             "slug": "tekst-v-govor",
             "nav": "Озвучаване на текст",
             "anchor": "#free-tts-anchor",
-            "title": "Озвучаване на текст на български онлайн, безплатно | EditorTools",
-            "desc": ("Озвучи текст на български онлайн: постави текста, чуй го на глас и го свали като "
-                     "WAV файл. 10 гласа с изкуствен интелект, без регистрация, 3 озвучавания на ден безплатно."),
+            "title": "Озвучаване на текст на български онлайн | EditorTools",
+            "desc": "Постави текст, чуй го на глас и го свали като WAV. 10 гласа с изкуствен интелект, до 5000 знака, без регистрация, 3 пъти на ден безплатно.",
             "h1": "Озвучаване на текст на български",
             "lead": ("Озвучи текст на български за секунди, онлайн и без програма. "
                      "Постави текст, избери глас и натисни „Прочети текста“. EditorTools озвучава "
@@ -249,6 +244,8 @@ PAGES = {
                 ("Мога ли да сваля аудиото като файл?",
                  "Да. След като чуеш текста, натисни „Изтегли аудио (WAV)“. WAV файлът се "
                  "отваря във всяка програма за монтаж и на телефона."),
+                ("Колко дълъг може да е текстът?",
+                 "До 5000 знака наведнъж, около две-три страници. По-дълъг текст раздели на части и ги озвучи една след друга."),
                 ("Къде отива текстът ми?",
                  "Текстът се изпраща към Google Gemini, за да се генерира гласът. Пазим резултата "
                  "за кратко в паметта на сървъра, за да не го генерираме два пъти. Не искаме "
@@ -258,10 +255,8 @@ PAGES = {
         "burn": {
             "slug": "video-sas-subtitri",
             "nav": "Видео със субтитри",
-            "title": "Видео със субтитри: вгради субтитри във видео онлайн | EditorTools",
-            "desc": ("Вгради субтитри във видео онлайн: качваш видеото, речта се разпознава и сваляш MP4 "
-                     "със субтитрите в картината. Класически или едри за Reels и TikTok. "
-                     "1 видео на ден безплатно."),
+            "title": "Вграждане на субтитри във видео онлайн | EditorTools",
+            "desc": "Качваш видеото, речта се разпознава и сваляш MP4 със субтитрите в картината. Класически или едри за Reels и TikTok. 1 видео на ден безплатно.",
             "h1": "Видео със субтитри, вградени в картината",
             "lead": ("Качи видео и EditorTools ще разпознае речта, ще направи субтитрите и ще ги вгради "
                      "в самата картина. Сваляш готов MP4 файл и го качваш направо в Instagram, TikTok, "
@@ -309,9 +304,8 @@ PAGES = {
         "audio": {
             "slug": "audio-to-text",
             "nav": "Audio to text",
-            "title": "Audio to Text Converter, Free Online Transcription | EditorTools",
-            "desc": ("Convert audio or video to text online for free. Upload a file, AI transcribes it, "
-                     "and you copy or download the text. English and 7 more languages, 3 files a day free."),
+            "title": "Audio to Text Converter, Free Online | EditorTools",
+            "desc": "Convert audio or video to text online for free. Upload a file, AI transcribes it, then copy or download the text. 8 languages, 3 files a day free.",
             "h1": "Convert audio to text, free online",
             "lead": ("Upload a recording of an interview, lecture, meeting or voice message and get the "
                      "text in minutes. EditorTools recognizes English, German, French, Spanish, Italian, "
@@ -355,10 +349,8 @@ PAGES = {
         "subs": {
             "slug": "subtitles-from-video",
             "nav": "Subtitles from video",
-            "title": "Generate Subtitles from Video, Free SRT and VTT Online | EditorTools",
-            "desc": ("Generate subtitles from a video online. Upload the video, get the text with timings "
-                     "and download a ready SRT or VTT file for YouTube, Premiere Pro or DaVinci Resolve. "
-                     "3 files a day free."),
+            "title": "Subtitles from Video, Free SRT and VTT | EditorTools",
+            "desc": "Generate subtitles from a video and download a ready SRT or VTT file for YouTube, Premiere Pro or DaVinci Resolve. No sign-up, 3 files a day free.",
             "h1": "Generate subtitles from video: SRT or VTT file",
             "lead": ("Upload a video and EditorTools recognizes the speech, splits it into short lines with "
                      "start and end times and gives you an SRT or VTT file. Upload it to YouTube or drop it "
@@ -403,9 +395,8 @@ PAGES = {
             "slug": "text-to-speech",
             "nav": "Text to speech",
             "anchor": "#free-tts-anchor",
-            "title": "Text to Speech Online, Free with Natural AI Voices | EditorTools",
-            "desc": ("Turn text into speech online: paste your text, hear it read aloud and download it as a "
-                     "WAV file. 10 AI voices, no sign-up, 3 voiceovers a day free."),
+            "title": "Text to Speech Online, Free AI Voices | EditorTools",
+            "desc": "Paste text, hear it read aloud and download it as a WAV file. 10 natural AI voices, up to 5,000 characters, no sign-up, 3 voiceovers a day free.",
             "h1": "Text to speech, free online",
             "lead": ("Turn text into natural speech in seconds, online and with nothing to install. Paste "
                      "your text, pick a voice and press “Read text”. EditorTools reads it with AI voices "
@@ -445,6 +436,8 @@ PAGES = {
                 ("Can I download the audio as a file?",
                  "Yes. After you hear the text, press “Download audio (WAV)”. The WAV file opens in any "
                  "editing app and on your phone."),
+                ("How long can the text be?",
+                 "Up to 5,000 characters at a time, about two to three pages. Split a longer text into parts and turn them into speech one after another."),
                 ("Where does my text go?",
                  "The text is sent to Google Gemini to generate the voice. We keep the result in the "
                  "server’s memory for a short time so we don’t generate it twice. No sign-up, and there "
@@ -454,10 +447,8 @@ PAGES = {
         "burn": {
             "slug": "add-subtitles-to-video",
             "nav": "Add subtitles to video",
-            "title": "Add Subtitles to Video Online, Burned-in Captions for Reels and TikTok | EditorTools",
-            "desc": ("Add subtitles to a video online: upload it, the speech is recognized and you download an "
-                     "MP4 with the subtitles burned in. Classic or big captions for Reels and TikTok. "
-                     "1 video a day free."),
+            "title": "Add Subtitles to Video Online, Free | EditorTools",
+            "desc": "Upload a video, the speech is recognized and you download an MP4 with subtitles burned in. Classic or big captions for Reels and TikTok. 1 video a day free.",
             "h1": "Add subtitles to video, burned into the picture",
             "lead": ("Upload a video and EditorTools recognizes the speech, creates the subtitles and burns "
                      "them into the picture. You download a ready MP4 and post it straight to Instagram, "
@@ -504,10 +495,8 @@ PAGES = {
         "audio": {
             "slug": "audio-in-text",
             "nav": "Audio in Text",
-            "title": "Audio in Text umwandeln: Audio und Sprachdateien kostenlos online transkribieren | EditorTools",
-            "desc": ("Audio, Sprachdatei oder Video online in Text umwandeln: Datei hochladen, die KI "
-                     "transkribiert sie, du kopierst den Text oder lädst ihn herunter. Auch Sprachnachrichten "
-                     "als OGG oder OPUS. 3 Dateien pro Tag kostenlos, ohne Anmeldung."),
+            "title": "Audio in Text umwandeln, kostenlos | EditorTools",
+            "desc": "Audio, Sprachdatei oder Video online in Text umwandeln: hochladen, die KI transkribiert, Text kopieren oder laden. 3 Dateien pro Tag kostenlos.",
             "h1": "Audio in Text umwandeln, kostenlos",
             "lead": ("Lade die Aufnahme eines Interviews, einer Vorlesung, eines Meetings oder einer "
                      "Sprachnachricht hoch und erhalte den Text in wenigen Minuten. So wandelst du jede Sprachdatei "
@@ -558,10 +547,8 @@ PAGES = {
         "subs": {
             "slug": "untertitel-erstellen",
             "nav": "Untertitel erstellen",
-            "title": "Untertitel aus Video erstellen, SRT und VTT kostenlos online | EditorTools",
-            "desc": ("Untertitel für ein Video automatisch erstellen: Video hochladen, Text mit Zeitangaben "
-                     "erhalten und eine fertige SRT- oder VTT-Datei für YouTube, Premiere Pro oder "
-                     "DaVinci Resolve herunterladen. 3 Dateien pro Tag kostenlos."),
+            "title": "Untertitel erstellen, SRT und VTT kostenlos | EditorTools",
+            "desc": "Untertitel aus einem Video automatisch erstellen und als SRT oder VTT für YouTube, Premiere Pro oder DaVinci Resolve laden. 3 Dateien pro Tag kostenlos.",
             "h1": "Untertitel aus Video erstellen: SRT- oder VTT-Datei",
             "lead": ("Lade ein Video hoch: EditorTools erkennt die Sprache, teilt sie in kurze Zeilen mit "
                      "Start- und Endzeit und gibt dir eine SRT- oder VTT-Datei. Lade sie bei YouTube hoch "
@@ -610,9 +597,8 @@ PAGES = {
             "slug": "text-in-sprache",
             "nav": "Text in Sprache",
             "anchor": "#free-tts-anchor",
-            "title": "Text in Sprache umwandeln, kostenlos online vorlesen lassen | EditorTools",
-            "desc": ("Text online in Sprache umwandeln: Text einfügen, vorlesen lassen und als WAV-Datei "
-                     "herunterladen. 10 KI-Stimmen, ohne Anmeldung, 3 Sprachausgaben pro Tag kostenlos."),
+            "title": "Text vorlesen lassen, Text in Sprache umwandeln | EditorTools",
+            "desc": "Text einfügen, vorlesen lassen und als WAV herunterladen. 10 natürliche KI-Stimmen, bis 5000 Zeichen, ohne Anmeldung, 3-mal pro Tag kostenlos.",
             "h1": "Text vorlesen lassen: Text in Sprache umwandeln, kostenlos",
             "lead": ("Lass dir Text in Sekunden mit natürlicher Stimme vorlesen, online und ohne Installation. "
                      "Füge den Text ein, wähle eine Stimme und tippe auf „Text vorlesen“. EditorTools liest "
@@ -651,6 +637,8 @@ PAGES = {
                 ("Kann ich das Audio als Datei herunterladen?",
                  "Ja. Nachdem du den Text gehört hast, tippe auf „Audio herunterladen (WAV)“. Die WAV-Datei "
                  "öffnet sich in jedem Schnittprogramm und am Handy."),
+                ("Wie lang darf der Text sein?",
+                 "Bis zu 5000 Zeichen auf einmal, etwa zwei bis drei Seiten. Einen längeren Text teilst du in Abschnitte und lässt sie nacheinander vorlesen."),
                 ("Wohin geht mein Text?",
                  "Der Text wird an Google Gemini geschickt, um die Stimme zu erzeugen. Wir behalten das "
                  "Ergebnis kurz im Speicher des Servers, damit wir es nicht zweimal erzeugen. Keine Anmeldung "
@@ -660,10 +648,8 @@ PAGES = {
         "burn": {
             "slug": "untertitel-ins-video",
             "nav": "Untertitel ins Video",
-            "title": "Untertitel ins Video einfügen, online für Reels und TikTok | EditorTools",
-            "desc": ("Untertitel online ins Video einbrennen: Video hochladen, die Sprache wird erkannt und du "
-                     "lädst ein MP4 mit Untertiteln im Bild herunter. Klassisch oder groß für Reels und TikTok. "
-                     "1 Video pro Tag kostenlos."),
+            "title": "Untertitel ins Video einbrennen, online | EditorTools",
+            "desc": "Video hochladen, die Sprache wird erkannt und du lädst ein MP4 mit Untertiteln im Bild herunter. Klassisch oder groß für Reels. 1 Video pro Tag kostenlos.",
             "h1": "Untertitel ins Video einfügen, fest im Bild",
             "lead": ("Lade ein Video hoch: EditorTools erkennt die Sprache, erstellt die Untertitel und brennt "
                      "sie ins Bild ein. Du lädst ein fertiges MP4 herunter und postest es direkt auf Instagram, "
@@ -713,9 +699,7 @@ PAGES = {
             "slug": "transcription-audio-texte",
             "nav": "Audio en texte",
             "title": "Transcription audio en texte gratuite en ligne | EditorTools",
-            "desc": ("Transforme un fichier audio ou vidéo en texte en ligne, gratuitement. Tu importes le "
-                     "fichier, l’IA le transcrit, tu copies ou télécharges le texte. Français et 7 autres "
-                     "langues, 3 fichiers par jour gratuits."),
+            "desc": "Transforme un audio ou une vidéo en texte en ligne : importe le fichier, l’IA le transcrit, copie ou télécharge le texte. 3 fichiers par jour gratuits.",
             "h1": "Transcription audio en texte, gratuite",
             "lead": ("Importe l’enregistrement d’une interview, d’un cours, d’une réunion ou d’un message vocal "
                      "et récupère le texte en quelques minutes. EditorTools reconnaît le français, l’anglais, "
@@ -759,10 +743,8 @@ PAGES = {
         "subs": {
             "slug": "sous-titres-video",
             "nav": "Sous-titres vidéo",
-            "title": "Générer des sous-titres pour une vidéo, SRT et VTT gratuits | EditorTools",
-            "desc": ("Génère automatiquement les sous-titres d’une vidéo en ligne. Importe la vidéo, récupère "
-                     "le texte minuté et télécharge un fichier SRT ou VTT prêt pour YouTube, Premiere Pro ou "
-                     "DaVinci Resolve. 3 fichiers par jour gratuits."),
+            "title": "Sous-titres vidéo automatiques, SRT et VTT | EditorTools",
+            "desc": "Génère les sous-titres d’une vidéo et télécharge un fichier SRT ou VTT prêt pour YouTube, Premiere Pro ou DaVinci Resolve. 3 fichiers par jour gratuits.",
             "h1": "Générer des sous-titres pour une vidéo : fichier SRT ou VTT",
             "lead": ("Importe une vidéo : EditorTools reconnaît la parole, la découpe en courtes répliques avec "
                      "heure de début et de fin et te donne un fichier SRT ou VTT. Tu l’envoies sur YouTube ou tu "
@@ -810,9 +792,8 @@ PAGES = {
             "slug": "synthese-vocale",
             "nav": "Synthèse vocale",
             "anchor": "#free-tts-anchor",
-            "title": "Synthèse vocale gratuite en ligne, texte en voix naturelle | EditorTools",
-            "desc": ("Synthèse vocale en ligne : colle ton texte, écoute-le à voix haute et télécharge-le en "
-                     "fichier WAV. 10 voix IA, sans inscription, 3 lectures par jour gratuites."),
+            "title": "Synthèse vocale en ligne gratuite | EditorTools",
+            "desc": "Colle ton texte, écoute-le à voix haute et télécharge-le en WAV. 10 voix IA naturelles, jusqu’à 5000 caractères, sans inscription, 3 fois par jour.",
             "h1": "Synthèse vocale gratuite en ligne : ton texte lu à voix haute",
             "lead": ("Transforme un texte en voix naturelle en quelques secondes, en ligne et sans rien "
                      "installer. Colle ton texte, choisis une voix et appuie sur « Lire le texte ». EditorTools "
@@ -851,6 +832,8 @@ PAGES = {
                 ("Puis-je télécharger l’audio ?",
                  "Oui. Après avoir écouté le texte, appuie sur « Télécharger l’audio (WAV) ». Le fichier WAV "
                  "s’ouvre dans tous les logiciels de montage et sur le téléphone."),
+                ("Quelle longueur de texte ?",
+                 "Jusqu’à 5000 caractères à la fois, environ deux à trois pages. Pour un texte plus long, découpe-le en parties et fais-les lire l’une après l’autre."),
                 ("Où va mon texte ?",
                  "Le texte est envoyé à Google Gemini pour générer la voix. Nous gardons le résultat peu de "
                  "temps dans la mémoire du serveur pour ne pas le générer deux fois. Pas d’inscription, et "
@@ -860,10 +843,8 @@ PAGES = {
         "burn": {
             "slug": "incruster-sous-titres",
             "nav": "Incruster des sous-titres",
-            "title": "Incruster des sous-titres dans une vidéo en ligne, pour Reels et TikTok | EditorTools",
-            "desc": ("Incruste des sous-titres dans une vidéo en ligne : importe-la, la parole est reconnue et "
-                     "tu télécharges un MP4 avec les sous-titres dans l’image. Classiques ou grands pour Reels "
-                     "et TikTok. 1 vidéo par jour gratuite."),
+            "title": "Incruster des sous-titres dans une vidéo | EditorTools",
+            "desc": "Importe une vidéo, la parole est reconnue et tu télécharges un MP4 avec les sous-titres dans l’image. Pour Reels et TikTok. 1 vidéo par jour gratuite.",
             "h1": "Incruster des sous-titres dans une vidéo",
             "lead": ("Importe une vidéo : EditorTools reconnaît la parole, crée les sous-titres et les incruste "
                      "dans l’image. Tu télécharges un MP4 prêt à publier sur Instagram, TikTok, YouTube ou "
@@ -914,8 +895,7 @@ PAGES = {
             "slug": "audio-a-texto",
             "nav": "Audio a texto",
             "title": "Convertir audio a texto gratis online | EditorTools",
-            "desc": ("Convierte audio o vídeo a texto online y gratis. Subes el archivo, la IA lo transcribe y "
-                     "copias o descargas el texto. Español y 7 idiomas más, 3 archivos al día gratis."),
+            "desc": "Convierte audio o vídeo a texto online y gratis. Subes el archivo, la IA lo transcribe y copias o descargas el texto. 3 archivos al día gratis.",
             "h1": "Convertir audio a texto gratis",
             "lead": ("Sube la grabación de una entrevista, una clase, una reunión o un mensaje de voz y recibe "
                      "el texto en minutos. EditorTools reconoce español, inglés, alemán, francés, italiano, "
@@ -958,10 +938,8 @@ PAGES = {
         "subs": {
             "slug": "subtitulos-de-video",
             "nav": "Subtítulos de vídeo",
-            "title": "Generar subtítulos de un vídeo, SRT y VTT gratis online | EditorTools",
-            "desc": ("Genera subtítulos automáticos de un vídeo online. Sube el vídeo, recibe el texto con "
-                     "tiempos y descarga un archivo SRT o VTT listo para YouTube, Premiere Pro o DaVinci "
-                     "Resolve. 3 archivos al día gratis."),
+            "title": "Subtítulos de vídeo automáticos, SRT y VTT | EditorTools",
+            "desc": "Genera subtítulos de un vídeo y descarga un archivo SRT o VTT listo para YouTube, Premiere Pro o DaVinci Resolve. Sin registro, 3 archivos al día gratis.",
             "h1": "Generar subtítulos de un vídeo: archivo SRT o VTT",
             "lead": ("Sube un vídeo y EditorTools reconoce la voz, la divide en frases cortas con hora de inicio "
                      "y de fin y te da un archivo SRT o VTT. Lo subes a YouTube o lo arrastras a tu programa de "
@@ -1007,9 +985,8 @@ PAGES = {
             "slug": "texto-a-voz",
             "nav": "Texto a voz",
             "anchor": "#free-tts-anchor",
-            "title": "Texto a voz gratis: convertir texto en audio online | EditorTools",
-            "desc": ("Texto a voz gratis: convierte texto en audio online. Pega el texto, escúchalo en voz alta "
-                     "y descárgalo como archivo WAV. 10 voces de IA, sin registro, 3 locuciones al día gratis."),
+            "title": "Texto a voz gratis: convertir texto en audio | EditorTools",
+            "desc": "Convierte texto en audio gratis: pega el texto, escúchalo y descárgalo en WAV. 10 voces de IA naturales, hasta 5000 caracteres, sin registro, 3 al día.",
             "h1": "Texto a voz gratis: convierte texto en audio",
             "lead": ("Convierte un texto en voz natural en segundos, online y sin instalar nada. Pega el texto, "
                      "elige una voz y pulsa «Leer el texto». EditorTools lo lee con voces de IA de Google "
@@ -1048,6 +1025,8 @@ PAGES = {
                 ("¿Puedo descargar el audio?",
                  "Sí. Después de escuchar el texto, pulsa «Descargar audio (WAV)». El archivo WAV se abre en "
                  "cualquier programa de edición y en el móvil."),
+                ("¿Cuánto texto puedo convertir?",
+                 "Hasta 5000 caracteres de una vez, unas dos o tres páginas. Si el texto es más largo, divídelo en partes y conviértelas una tras otra."),
                 ("¿Adónde va mi texto?",
                  "El texto se envía a Google Gemini para generar la voz. Guardamos el resultado poco tiempo en "
                  "la memoria del servidor para no generarlo dos veces. Sin registro y sin una cuenta que guarde "
@@ -1057,9 +1036,8 @@ PAGES = {
         "burn": {
             "slug": "video-con-subtitulos",
             "nav": "Vídeo con subtítulos",
-            "title": "Poner subtítulos a un vídeo online, para Reels y TikTok | EditorTools",
-            "desc": ("Pon subtítulos a un vídeo online: lo subes, se reconoce la voz y descargas un MP4 con los "
-                     "subtítulos incrustados. Clásicos o grandes para Reels y TikTok. 1 vídeo al día gratis."),
+            "title": "Poner subtítulos a un vídeo online | EditorTools",
+            "desc": "Sube un vídeo, se reconoce la voz y descargas un MP4 con los subtítulos incrustados. Clásicos o grandes para Reels y TikTok. 1 vídeo al día gratis.",
             "h1": "Poner subtítulos a un vídeo, incrustados en la imagen",
             "lead": ("Sube un vídeo y EditorTools reconoce la voz, crea los subtítulos y los incrusta en la "
                      "imagen. Descargas un MP4 listo y lo publicas directamente en Instagram, TikTok, YouTube "
@@ -1108,8 +1086,7 @@ PAGES = {
             "slug": "transcrever-audio-em-texto",
             "nav": "Áudio em texto",
             "title": "Transcrever áudio em texto grátis online | EditorTools",
-            "desc": ("Transcreva áudio ou vídeo em texto online e grátis. Envie o arquivo, a IA transcreve e "
-                     "você copia ou baixa o texto. Português e mais 7 idiomas, 3 arquivos por dia grátis."),
+            "desc": "Transcreva áudio ou vídeo em texto online e grátis. Envie o arquivo, a IA transcreve e você copia ou baixa o texto. 3 arquivos por dia grátis.",
             "h1": "Transcrever áudio em texto grátis",
             "lead": ("Envie a gravação de uma entrevista, aula, reunião ou mensagem de voz e receba o texto em "
                      "minutos. O EditorTools reconhece português, inglês, espanhol, alemão, francês, italiano, "
@@ -1152,10 +1129,8 @@ PAGES = {
         "subs": {
             "slug": "legendas-para-video",
             "nav": "Legendas para vídeo",
-            "title": "Gerar legendas automáticas para vídeo, SRT e VTT grátis | EditorTools",
-            "desc": ("Gere legendas automáticas de um vídeo online. Envie o vídeo, receba o texto com os tempos "
-                     "e baixe um arquivo SRT ou VTT pronto para YouTube, Premiere Pro ou DaVinci Resolve. "
-                     "3 arquivos por dia grátis."),
+            "title": "Legendas automáticas para vídeo, SRT e VTT | EditorTools",
+            "desc": "Gere legendas de um vídeo e baixe um arquivo SRT ou VTT pronto para YouTube, Premiere Pro ou DaVinci Resolve. Sem cadastro, 3 arquivos por dia grátis.",
             "h1": "Legendas automáticas para vídeo: arquivo SRT ou VTT",
             "lead": ("Envie um vídeo e o EditorTools reconhece a fala, divide em frases curtas com hora de início "
                      "e de fim e entrega um arquivo SRT ou VTT. Você sobe no YouTube ou arrasta para o seu "
@@ -1201,9 +1176,8 @@ PAGES = {
             "slug": "texto-para-fala",
             "nav": "Texto para fala",
             "anchor": "#free-tts-anchor",
-            "title": "Texto para fala grátis: converter texto em áudio online | EditorTools",
-            "desc": ("Texto para fala grátis: converta texto em áudio online. Cole o texto, ouça em voz alta e "
-                     "baixe como arquivo WAV. 10 vozes de IA, sem cadastro, 3 locuções por dia grátis."),
+            "title": "Texto para fala grátis, texto em áudio | EditorTools",
+            "desc": "Converta texto em áudio grátis: cole o texto, ouça em voz alta e baixe em WAV. 10 vozes de IA naturais, até 5000 caracteres, sem cadastro, 3 por dia.",
             "h1": "Texto para fala grátis: converta texto em áudio",
             "lead": ("Transforme um texto em voz natural em segundos, online e sem instalar nada. Cole o texto, "
                      "escolha uma voz e toque em \"Ler o texto\". O EditorTools lê com vozes de IA do Google "
@@ -1241,6 +1215,8 @@ PAGES = {
                 ("Posso baixar o áudio?",
                  "Sim. Depois de ouvir o texto, toque em \"Baixar áudio (WAV)\". O arquivo WAV abre em qualquer "
                  "programa de edição e no celular."),
+                ("Qual o tamanho máximo do texto?",
+                 "Até 5000 caracteres por vez, cerca de duas a três páginas. Se o texto for maior, divida em partes e converta uma depois da outra."),
                 ("Para onde vai o meu texto?",
                  "O texto é enviado ao Google Gemini para gerar a voz. Guardamos o resultado por pouco tempo na "
                  "memória do servidor para não gerar duas vezes. Sem cadastro e sem conta que guarde seus textos."),
@@ -1249,9 +1225,8 @@ PAGES = {
         "burn": {
             "slug": "colocar-legenda-no-video",
             "nav": "Colocar legenda no vídeo",
-            "title": "Colocar legenda no vídeo online, para Reels e TikTok | EditorTools",
-            "desc": ("Coloque legenda no vídeo online: você envia, a fala é reconhecida e você baixa um MP4 com "
-                     "as legendas gravadas na imagem. Clássicas ou grandes para Reels e TikTok. 1 vídeo por dia grátis."),
+            "title": "Colocar legenda no vídeo online | EditorTools",
+            "desc": "Envie o vídeo, a fala é reconhecida e você baixa um MP4 com as legendas na imagem. Clássicas ou grandes para Reels e TikTok. 1 vídeo por dia grátis.",
             "h1": "Colocar legenda no vídeo, gravada na imagem",
             "lead": ("Envie um vídeo e o EditorTools reconhece a fala, cria as legendas e grava na imagem. Você "
                      "baixa um MP4 pronto e publica direto no Instagram, TikTok, YouTube ou Facebook, sem programa "
@@ -1299,9 +1274,8 @@ PAGES = {
 WA = {
 "bg": {
  "slug": "glasovo-saobshtenie-v-tekst", "nav": "Гласово съобщение в текст",
- "title": "Гласово съобщение от WhatsApp или Viber в текст, безплатно | EditorTools",
- "desc": ("Превърни гласово съобщение от WhatsApp, Viber или Telegram в текст. Запазваш аудиото, качваш го "
-          "и прочиташ какво е казано. 3 файла на ден безплатно, без регистрация."),
+ "title": "Гласово съобщение от WhatsApp в текст | EditorTools",
+ "desc": "Превърни гласово съобщение от WhatsApp, Viber или Telegram в текст: качваш аудиото и четеш какво е казано. 3 файла на ден безплатно.",
  "h1": "Гласово съобщение в текст",
  "lead": ("Не можеш да слушаш дълго гласово съобщение в момента? Запази го от WhatsApp, Viber или Telegram, "
           "качи го тук и след секунди го прочиташ като текст. Работи с OPUS, OGG, M4A, MP3 и други формати."),
@@ -1369,9 +1343,8 @@ WA = {
 },
 "de": {
  "slug": "sprachnachricht-in-text", "nav": "Sprachnachricht in Text",
- "title": "WhatsApp-Sprachnachricht in Text umwandeln, kostenlos | EditorTools",
- "desc": ("Wandle eine Sprachnachricht aus WhatsApp, Telegram oder Signal in Text um. Audio speichern, hochladen "
-          "und lesen, was gesagt wurde. 3 Dateien pro Tag kostenlos, ohne Anmeldung."),
+ "title": "WhatsApp-Sprachnachricht in Text | EditorTools",
+ "desc": "Sprachnachricht aus WhatsApp, Telegram oder Signal in Text umwandeln: Audio hochladen und lesen, was gesagt wurde. 3 Dateien pro Tag kostenlos.",
  "h1": "Sprachnachricht in Text umwandeln",
  "lead": ("Du kannst eine lange Sprachnachricht gerade nicht anhören? Speichere sie aus WhatsApp, Telegram oder "
           "Signal, lade sie hier hoch und lies sie in Sekunden als Text. Funktioniert mit OPUS, OGG, M4A, MP3 und mehr."),
@@ -1404,9 +1377,8 @@ WA = {
 },
 "fr": {
  "slug": "message-vocal-en-texte", "nav": "Message vocal en texte",
- "title": "Message vocal WhatsApp en texte, gratuit en ligne | EditorTools",
- "desc": ("Transforme un message vocal WhatsApp, Telegram ou Signal en texte. Enregistre l’audio, importe-le et lis "
-          "ce qui a été dit. 3 fichiers par jour gratuits, sans inscription."),
+ "title": "Message vocal WhatsApp en texte, gratuit | EditorTools",
+ "desc": "Transforme un message vocal WhatsApp, Telegram ou Signal en texte : importe l’audio et lis ce qui a été dit. 3 fichiers par jour gratuits.",
  "h1": "Message vocal en texte",
  "lead": ("Tu ne peux pas écouter un long message vocal maintenant ? Enregistre-le depuis WhatsApp, Telegram ou "
           "Signal, importe-le ici et lis-le en texte en quelques secondes. Fonctionne avec OPUS, OGG, M4A, MP3 et d’autres formats."),
