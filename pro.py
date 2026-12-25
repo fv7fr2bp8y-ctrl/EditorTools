@@ -19,9 +19,12 @@ STRIPE_KEY = os.environ.get("STRIPE_SECRET_KEY", "").strip()
 PRICE_ID = os.environ.get("PRO_PRICE_ID", "").strip()
 SITE = os.environ.get("SITE_URL", "https://www.editortools.online").rstrip("/")
 RECHECK_SECONDS = 3600
+# Play apps that sell EditorTools Pro; each has its own product with this id. Rows without a package
+# (older ones) belong to the main app.
 PLAY_PACKAGE = "editortools.online"
+PLAY_PACKAGES = (PLAY_PACKAGE, "online.editortools.subtitles", "online.editortools.verticalvideo")
 PLAY_PRODUCT = "editortools_pro_monthly"
-PLAY_API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PLAY_PACKAGE}"
+_PLAY_API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"
 PLAY_ACTIVE = {"SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"}
 _META_TOKEN = ("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"
                "?scopes=https://www.googleapis.com/auth/androidpublisher")
@@ -41,7 +44,9 @@ def init(data_dir: Path) -> Path:
     with sqlite3.connect(DB) as db:
         db.execute("""CREATE TABLE IF NOT EXISTS pro (
             token TEXT PRIMARY KEY, email TEXT, customer TEXT, subscription TEXT UNIQUE,
-            status TEXT, period_end INTEGER, checked_at INTEGER, created_at INTEGER)""")
+            status TEXT, period_end INTEGER, checked_at INTEGER, created_at INTEGER, package TEXT)""")
+        if "package" not in [c[1] for c in db.execute("PRAGMA table_info(pro)")]:
+            db.execute("ALTER TABLE pro ADD COLUMN package TEXT")  # pro.db from before the small apps sold Pro
     return DB
 
 
@@ -71,9 +76,12 @@ def _google_auth() -> dict:
     return {"Authorization": f"Bearer {_gtoken['value']}"}
 
 
-def _verify_play(purchase_token: str) -> tuple[str, int] | None:
+def _verify_play(purchase_token: str, package: str = PLAY_PACKAGE) -> tuple[str, int] | None:
     """Look up a Google Play subscription; acknowledge it if needed. None = not ours / invalid."""
-    r = requests.get(f"{PLAY_API}/purchases/subscriptionsv2/tokens/{purchase_token}",
+    if package not in PLAY_PACKAGES:
+        return None
+    api = _PLAY_API + package
+    r = requests.get(f"{api}/purchases/subscriptionsv2/tokens/{purchase_token}",
                      headers=_google_auth(), timeout=20)
     if r.status_code in (400, 404, 410):
         return None
@@ -92,7 +100,7 @@ def _verify_play(purchase_token: str) -> tuple[str, int] | None:
     state = p.get("subscriptionState", "")
     active = state in PLAY_ACTIVE or (state == "SUBSCRIPTION_STATE_CANCELED" and end > time.time())
     if active and p.get("acknowledgementState") != "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED":
-        requests.post(f"{PLAY_API}/purchases/subscriptions/{PLAY_PRODUCT}/tokens/{purchase_token}:acknowledge",
+        requests.post(f"{api}/purchases/subscriptions/{PLAY_PRODUCT}/tokens/{purchase_token}:acknowledge",
                       headers=_google_auth(), json={}, timeout=20)
     return ("active" if active else "canceled"), end
 
@@ -114,7 +122,7 @@ def is_pro(token: str | None) -> bool:
     if now - (row["checked_at"] or 0) > RECHECK_SECONDS:
         try:
             if row["subscription"].startswith("play:"):
-                res = _verify_play(row["customer"])
+                res = _verify_play(row["customer"], row["package"] or PLAY_PACKAGE)
                 status, end = res if res else ("canceled", 0)
             else:
                 status, end = _sub_state(_stripe("GET", f"subscriptions/{row['subscription']}"))
@@ -173,9 +181,12 @@ async def status(request: Request):
     token = request.headers.get("x-pro-token", "")
     active = is_pro(token)
     row = _row(token) if token else None
+    play = bool(row) and row["subscription"].startswith("play:")
     return {"active": active,
             "email": row["email"] if row else "",
-            "period_end": row["period_end"] if row else 0}
+            "period_end": row["period_end"] if row else 0,
+            # Which Play app sold it, so "Manage" opens the right subscription; "" = Stripe.
+            "package": (row["package"] or PLAY_PACKAGE) if play else ""}
 
 
 @router.post("/portal")
@@ -193,9 +204,12 @@ async def play_claim(request: Request):
     """Inside the Android app: turn a Google Play purchase into a Pro token (idempotent)."""
     body = await request.json()
     purchase_token = str(body.get("purchaseToken", ""))[:600]
+    package = str(body.get("package") or PLAY_PACKAGE)
     if not purchase_token:
         raise HTTPException(400, "Няма покупка.")
-    res = _verify_play(purchase_token)
+    if package not in PLAY_PACKAGES:
+        raise HTTPException(400, "Непознато приложение.")
+    res = _verify_play(purchase_token, package)
     if not res:
         raise HTTPException(402, "Покупката не е потвърдена от Google Play.")
     status, end = res
@@ -204,11 +218,11 @@ async def play_claim(request: Request):
     with _lock, sqlite3.connect(DB) as db:
         row = db.execute("SELECT token FROM pro WHERE subscription=?", (sub_id,)).fetchone()
         token = row[0] if row else secrets.token_urlsafe(24)
-        db.execute("""INSERT INTO pro (token,email,customer,subscription,status,period_end,checked_at,created_at)
-                      VALUES (?,?,?,?,?,?,?,?)
+        db.execute("""INSERT INTO pro (token,email,customer,subscription,status,period_end,checked_at,created_at,package)
+                      VALUES (?,?,?,?,?,?,?,?,?)
                       ON CONFLICT(subscription) DO UPDATE SET status=excluded.status,
-                      period_end=excluded.period_end, checked_at=excluded.checked_at""",
-                   (token, "", purchase_token, sub_id, status, end, now, now))
+                      period_end=excluded.period_end, checked_at=excluded.checked_at, package=excluded.package""",
+                   (token, "", purchase_token, sub_id, status, end, now, now, package))
     if not row and status in ACTIVE:
-        on_event(request, "pro_paid", extra="play")
+        on_event(request, "pro_paid", extra="play" if package == PLAY_PACKAGE else "play:" + package)
     return {"token": token, "active": status in ACTIVE, "period_end": end}

@@ -464,7 +464,7 @@
   .more-card img { border-radius: 10px; flex: none; }
   .more-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; color: var(--et-body); }
   .more-card-text strong { font-size: 14px; color: var(--et-ink); }
-  .more-card .toolbar-btn { flex: none; text-decoration: none; }
+  .more-card .toolbar-btn, #app-modal-go { flex: none; text-decoration: none; }
   .more-card-x { flex: none; background: none; border: none; color: var(--et-muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }
   #result-view > .more-card { width: auto; margin: 10px 16px 0; }
   @media (max-width: 520px) { .more-card { flex-wrap: wrap; } .more-card .toolbar-btn { order: 3; flex: 1 1 100%; justify-content: center; } }
@@ -3376,34 +3376,34 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     bg: { free: '3 безплатни транскрипции и 3 озвучавания на ден. С Pro на ден: 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри, 20 резюмета и 100 превода на субтитри.', buy: 'Вземи Pro за 4,99 €/месец',
           active: 'Pro е активен до {d}.', manage: 'Управлявай абонамента', limitTitle: 'Дневният лимит е изчерпан',
           limitText: 'Безплатно са 3 транскрипции и 3 озвучавания на ден. За 4,99 € на месец EditorTools Pro дава на ден 100 транскрипции, 100 озвучавания, 50 файла с другите инструменти, 20 видеа със субтитри, 20 резюмета и 100 превода на субтитри. Отказваш се по всяко време.',
-          later: 'По-късно', welcome: 'Добре дошъл в Pro! Лимитът вече е 100 на ден.', claimFail: 'Плащането не е потвърдено. Пиши ни на support@editortools.online.' },
+          later: 'По-късно', hi: 'Добре дошъл в Pro!', welcome: 'Добре дошъл в Pro! Лимитът вече е 100 на ден.', claimFail: 'Плащането не е потвърдено. Пиши ни на support@editortools.online.' },
     en: { free: '3 free transcriptions and 3 voiceovers a day. With Pro, every day: 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles, 20 summaries and 100 subtitle translations.', buy: 'Get Pro for €4.99/month',
           active: 'Pro is active until {d}.', manage: 'Manage subscription', limitTitle: 'Daily limit reached',
           limitText: 'You get 3 transcriptions and 3 voiceovers a day for free. For €4.99 a month EditorTools Pro gives you 100 transcriptions, 100 voiceovers, 50 files in the other tools, 20 videos with subtitles, 20 summaries and 100 subtitle translations a day. Cancel anytime.',
-          later: 'Later', welcome: 'Welcome to Pro! Your limit is now 100 a day.', claimFail: 'Payment not confirmed. Write to support@editortools.online.' },
+          later: 'Later', hi: 'Welcome to Pro!', welcome: 'Welcome to Pro! Your limit is now 100 a day.', claimFail: 'Payment not confirmed. Write to support@editortools.online.' },
     de: { free: '3 kostenlose Transkriptionen und 3 Sprachausgaben pro Tag. Mit Pro pro Tag: 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln, 20 Zusammenfassungen und 100 Untertitel-Übersetzungen.', buy: 'Pro für 4,99 €/Monat',
           active: 'Pro ist aktiv bis {d}.', manage: 'Abo verwalten', limitTitle: 'Tageslimit erreicht',
           limitText: 'Kostenlos sind 3 Transkriptionen und 3 Sprachausgaben pro Tag. Für 4,99 € im Monat bekommst du mit EditorTools Pro pro Tag 100 Transkriptionen, 100 Sprachausgaben, 50 Dateien in den anderen Tools, 20 Videos mit Untertiteln, 20 Zusammenfassungen und 100 Untertitel-Übersetzungen. Jederzeit kündbar.',
-          later: 'Später', welcome: 'Willkommen bei Pro! Dein Limit liegt jetzt bei 100 pro Tag.', claimFail: 'Zahlung nicht bestätigt. Schreib an support@editortools.online.' },
+          later: 'Später', hi: 'Willkommen bei Pro!', welcome: 'Willkommen bei Pro! Dein Limit liegt jetzt bei 100 pro Tag.', claimFail: 'Zahlung nicht bestätigt. Schreib an support@editortools.online.' },
     fr: { free: '3 transcriptions et 3 voix gratuites par jour. Avec Pro, chaque jour : 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées, 20 résumés et 100 traductions de sous-titres.', buy: 'Passer à Pro pour 4,99 €/mois',
           active: 'Pro est actif jusqu’au {d}.', manage: 'Gérer l’abonnement', limitTitle: 'Limite quotidienne atteinte',
           limitText: 'Gratuitement : 3 transcriptions et 3 voix par jour. Pour 4,99 € par mois, EditorTools Pro vous donne chaque jour 100 transcriptions, 100 voix, 50 fichiers dans les autres outils, 20 vidéos sous-titrées, 20 résumés et 100 traductions de sous-titres. Résiliable à tout moment.',
-          later: 'Plus tard', welcome: 'Bienvenue dans Pro ! Votre limite est maintenant de 100 par jour.', claimFail: 'Paiement non confirmé. Écrivez à support@editortools.online.' },
+          later: 'Plus tard', hi: 'Bienvenue dans Pro !', welcome: 'Bienvenue dans Pro ! Votre limite est maintenant de 100 par jour.', claimFail: 'Paiement non confirmé. Écrivez à support@editortools.online.' },
     es: { free: '3 transcripciones y 3 locuciones gratis al día. Con Pro, cada día: 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos, 20 resúmenes y 100 traducciones de subtítulos.', buy: 'Hazte Pro por 4,99 €/mes',
           active: 'Pro está activo hasta el {d}.', manage: 'Gestionar suscripción', limitTitle: 'Límite diario alcanzado',
           limitText: 'Gratis tienes 3 transcripciones y 3 locuciones al día. Por 4,99 € al mes, EditorTools Pro te da cada día 100 transcripciones, 100 locuciones, 50 archivos en las demás herramientas, 20 vídeos con subtítulos, 20 resúmenes y 100 traducciones de subtítulos. Cancela cuando quieras.',
-          later: 'Más tarde', welcome: '¡Bienvenido a Pro! Tu límite ahora es de 100 al día.', claimFail: 'Pago no confirmado. Escríbenos a support@editortools.online.' },
+          later: 'Más tarde', hi: '¡Bienvenido a Pro!', welcome: '¡Bienvenido a Pro! Tu límite ahora es de 100 al día.', claimFail: 'Pago no confirmado. Escríbenos a support@editortools.online.' },
     pt: { free: '3 transcrições e 3 locuções grátis por dia. Com Pro, todo dia: 100 transcrições, 100 locuções, 50 arquivos nas outras ferramentas, 20 vídeos com legendas, 20 resumos e 100 traduções de legendas.', buy: 'Assine o Pro por 4,99 €/mês',
           active: 'O Pro está ativo até {d}.', manage: 'Gerenciar assinatura', limitTitle: 'Limite diário atingido',
           limitText: 'Grátis você tem 3 transcrições e 3 locuções por dia. Por 4,99 € por mês, o EditorTools Pro dá todo dia 100 transcrições, 100 locuções, 50 arquivos nas outras ferramentas, 20 vídeos com legendas, 20 resumos e 100 traduções de legendas. Cancele quando quiser.',
-          later: 'Mais tarde', welcome: 'Bem-vindo ao Pro! Seu limite agora é de 100 por dia.', claimFail: 'Pagamento não confirmado. Escreva para support@editortools.online.' },
+          later: 'Mais tarde', hi: 'Bem-vindo ao Pro!', welcome: 'Bem-vindo ao Pro! Seu limite agora é de 100 por dia.', claimFail: 'Pagamento não confirmado. Escreva para support@editortools.online.' },
   };
   const L = () => S[(typeof currentUiLang !== 'undefined' && S[currentUiLang]) ? currentUiLang : 'bg'];
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   // Inside the Google Play app (TWA) web payments are not allowed: hide Pro there.
   try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('et-in-app', '1'); } catch (e) {}
-  const inApp = TOOL_APP || TEXT_APP || (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
+  const inApp = TOOL_APP || TEXT_APP || SUBS_APP || (() => { try { return sessionStorage.getItem('et-in-app') === '1'; } catch (e) { return false; } })();
   if (inApp) document.documentElement.classList.add('in-app');
 
   let state = { active: false, period_end: 0 };
@@ -3419,8 +3419,9 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
       init.headers.set('X-Pro-Token', token());
     }
     const res = await origFetch(input, init);
-    if (metered && res.status === 429 && (!inApp || play.price) && !state.active) openModal();
-    else if (metered && res.status === 429 && APP_MODE && inApp && !play.price && !state.active) window.dispatchEvent(new Event('et-limit-small-app'));
+    // Small apps show their own limit window (Pro on the spot when Google Play gives a price, else the main app).
+    if (metered && res.status === 429 && !state.active && APP_MODE && inApp) window.dispatchEvent(new Event('et-limit-small-app'));
+    else if (metered && res.status === 429 && (!inApp || play.price) && !state.active) openModal();
     return res;
   };
 
@@ -3458,22 +3459,26 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
 
   // ----- Google Play Billing (Digital Goods API) inside the Android app -----
   const PLAY_SERVICE = 'https://play.google.com/billing';
-  const PLAY_SKU = 'editortools_pro_monthly';
+  const PLAY_SKU = 'editortools_pro_monthly';  // the same id in every app that sells Pro
+  // Apps with Play Billing; pro.py PLAY_PACKAGES must list the same ones.
+  const PLAY_PKG = { '': 'editortools.online', subs: 'online.editortools.subtitles', vertical: 'online.editortools.verticalvideo' };
   const play = { svc: null, price: '' };
   async function playInit() {
-    if (!inApp || !('getDigitalGoodsService' in window)) return;
+    if (!inApp || !(APP_MODE in PLAY_PKG) || !('getDigitalGoodsService' in window)) return;
     play.svc = await window.getDigitalGoodsService(PLAY_SERVICE).catch(() => null);
     if (!play.svc) return;
     const d = (await play.svc.getDetails([PLAY_SKU]).catch(() => []))[0];
     if (d) play.price = new Intl.NumberFormat(undefined, { style: 'currency', currency: d.price.currency }).format(Number(d.price.value));
-    // Restore an existing Play subscription (new phone, cleared data).
-    if (!token()) {
+    // Restore an existing Play subscription of this app (new phone, cleared data, or an old token
+    // from another of our apps that has run out: they all share this site's storage on the phone).
+    if (!state.active) {
       const owned = (await play.svc.listPurchases().catch(() => [])).find(p => p.itemId === PLAY_SKU);
-      if (owned) await playClaim(owned.purchaseToken).catch(() => {});
+      if (owned && await playClaim(owned.purchaseToken).then(() => true, () => false)) await refresh();
     }
+    render();
   }
   async function playClaim(purchaseToken) {
-    const r = await origFetch('/pro/play/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ purchaseToken }) });
+    const r = await origFetch('/pro/play/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ purchaseToken, package: PLAY_PKG[APP_MODE] }) });
     const j = await r.json().catch(() => ({}));
     if (!j.token) throw new Error(j.detail || 'claim failed');
     store.set(PRO_KEY, j.token);
@@ -3486,7 +3491,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     try {
       await playClaim(resp.details.purchaseToken || resp.details.token);
       await resp.complete('success');
-      closeModal(); alert(L().welcome); refresh();
+      closeModal(); window.dispatchEvent(new Event('et-pro-bought')); alert(APP_MODE ? L().hi : L().welcome); refresh();
     } catch (e) { await resp.complete('fail'); alert(L().claimFail); }
   }
 
@@ -3497,7 +3502,9 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     if (j.url) location.href = j.url; else alert(j.detail || 'Error');
   }
   async function manage() {
-    if (inApp) { location.href = 'https://play.google.com/store/account/subscriptions?sku=' + PLAY_SKU + '&package=editortools.online'; return; }
+    // A Play subscription is managed in the app that sold it (the token may come from another of our apps).
+    if (state.package) { location.href = 'https://play.google.com/store/account/subscriptions?sku=' + PLAY_SKU + '&package=' + state.package; return; }
+    if (inApp) { location.href = 'https://play.google.com/store/account/subscriptions'; return; }
     const r = await origFetch('/pro/portal', { method: 'POST', headers: { 'X-Pro-Token': token() } });
     const j = await r.json().catch(() => ({}));
     if (j.url) location.href = j.url; else alert(j.detail || 'Error');
@@ -3527,7 +3534,9 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   if (langSel) langSel.addEventListener('change', () => setTimeout(render, 0));
 
   window.addEventListener('et-tried', render);
-  claimFromUrl().then(playInit).then(refresh);
+  // For the small apps' limit window and card (next script).
+  window.etPro = { price: () => play.price, active: () => state.active, buy };
+  claimFromUrl().then(refresh).then(playInit);
 })();
 </script>
 <div class="pro-modal" id="app-modal" role="dialog" aria-modal="true">
@@ -3577,6 +3586,43 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
           rate: 'Ajudou você? Uma avaliação no Google Play ajuda mais pessoas a nos encontrar.', rateGo: 'Avaliar ⭐', rateNo: 'Agora não' },
   };
   const L = () => T[(typeof currentUiLang !== 'undefined' && T[currentUiLang]) ? currentUiLang : 'bg'];
+  // Apps that sell Pro themselves (Google Play Billing): only what Pro gives in that app, see app.py QUOTA_LIMITS.
+  // {p} = the price Google Play returns for that country.
+  const P = {
+    bg: { buy: 'Вземи Pro за {p} на месец', go: 'Вземи Pro',
+          subs: ['Утре пак имаш безплатни опити. С EditorTools Pro за {p} на месец получаваш всеки ден 100 транскрипции и 20 видеа със субтитри. Отказваш се по всяко време.',
+                 '100 транскрипции и 20 видеа със субтитри на ден за {p} на месец.'],
+          vertical: ['Утре пак имаш безплатни опити. С EditorTools Pro за {p} на месец правиш до 50 вертикални видеа на ден. Отказваш се по всяко време.',
+                     'До 50 вертикални видеа на ден за {p} на месец.'] },
+    en: { buy: 'Get Pro for {p}/month', go: 'Get Pro',
+          subs: ['You get free tries again tomorrow. With EditorTools Pro for {p} a month you get 100 transcriptions and 20 videos with subtitles every day. Cancel anytime.',
+                 '100 transcriptions and 20 videos with subtitles a day for {p} a month.'],
+          vertical: ['You get free tries again tomorrow. With EditorTools Pro for {p} a month you can make up to 50 vertical videos a day. Cancel anytime.',
+                     'Up to 50 vertical videos a day for {p} a month.'] },
+    de: { buy: 'Pro für {p}/Monat', go: 'Pro holen',
+          subs: ['Morgen hast du wieder kostenlose Versuche. Mit EditorTools Pro für {p} im Monat bekommst du jeden Tag 100 Transkriptionen und 20 Videos mit Untertiteln. Jederzeit kündbar.',
+                 '100 Transkriptionen und 20 Videos mit Untertiteln am Tag für {p} im Monat.'],
+          vertical: ['Morgen hast du wieder kostenlose Versuche. Mit EditorTools Pro für {p} im Monat machst du bis zu 50 Hochformat-Videos am Tag. Jederzeit kündbar.',
+                     'Bis zu 50 Hochformat-Videos am Tag für {p} im Monat.'] },
+    fr: { buy: 'Passer à Pro pour {p}/mois', go: 'Passer à Pro',
+          subs: ['Tu auras de nouveaux essais gratuits demain. Avec EditorTools Pro à {p} par mois, tu as chaque jour 100 transcriptions et 20 vidéos sous-titrées. Résiliable à tout moment.',
+                 '100 transcriptions et 20 vidéos sous-titrées par jour pour {p} par mois.'],
+          vertical: ['Tu auras de nouveaux essais gratuits demain. Avec EditorTools Pro à {p} par mois, tu fais jusqu’à 50 vidéos verticales par jour. Résiliable à tout moment.',
+                     'Jusqu’à 50 vidéos verticales par jour pour {p} par mois.'] },
+    es: { buy: 'Hazte Pro por {p}/mes', go: 'Hazte Pro',
+          subs: ['Mañana tendrás de nuevo intentos gratis. Con EditorTools Pro por {p} al mes tienes cada día 100 transcripciones y 20 vídeos con subtítulos. Cancela cuando quieras.',
+                 '100 transcripciones y 20 vídeos con subtítulos al día por {p} al mes.'],
+          vertical: ['Mañana tendrás de nuevo intentos gratis. Con EditorTools Pro por {p} al mes haces hasta 50 vídeos verticales al día. Cancela cuando quieras.',
+                     'Hasta 50 vídeos verticales al día por {p} al mes.'] },
+    pt: { buy: 'Assine o Pro por {p}/mês', go: 'Assinar o Pro',
+          subs: ['Amanhã você tem novas tentativas grátis. Com o EditorTools Pro por {p} por mês você tem todo dia 100 transcrições e 20 vídeos com legendas. Cancele quando quiser.',
+                 '100 transcrições e 20 vídeos com legendas por dia por {p} por mês.'],
+          vertical: ['Amanhã você tem novas tentativas grátis. Com o EditorTools Pro por {p} por mês você faz até 50 vídeos verticais por dia. Cancele quando quiser.',
+                     'Até 50 vídeos verticais por dia por {p} por mês.'] },
+  };
+  const PL = () => P[(typeof currentUiLang !== 'undefined' && P[currentUiLang]) ? currentUiLang : 'bg'];
+  // Pro sold right here: only when Google Play gave a price (app with billing, product active).
+  const proHere = () => !!(window.etPro && window.etPro.price() && P.bg[APP_MODE]);
   const PKG = { subs: 'online.editortools.subtitles', text: 'online.editortools.audiototext', clean: 'online.editortools.cleanaudio',
                 pauses: 'online.editortools.nopauses', vertical: 'online.editortools.verticalvideo', '': 'editortools.online' };
   const playUrl = (pkg, from) => 'https://play.google.com/store/apps/details?id=' + pkg +
@@ -3588,21 +3634,33 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
   // Pro daily limit per small app, the same as app.py QUOTA_LIMITS (subs: videos, text: transcriptions, others: conversions).
   const PRO_PER_DAY = { subs: 20, text: 100, clean: 50, pauses: 50, vertical: 50 };
 
-  // 1. A small app has no Pro of its own: at the limit show the way to the EditorTools app.
+  // 1. At the limit: Pro right here when this app sells it, else the way to the EditorTools app.
+  let limitPro = false;
   window.addEventListener('et-limit-small-app', () => {
-    const l = L();
+    const l = L(), go = $('app-modal-go');
+    limitPro = proHere();
     $('app-modal-title').textContent = l.title;
-    $('app-modal-text').textContent = l.text.replace('{n}', PRO_PER_DAY[APP_MODE] || 100);
     $('app-modal-close').textContent = l.later;
-    $('app-modal-go').textContent = l.go;
-    $('app-modal-go').href = playUrl(PKG[''], 'app-' + APP_MODE);
+    if (limitPro) {
+      const p = PL(), price = window.etPro.price();
+      $('app-modal-text').textContent = p[APP_MODE][0].replace('{p}', price);
+      go.textContent = p.buy.replace('{p}', price);
+      go.href = '#'; go.removeAttribute('target');
+    } else {
+      $('app-modal-text').textContent = l.text.replace('{n}', PRO_PER_DAY[APP_MODE] || 100);
+      go.textContent = l.go;
+      go.href = playUrl(PKG[''], 'app-' + APP_MODE); go.target = '_blank';
+    }
     $('app-modal').classList.add('show');
-    track('cta', 'limit_view:' + APP_MODE);
+    track('cta', (limitPro ? 'limit_pro_view:' : 'limit_view:') + APP_MODE);
   });
   const closeApp = () => $('app-modal').classList.remove('show');
   $('app-modal-close').addEventListener('click', closeApp);
   $('app-modal').addEventListener('click', e => { if (e.target.id === 'app-modal') closeApp(); });
-  $('app-modal-go').addEventListener('click', () => { track('cta', 'limit_go:' + APP_MODE); closeApp(); });
+  $('app-modal-go').addEventListener('click', e => {
+    track('cta', (limitPro ? 'limit_pro_go:' : 'limit_go:') + APP_MODE); closeApp();
+    if (limitPro) { e.preventDefault(); window.etPro.buy(); }
+  });
 
   // 2. In the Play apps: after the second good result ask once for a rating.
   const pkg = PKG[APP_MODE] || PKG[''];
@@ -3630,28 +3688,44 @@ if (new URLSearchParams(location.search).get('demo') === '1') {
     es: { title: 'Más herramientas en EditorTools', sub: 'Subtítulos, texto, voz, audio limpio y más en una sola app. Con Pro hasta {n} archivos al día.', go: 'Ver en Google Play', x: 'Cerrar' },
     pt: { title: 'Mais ferramentas no EditorTools', sub: 'Legendas, texto, voz, áudio limpo e mais em um só app. Com Pro até {n} arquivos por dia.', go: 'Ver no Google Play', x: 'Fechar' },
   };
+  //    In an app that sells Pro itself the card offers Pro right here instead.
   const moreSpot = { subs: 'burn-bar', text: 'tr-bar', clean: 'clean-note', pauses: 'clean-note', vertical: 'clean-note' };
+  let morePro = false;
   function renderMore() {
-    const m = M[currentUiLang] || M.bg;
+    const m = M[currentUiLang] || M.bg, go = $('more-card-go');
+    $('more-card-x').setAttribute('aria-label', m.x);
+    if (morePro) {
+      const p = PL();
+      $('more-card-title').textContent = 'EditorTools Pro';
+      $('more-card-sub').textContent = p[APP_MODE][1].replace('{p}', window.etPro.price());
+      go.textContent = p.go;
+      return;
+    }
     $('more-card-title').textContent = m.title;
     $('more-card-sub').textContent = m.sub.replace('{n}', PRO_PER_DAY[APP_MODE]);
-    $('more-card-go').textContent = m.go;
-    $('more-card-x').setAttribute('aria-label', m.x);
+    go.textContent = m.go;
   }
   if (moreSpot[APP_MODE] && !get('et-more-shown')) {
     window.addEventListener('et-result', e => {
       if (get('et-more-shown') || (APP_MODE === 'subs' && e.detail !== 'burn')) return;  // subs: the video is the result
+      if (window.etPro && window.etPro.active()) return;  // already Pro (maybe bought in another of our apps)
       set('et-more-shown', '1');
-      const card = $('more-card');
+      const card = $('more-card'), go = $('more-card-go');
+      morePro = proHere();
       $(moreSpot[APP_MODE]).after(card);
       renderMore();
       window.addEventListener('et-i18n', renderMore);
-      $('more-card-go').href = playUrl(PKG[''], 'app-' + APP_MODE);
+      if (morePro) { go.href = '#'; go.removeAttribute('target'); }
+      else go.href = playUrl(PKG[''], 'app-' + APP_MODE);
       card.hidden = false;
-      track('cta', 'more_view:' + APP_MODE);
+      track('cta', (morePro ? 'more_pro_view:' : 'more_view:') + APP_MODE);
     });
-    $('more-card-go').addEventListener('click', () => track('cta', 'more_go:' + APP_MODE));
-    $('more-card-x').addEventListener('click', () => { $('more-card').hidden = true; track('cta', 'more_no:' + APP_MODE); });
+    $('more-card-go').addEventListener('click', e => {
+      track('cta', (morePro ? 'more_pro_go:' : 'more_go:') + APP_MODE);
+      if (morePro) { e.preventDefault(); window.etPro.buy(); }
+    });
+    $('more-card-x').addEventListener('click', () => { $('more-card').hidden = true; track('cta', (morePro ? 'more_pro_no:' : 'more_no:') + APP_MODE); });
+    window.addEventListener('et-pro-bought', () => { $('more-card').hidden = true; });
   }
   // 3. Android phones on the website: a small bar with the app for the tool they are using.
   const B = { bg: ['Безплатно приложение за Android', 'Изтегли'], en: ['Free Android app', 'Install'],
