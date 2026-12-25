@@ -113,11 +113,19 @@ class ProPlayTest(unittest.TestCase):
         self.assertEqual(self.play.gets[-1], (MAIN, "m1"))
         self.assertEqual(self.status(j["token"])["package"], MAIN)
 
-    def test_purchase_from_other_app_is_not_accepted_under_wrong_package(self):
+    def test_purchase_listed_by_the_other_app_is_restored_under_its_seller(self):
         pro.init(self.data)
         self.buy(SUBS, "s1")
-        r = self.claim("s1", VERT)  # Google knows the token only under SUBS
-        self.assertEqual(r.status_code, 402)
+        r = self.claim("s1", VERT)  # both apps on one phone: Chrome listed the SUBS purchase inside VERT
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(self.play.acks, [SUBS])
+        self.assertEqual(self.status(r.json()["token"])["package"], SUBS)
+        self.assertEqual(self.claim("s1", SUBS).json()["token"], r.json()["token"])  # still one subscription
+
+    def test_token_unknown_to_every_app_is_refused(self):
+        pro.init(self.data)
+        self.assertEqual(self.claim("nobody", VERT).status_code, 402)
+        self.assertEqual({p for p, _ in self.play.gets}, {MAIN, SUBS, VERT})
 
     # --- unknown packages and products ---
     def test_unknown_package_is_refused_without_asking_google(self):

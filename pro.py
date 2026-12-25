@@ -211,6 +211,12 @@ async def play_claim(request: Request):
         raise HTTPException(400, "Непознато приложение.")
     res = _verify_play(purchase_token, package)
     if not res:
+        # With two of our apps on one phone Chrome may list the purchases of the other one: find who sold it.
+        for other in PLAY_PACKAGES:
+            if other != package and (res := _verify_play(purchase_token, other)):
+                package = other
+                break
+    if not res:
         raise HTTPException(402, "Покупката не е потвърдена от Google Play.")
     status, end = res
     sub_id = "play:" + hashlib.sha256(purchase_token.encode()).hexdigest()
