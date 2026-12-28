@@ -85,6 +85,14 @@ def init_analytics():
         for col in ("source", "medium", "campaign", "landing"):
             if col not in cols:
                 db.execute(f"ALTER TABLE events ADD COLUMN {col} TEXT DEFAULT ''")
+        # Which of our apps, how often the visitor comes back (counters kept in the browser,
+        # no visitor id), how long the wait was and how much media went through.
+        for col in ("app", "first_day"):
+            if col not in cols:
+                db.execute(f"ALTER TABLE events ADD COLUMN {col} TEXT DEFAULT ''")
+        for col in ("visit_n", "secs", "amount"):
+            if col not in cols:
+                db.execute(f"ALTER TABLE events ADD COLUMN {col} INTEGER DEFAULT 0")
         db.execute("CREATE INDEX IF NOT EXISTS idx_visit ON events(day, ip_hash)")
 
 
@@ -136,7 +144,8 @@ def parse_ua(ua: str):
 
 
 def log_event(request: Request, event: str, ui_lang: str = "", country: str = "", extra: str = "",
-              source: str = "", medium: str = "", campaign: str = "", landing: str = ""):
+              source: str = "", medium: str = "", campaign: str = "", landing: str = "",
+              app: str = "", first_day: str = "", visit_n: int = 0, secs: int = 0, amount: int = 0):
     try:
         ip = get_client_ip(request)
         day = date.today().isoformat()
@@ -145,12 +154,23 @@ def log_event(request: Request, event: str, ui_lang: str = "", country: str = ""
         if not country:
             country = (request.headers.get("cf-ipcountry")
                        or request.headers.get("x-vercel-ip-country") or "")
+        visitor = hash_ip(ip, day)
         with analytics_lock, sqlite3.connect(ANALYTICS_DB) as db:
+            if not (country and app):
+                # Events logged by the server (transcribe, tts, convert...) know neither the
+                # time zone nor the app: take them from what the same visitor's page sent today.
+                prev = db.execute(
+                    "SELECT country, app, first_day, visit_n FROM events WHERE day=? AND ip_hash=? "
+                    "AND app<>'' ORDER BY id DESC LIMIT 1", (day, visitor)).fetchone()
+                if prev:
+                    country = country or prev[0]
+                    app, first_day, visit_n = app or prev[1], first_day or prev[2], visit_n or prev[3]
             db.execute(
                 "INSERT INTO events (ts,day,event,ip_hash,country,device,browser,ui_lang,extra,"
-                "source,medium,campaign,landing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (ts, day, event, hash_ip(ip, day), country, device, browser, ui_lang, extra[:120],
-                 source, medium, campaign, landing),
+                "source,medium,campaign,landing,app,first_day,visit_n,secs,amount) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (ts, day, event, visitor, country, device, browser, ui_lang, extra[:120],
+                 source, medium, campaign, landing, app, first_day, visit_n, secs, amount),
             )
     except Exception:
         pass
@@ -661,7 +681,7 @@ async def tts(request: Request, text: str = Form(...), voice: str = Form(TTS_VOI
     is_sample = text in SAMPLE_TTS_TEXTS
     if not is_sample:
         check_quota(request, "tts")
-    log_event(request, "tts", extra=("sample:" if is_sample else "") + voice)
+    log_event(request, "tts", extra=("sample:" if is_sample else "") + voice, amount=len(text))
 
     # Long text takes Gemini too long in one go (and Cloudflare cuts a request at 100 s),
     # so it is voiced in sentence chunks, a few at a time, and joined with short pauses.
@@ -708,24 +728,37 @@ translate.check_quota = check_summary_quota
 translate.refund_quota = refund_quota
 
 TRACK_EVENTS = {"pageview", "live", "download", "copy", "read_all", "seo_cta",
-                "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech", "tool_open", "fail", "cta"}
+                "pro_view", "pro_checkout_start", "try", "result", "slow_start", "no_speech", "tool_open", "fail", "cta",
+                "start", "abandon", "away"}
+
+
+def _num(value: str, top: int) -> int:
+    try:
+        return max(0, min(top, int(float(value))))
+    except (TypeError, ValueError):
+        return 0
 
 
 @app.post("/track")
 async def track(request: Request, event: str = Form(...), ui_lang: str = Form(""),
                 country: str = Form(""), extra: str = Form(""), path: str = Form(""),
                 ref: str = Form(""), utm_source: str = Form(""), utm_medium: str = Form(""),
-                utm_campaign: str = Form("")):
+                utm_campaign: str = Form(""), app: str = Form(""), first_day: str = Form(""),
+                visit_n: str = Form(""), secs: str = Form(""), amount: str = Form("")):
     if event not in TRACK_EVENTS:
         return {"ok": True}
     landing = re.sub(r"[^\w/\-.]", "", path)[:80]
+    more = dict(
+        app=re.sub(r"[^\w:]", "", app)[:20],
+        first_day=first_day if re.fullmatch(r"\d{4}-\d{2}-\d{2}|old", first_day) else "",
+        visit_n=_num(visit_n, 9999), secs=_num(secs, 86400), amount=_num(amount, 10_000_000))
     if event == "pageview":
         source, medium = classify_source(ref[:300], utm_source, utm_medium)
         campaign = re.sub(r"[^\w.\-]+", "_", utm_campaign.strip().lower())[:60]
         log_event(request, event, ui_lang=ui_lang, country=country, extra=extra,
-                  source=source, medium=medium, campaign=campaign, landing=landing or "/")
+                  source=source, medium=medium, campaign=campaign, landing=landing or "/", **more)
     else:
-        log_event(request, event, ui_lang=ui_lang, country=country, extra=extra, landing=landing)
+        log_event(request, event, ui_lang=ui_lang, country=country, extra=extra, landing=landing, **more)
     return {"ok": True}
 
 
@@ -763,6 +796,7 @@ async def stats(request: Request, key: str = ""):
                      COALESCE(NULLIF(e.source,''),'(няма данни)') source,
                      COALESCE(NULLIF(e.medium,''),'') medium,
                      COALESCE(NULLIF(e.landing,''),'(няма данни)') landing,
+                     COALESCE(NULLIF(e.app,''),'(няма данни)') app, e.visit_n visit_n,
                      EXISTS(SELECT 1 FROM events x WHERE x.day=f.day AND x.ip_hash=f.ip_hash
                             AND x.event IN ('try','transcribe','tts')) used,
                      EXISTS(SELECT 1 FROM events x WHERE x.day=f.day AND x.ip_hash=f.ip_hash
@@ -780,6 +814,18 @@ async def stats(request: Request, key: str = ""):
                      f"SUM(res) res, SUM(co) co, SUM(paid) paid FROM v GROUP BY {col} ORDER BY n DESC LIMIT 25")
         by_source = by("source || CASE WHEN medium NOT IN ('','(няма)') THEN ' / ' || medium ELSE '' END")
         by_landing = by("landing")
+        by_app = by("app")
+        by_return = by("CASE WHEN visit_n=0 THEN '(няма данни)' WHEN visit_n=1 THEN '1. първи ден' "
+                       "WHEN visit_n=2 THEN '2. втори ден' WHEN visit_n<=5 THEN '3. от 3 до 5 дни' "
+                       "ELSE '4. 6 и повече дни' END")
+        # How much went through: seconds of media per kind of result, characters for speech.
+        volume = q("SELECT extra k, COUNT(*) n, SUM(amount) a FROM events "
+                   "WHERE event='result' AND amount>0 GROUP BY extra ORDER BY a DESC")
+        tts_chars = q("SELECT COUNT(*) n, COALESCE(SUM(amount),0) a FROM events WHERE event='tts' AND amount>0")[0]
+        # How long people wait, and at which stage (upload, wait, work) they leave.
+        waits = q("SELECT event || ' · ' || extra k, COUNT(*) n, CAST(AVG(secs) AS INT) av, MAX(secs) mx "
+                  "FROM events WHERE event IN ('result','fail','no_speech','abandon','away') AND app<>'' "
+                  "GROUP BY event, extra ORDER BY event, n DESC")
         by_campaign = q("SELECT campaign k, COUNT(DISTINCT day||ip_hash) n FROM events "
                         "WHERE event='pageview' AND campaign<>'' GROUP BY campaign ORDER BY n DESC LIMIT 15")
         fv = q(visits_sql + "SELECT COUNT(*) n, COALESCE(SUM(used),0) used, COALESCE(SUM(pv),0) pv, "
@@ -788,7 +834,7 @@ async def stats(request: Request, key: str = ""):
         fv["paid"] = totals.get("pro_paid", 0)
         # Where trials start and where they stop (client events: try / result / slow_start).
         steps = q("SELECT event || ' · ' || extra k, COUNT(DISTINCT day||ip_hash) n FROM events "
-                  "WHERE event IN ('try','result','slow_start','no_speech','tool_open','fail','cta') GROUP BY event, extra ORDER BY event DESC, n DESC")
+                  "WHERE event IN ('try','start','result','slow_start','no_speech','tool_open','fail','abandon','away','cta') GROUP BY event, extra ORDER BY event DESC, n DESC")
         seo_cta = q("SELECT extra k, COUNT(*) n FROM events WHERE event='seo_cta' GROUP BY extra ORDER BY n DESC")
 
     def rows(data, k1, k2):
@@ -827,6 +873,15 @@ async def stats(request: Request, key: str = ""):
 
     attr_head = ("<thead><tr><th>{}</th><th>Посещения</th><th>Пробвали</th><th>Резултат</th><th>Pro видян</th>"
                  "<th>Плащане</th><th>Платили</th></tr></thead>")
+
+    volume_rows = "".join(
+        f"<tr><td>{html_escape(str(r['k']))}</td><td>{r['n']}</td><td>{r['a'] / 60:.1f} мин</td></tr>" for r in volume)
+    if tts_chars["n"]:
+        volume_rows += f"<tr><td>озвучаване</td><td>{tts_chars['n']}</td><td>{tts_chars['a']} знака</td></tr>"
+    volume_rows = volume_rows or "<tr><td colspan=3 style='color:#8E8AA4'>Няма данни още</td></tr>"
+    wait_rows = "".join(
+        f"<tr><td>{html_escape(str(r['k']))}</td><td>{r['n']}</td><td>{r['av']} сек</td><td>{r['mx']} сек</td></tr>"
+        for r in waits) or "<tr><td colspan=4 style='color:#8E8AA4'>Няма данни още</td></tr>"
 
     day_rows = "".join(
         f"<tr><td>{r['day']}</td><td>{r['views']}</td><td>{r['uniq']}</td></tr>" for r in by_day
@@ -882,6 +937,17 @@ async def stats(request: Request, key: str = ""):
   <h2>🧪 Стъпки на пробата (посетители)</h2>
   <table><tbody>{rows(steps,'k','n')}</tbody></table>
   <div class="sub" style="margin-top:6px">try = започнал (file, sample, tts) · result = получил резултат · slow_start = чакал над 8 секунди · no_speech = файл без говор или без звук · tool_open = отворен инструмент от горния ред · fail = неуспех (upload, conn, lost, server:код, error) · cta = карта към EditorTools при лимит и молба за оценка (view, go, no)</div>
+  <div class="sub" style="margin-top:6px">start = натиснал бутона на инструмент (преди качването) · abandon = затворил страницата, докато чака · away = минал в друго приложение, докато чака; след двоеточието е етапът: upload (качване), wait (на опашка), work (обработка)</div>
+  <h2>⏱ Чакане и отказване</h2>
+  <div class="scroll"><table><thead><tr><th>Събитие</th><th>Брой</th><th>Средно</th><th>Най-дълго</th></tr></thead><tbody>{wait_rows}</tbody></table></div>
+  <h2>📦 Обем (резултати)</h2>
+  <div class="scroll"><table><thead><tr><th>Вид</th><th>Брой</th><th>Общо</th></tr></thead><tbody>{volume_rows}</tbody></table></div>
+  <h2>📲 По приложение</h2>
+  <div class="scroll"><table>{attr_head.format('Приложение')}<tbody>{attr_rows(by_app)}</tbody></table></div>
+  <div class="sub" style="margin-top:6px">app: = отворено от приложение в Google Play, web: = в браузър; после кое приложение (main, subs, vertical, text, clean, pauses)</div>
+  <h2>🔁 Връщат ли се</h2>
+  <div class="scroll"><table>{attr_head.format('Кой ден с посещение е това')}<tbody>{attr_rows(by_return)}</tbody></table></div>
+  <div class="sub" style="margin-top:6px">Броячът е в браузъра на посетителя (първи ден и брой дни с посещение), без личен номер. Мери от деня на пускането.</div>
   <h2>🧭 По източник</h2>
   <div class="scroll"><table>{attr_head.format('Източник')}<tbody>{attr_rows(by_source)}</tbody></table></div>
   <h2>🚪 По входна страница</h2>

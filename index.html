@@ -2384,6 +2384,7 @@ btn.addEventListener('click', async () => {
       });
       fd.append('upload_id', uid);
     } catch (e) {
+      etJob = null;  // uploadInPieces has already logged fail · upload
       skeletonWrap.classList.remove('show');
       emptyState.style.display = 'flex';
       progressWrap.classList.remove('show');
@@ -2415,6 +2416,7 @@ btn.addEventListener('click', async () => {
     return;
   }
   const { job_id } = await res.json();
+  etStage('wait');
   progLabel.textContent = t('progLoadingModel');
   // Cold start: say so instead of leaving the visitor guessing.
   let gotFirst = false, inLine = false;
@@ -2435,7 +2437,7 @@ btn.addEventListener('click', async () => {
     if (msg.info && msg.info.duration && !msg.done) totalDuration = msg.info.duration;
     // Another file is being processed: say so instead of the "server is waking up" text.
     if ('queued' in msg && !gotFirst) (inLine = msg.queued, progLabel.textContent = msg.queued ? t('progQueued') : t('progLoadingModel'));
-    if (msg.segment || msg.done) { gotFirst = true; clearTimeout(slowTimer); }
+    if (msg.segment || msg.done) { gotFirst = true; clearTimeout(slowTimer); etStage('work'); }
     if (msg.segment) {
       segments.push(msg.segment);
       const pct = totalDuration > 0 ? Math.min(99, (msg.segment.end / totalDuration) * 100) : 5;
@@ -2480,7 +2482,7 @@ btn.addEventListener('click', async () => {
         showBurnBar();
         showSumBar(msg.info && msg.info.language);
         showTrBar(msg.info && msg.info.language);
-        track('result', runKind);
+        track('result', runKind, { amount: Math.round(totalDuration) });
         markTried();
       }
     }
@@ -2706,6 +2708,22 @@ const burnBar = document.getElementById('burn-bar');
 const burnBtn = document.getElementById('burn-btn');
 const burnStatus = document.getElementById('burn-status');
 const burnDl = document.getElementById('burn-dl');
+// Length of a media file in seconds, read in the browser (0 when it cannot tell).
+function mediaSecs(file) {
+  return new Promise(resolve => {
+    let url = '';
+    const end = v => { try { URL.revokeObjectURL(url); } catch (e) {} resolve(v); };
+    try {
+      const el = document.createElement(isVideoFile(file) ? 'video' : 'audio');
+      el.preload = 'metadata';
+      el.onloadedmetadata = () => end(isFinite(el.duration) ? Math.round(el.duration) : 0);
+      el.onerror = () => end(0);
+      setTimeout(() => end(0), 4000);
+      url = URL.createObjectURL(file);
+      el.src = url;
+    } catch (e) { end(0); }
+  });
+}
 function isVideoFile(f) {
   return !!f && (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name || ''));
 }
@@ -2931,6 +2949,8 @@ document.getElementById('tool-run').addEventListener('click', async () => {
   }
   run.dataset.busy = '1'; run.disabled = true; dl.style.display = 'none';
   const done = msg => { status.textContent = msg || ''; run.dataset.busy = ''; renderTools(); };
+  track('start', kind);
+  const lengthOf = mediaSecs(file);
   try {
     const fd = new FormData();
     fd.append('kind', kind);
@@ -2943,19 +2963,21 @@ document.getElementById('tool-run').addEventListener('click', async () => {
       fd.append('file', toolFile);
     }
     const res = await fetch('/convert', { method: 'POST', body: fd });
+    if (!res.ok) track('fail', 'server:' + res.status);
     if (!res.ok) return done('❌ ' + errText(res.status, t((res.status === 400 && { pauses: 'pauseRules', vertical: 'vertRules' }[kind]) || 'errRequestFailed')));
     const { job_id } = await res.json();
     track('try', kind);
+    etStage('wait');
     while (true) {
       const st = await jobStatus(job_id);
-      if (!st || st.status === 'error' || st.detail) return done('❌ ' + t('errRequestFailed'));
+      if (!st || st.status === 'error' || st.detail) { track('fail', 'job'); return done('❌ ' + t('errRequestFailed')); }
       if (st.status === 'queued') status.textContent = t('burnQueued');
-      if (st.status === 'working') status.textContent = `${t('toolWorking')} ${st.progress || 0}%`;
-      if (st.status === 'done' && kind === 'pauses' && !st.cuts) return done(t('pauseNone'));
+      if (st.status === 'working') { status.textContent = `${t('toolWorking')} ${st.progress || 0}%`; etStage('work'); }
+      if (st.status === 'done' && kind === 'pauses' && !st.cuts) { track('no_speech', 'no_pauses'); return done(t('pauseNone')); }
       if (st.status === 'done') {
         dl.href = `/burn/${job_id}/file`;
         dl.style.display = 'inline-flex';
-        track('result', kind);
+        track('result', kind, { amount: await lengthOf });
         markTried();
         let msg = fmtMB(st.size_out);
         if (kind === 'compress' && st.size_in > st.size_out) msg = `${fmtMB(st.size_in)} → ${fmtMB(st.size_out)} · ${t('toolSaved')} ${Math.round((1 - st.size_out / st.size_in) * 100)}%`;
@@ -2980,7 +3002,7 @@ document.getElementById('tool-run').addEventListener('click', async () => {
         return done(msg);
       }
     }
-  } catch (e) { done('❌ ' + (e.message || t('errRequestFailed'))); }
+  } catch (e) { if (etJob && etJob.kind === kind) track('fail', 'conn'); done('❌ ' + (e.message || t('errRequestFailed'))); }
 });
 document.getElementById('tool-dl').addEventListener('click', () => track('download', { mp3: 'mp3', compress: 'mp4-compressed', clean: 'clean', pauses: 'no-pauses', vertical: 'vertical' }[document.getElementById('tool-dl').dataset.kind]));
 if (TOOL_OPTS[view]) toolKind = view;
@@ -3306,10 +3328,56 @@ if ('serviceWorker' in navigator) {
 }
 
 /* ---------- Privacy-friendly analytics ---------- */
+// Which of our apps the visitor is in, and how often they come back. Only two counters are kept
+// in the browser (first day, number of days with a visit): no visitor id, nothing personal.
+function etVisit() {
+  if (etVisit.v) return etVisit.v;
+  let inApp = false, first = '', n = 0;
+  try { inApp = sessionStorage.getItem('et-in-app') === '1' || document.referrer.startsWith('android-app://'); } catch (e) {}
+  try { if (matchMedia('(display-mode: standalone)').matches) inApp = true; } catch (e) {}
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    first = localStorage.getItem('et-first') || '';
+    n = parseInt(localStorage.getItem('et-days') || '0', 10) || 0;
+    if (!first) {
+      // Here before the counters existed: a returning visitor with an unknown first day.
+      const before = localStorage.getItem('et-tried') === '1' || localStorage.getItem('et-consent');
+      first = before ? 'old' : today;
+      if (before) n = 1;
+    }
+    if (localStorage.getItem('et-last') !== today) n += 1;
+    localStorage.setItem('et-first', first);
+    localStorage.setItem('et-days', String(n));
+    localStorage.setItem('et-last', today);
+  } catch (e) {}
+  return (etVisit.v = { app: (inApp ? 'app:' : 'web:') + (APP_MODE || 'main'), first, n });
+}
+// The job in progress: how long the visitor waited for the result, and at which stage
+// (upload, wait, work) they left if they did.
+var etJob = null;
+function etStage(stage) { if (etJob) etJob.stage = stage; }
+function etLeft(event) {
+  if (!etJob || etJob[event]) return;
+  etJob[event] = true;
+  track(event, etJob.kind + ':' + etJob.stage);
+}
+window.addEventListener('pagehide', () => etLeft('abandon'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) etLeft('away'); });
+
 function track(event, extra, more) {
   if (event === 'result') window.dispatchEvent(new CustomEvent('et-result', { detail: extra }));
   try {
     const fd = new FormData();
+    const kind = String(extra || '');
+    const begins = event === 'start' || (event === 'try' && kind && !/^(file_selected|tool_selected:)/.test(kind));
+    if (begins && !(etJob && etJob.kind === kind)) etJob = { kind, t0: Date.now(), stage: 'upload' };
+    const waited = etJob ? Math.round((Date.now() - etJob.t0) / 1000) : 0;
+    if (etJob && ['result', 'fail', 'no_speech', 'abandon', 'away'].includes(event)) fd.append('secs', waited);
+    if (['result', 'fail', 'no_speech'].includes(event)) etJob = null;
+    const v = etVisit();
+    fd.append('app', v.app);
+    fd.append('first_day', v.first);
+    fd.append('visit_n', v.n);
     fd.append('event', event);
     fd.append('ui_lang', currentUiLang || '');
     let tz = '';
