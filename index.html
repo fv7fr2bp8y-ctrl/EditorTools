@@ -418,7 +418,12 @@
   .tools-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .tools-file { font-size: 13px; color: var(--et-muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .tools-opt { width: auto; min-width: 0; padding: 7px 28px 7px 10px; font-size: 13px; }
-  .tools-status { font-size: 13px; color: var(--et-muted-2); }
+  .tools-status { font-size: 14px; color: var(--et-body); }
+  .tools-status:empty { display: none; }
+  .tools-result #tool-dl { flex: 1 1 200px; justify-content: center; min-height: 48px; border-radius: 14px; font-size: 15px; }
+  #tool-prog .prog-track { height: 8px; }
+  #tool-free { font-size: 12.5px; }
+  #tool-free:empty { display: none; }
   .free-tts-title { font-size: 14px; font-weight: 700; color: var(--et-ink); display: flex; align-items: center; gap: 8px; }
   #free-text {
     width: 100%; min-height: 100px; background: var(--et-panel); border: 1px solid var(--et-border);
@@ -905,6 +910,7 @@
       <span id="tools-title">Още инструменти</span>
     </div>
     <div class="tools-hint" id="tool-hint"></div>
+    <div class="tools-hint" id="tool-free"></div>
     <div class="tools-row">
       <label class="toolbar-btn tools-pick"><input type="file" id="tool-file" accept="video/*,audio/*" hidden><span id="tool-pick-label">Избери файл</span></label>
       <span class="tools-file" id="tool-file-name">Няма избран файл</span>
@@ -919,8 +925,9 @@
       <div class="vert-frame" id="vert-frame"><canvas id="vert-back" width="36" height="64"></canvas><video id="vert-front" muted loop autoplay playsinline></video></div>
       <label id="vert-move"><span id="vert-move-label"></span><input type="range" id="vert-pos" min="0" max="100" value="50"></label>
     </div>
-    <div class="tools-row">
-      <span class="tools-status" id="tool-status"></span>
+    <div class="prog-wrap" id="tool-prog"><div class="prog-track"><div class="prog-fill" id="tool-prog-bar"></div></div></div>
+    <div class="tools-row tools-result">
+      <span class="tools-status" id="tool-status" role="status"></span>
       <a class="invert-btn" id="tool-dl" style="display:none; text-decoration:none;" href="#"></a>
     </div>
     <div class="clean-ab" id="clean-ab" style="display:none;">
@@ -960,7 +967,7 @@
     <p id="footer-desc">EditorTools помага да превърнеш аудио и видео в текст бързо и лесно — с транскрипция и генериране на глас на едно място.</p>
     <a class="play-badge" href="https://play.google.com/store/apps/details?id=editortools.online" target="_blank" rel="noopener">
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.3.2-.5.6-.5 1.1v17.2c0 .5.2.9.5 1.1l.1.1L13.4 12v-.1L3.7 2.2l-.1.1z" fill="#00D0FF"/><path d="M17 15.3 13.4 12v-.1l3.6-3.3.1.1 4.3 2.4c1.2.7 1.2 1.8 0 2.5L17.1 15.2l-.1.1z" fill="#FFD500"/><path d="M17.1 15.2 13.4 12 3.6 21.7c.4.4 1 .5 1.8.1l11.7-6.6" fill="#FF3A44"/><path d="M17.1 8.8 5.4 2.2c-.8-.4-1.4-.4-1.8.1L13.4 12l3.7-3.2z" fill="#00E676"/></svg>
-      <span class="play-badge-text"><span class="play-badge-top">Вземи го от</span><span class="play-badge-name">Google Play</span></span>
+      <span class="play-badge-text"><span class="play-badge-top" id="play-badge-top">Вземи го от</span><span class="play-badge-name">Google Play</span></span>
     </a>
     <div class="more-apps">
       <p id="more-apps-title">Отделни приложения за Android</p>
@@ -2484,6 +2491,8 @@ btn.addEventListener('click', async () => {
         showTrBar(msg.info && msg.info.language);
         track('result', runKind, { amount: Math.round(totalDuration) });
         markTried();
+        // On a phone the result sits under the settings: bring it up when it is ready.
+        if (resultView.getBoundingClientRect().top > innerHeight * 0.45) resultView.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   };
@@ -2528,12 +2537,13 @@ function errText(status, fallback) {
 /* ---------- Big files in pieces ---------- */
 const BIG_FILE = 24 * 1024 * 1024;
 const PIECE = 8 * 1024 * 1024;
-async function uploadInPieces(file, onProgress) {
+const SMALL_FILE = 3 * 1024 * 1024, SMALL_PIECE = 1024 * 1024;  // tools: files this small go in one request
+async function uploadInPieces(file, onProgress, pieceSize) {
   // Count failed uploads for every tool, then let the caller show the message.
-  try { return await uploadPieces(file, onProgress); }
+  try { return await uploadPieces(file, onProgress, pieceSize); }
   catch (e) { track('fail', 'upload'); throw e; }
 }
-async function uploadPieces(file, onProgress) {
+async function uploadPieces(file, onProgress, pieceSize = PIECE) {
   const start = new FormData();
   start.append('name', file.name || 'file');
   const r = await fetch('/upload/start', { method: 'POST', body: start });
@@ -2541,7 +2551,7 @@ async function uploadPieces(file, onProgress) {
   const { upload_id } = await r.json();
   let offset = 0, tries = 0;
   while (offset < file.size) {
-    const piece = file.slice(offset, offset + PIECE);
+    const piece = file.slice(offset, offset + pieceSize);
     let res;
     try {
       res = await fetch(`/upload/${upload_id}?offset=${offset}`, {
@@ -2869,6 +2879,8 @@ function renderTools() {
   document.getElementById('tool-file').accept = toolKind === 'vertical' ? 'video/*' : 'video/*,audio/*';
   document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean', pauses: 'toolHintPauses', vertical: 'toolHintVertical' }[toolKind]);
   document.getElementById('tool-pick-label').textContent = t('toolPick');
+  document.getElementById('tool-free').textContent = APP_MODE || (window.etPro && window.etPro.active && window.etPro.active()) ? '' : tx('free').replace('{n}', FREE_TOOLS_PER_DAY);
+  document.getElementById('play-badge-top').textContent = tx('playTop');
   document.getElementById('tool-file-name').textContent = toolFile ? `${toolFile.name} · ${fmtMB(toolFile.size)}` : t('toolNoFile');
   document.getElementById('tool-opt-label').textContent = t({ mp3: 'mp3Quality', compress: 'compressLevel', clean: 'cleanOpt', pauses: 'pausePace', vertical: 'vertFrame' }[toolKind]);
   const sel = document.getElementById('tool-opt'), keep = sel.dataset.kind === toolKind ? sel.value : null;
@@ -2929,6 +2941,35 @@ document.getElementById('tool-file').addEventListener('change', e => {
   if (toolFile) track('try', 'tool_selected:' + toolKind);
   renderTools();
 });
+// Texts of the tool card that came later than the big tables above.
+const TOOL_X = {
+  bg: { playTop: 'Вземи го от', done: 'Готово', free: 'Безплатно: {n} файла на ден за тези инструменти, без регистрация.',
+        noAudio: 'Във файла няма звук.', noVideo: 'Във файла няма видео.', tooLong: 'Файлът е по-дълъг от 60 минути.', cantOpen: 'Файлът не се отваря. Опитай с MP4, MOV, MP3 или WAV.', expired: 'Качването прекъсна. Избери файла отново.' },
+  en: { playTop: 'Get it on', done: 'Done', free: 'Free: {n} files a day for these tools, no sign-up.',
+        noAudio: 'The file has no sound.', noVideo: 'The file has no video.', tooLong: 'The file is longer than 60 minutes.', cantOpen: 'The file cannot be opened. Try MP4, MOV, MP3 or WAV.', expired: 'The upload was interrupted. Choose the file again.' },
+  de: { playTop: 'Jetzt bei', done: 'Fertig', free: 'Kostenlos: {n} Dateien pro Tag für diese Werkzeuge, ohne Anmeldung.',
+        noAudio: 'Die Datei hat keinen Ton.', noVideo: 'Die Datei enthält kein Video.', tooLong: 'Die Datei ist länger als 60 Minuten.', cantOpen: 'Die Datei lässt sich nicht öffnen. Versuch es mit MP4, MOV, MP3 oder WAV.', expired: 'Der Upload wurde unterbrochen. Wähle die Datei erneut.' },
+  fr: { playTop: 'Disponible sur', done: 'Terminé', free: 'Gratuit : {n} fichiers par jour pour ces outils, sans inscription.',
+        noAudio: 'Le fichier n\'a pas de son.', noVideo: 'Le fichier ne contient pas de vidéo.', tooLong: 'Le fichier dure plus de 60 minutes.', cantOpen: 'Le fichier ne s\'ouvre pas. Essaie MP4, MOV, MP3 ou WAV.', expired: 'L\'envoi a été interrompu. Choisis le fichier à nouveau.' },
+  es: { playTop: 'Disponible en', done: 'Listo', free: 'Gratis: {n} archivos al día para estas herramientas, sin registro.',
+        noAudio: 'El archivo no tiene sonido.', noVideo: 'El archivo no tiene vídeo.', tooLong: 'El archivo dura más de 60 minutos.', cantOpen: 'El archivo no se puede abrir. Prueba con MP4, MOV, MP3 o WAV.', expired: 'La subida se interrumpió. Elige el archivo otra vez.' },
+  pt: { playTop: 'Disponível no', done: 'Pronto', free: 'Grátis: {n} arquivos por dia nessas ferramentas, sem cadastro.',
+        noAudio: 'O arquivo não tem som.', noVideo: 'O arquivo não tem vídeo.', tooLong: 'O arquivo tem mais de 60 minutos.', cantOpen: 'O arquivo não abre. Tente MP4, MOV, MP3 ou WAV.', expired: 'O envio foi interrompido. Escolha o arquivo de novo.' },
+};
+const tx = k => (TOOL_X[currentUiLang] || TOOL_X.en)[k];
+const FREE_TOOLS_PER_DAY = 3;
+// The server answers in Bulgarian; the page says the same in the visitor's language.
+const TOOL_REASONS = [['няма звук', 'noAudio'], ['няма видео', 'noVideo'], ['60 минути', 'tooLong'], ['не се отваря', 'cantOpen'], ['изтекло', 'expired']];
+function toolReason(detail) {
+  const hit = TOOL_REASONS.find(([part]) => String(detail || '').includes(part));
+  return hit ? tx(hit[1]) : '';
+}
+// The bar under the button: null hides it, a number fills it.
+function toolProgress(pct) {
+  const wrap = document.getElementById('tool-prog');
+  wrap.classList.toggle('show', pct !== null);
+  if (pct !== null) document.getElementById('tool-prog-bar').style.width = Math.max(3, Math.min(100, pct)) + '%';
+}
 document.getElementById('tool-run').addEventListener('click', async () => {
   if (!toolFile) return;
   const run = document.getElementById('tool-run'), dl = document.getElementById('tool-dl');
@@ -2948,31 +2989,38 @@ document.getElementById('tool-run').addEventListener('click', async () => {
     return;
   }
   run.dataset.busy = '1'; run.disabled = true; dl.style.display = 'none';
-  const done = msg => { status.textContent = msg || ''; run.dataset.busy = ''; renderTools(); };
+  const done = msg => { status.textContent = msg || ''; run.dataset.busy = ''; toolProgress(null); renderTools(); };
   track('start', kind);
+  toolProgress(0);
   const lengthOf = mediaSecs(file);
   try {
     const fd = new FormData();
     fd.append('kind', kind);
     fd.append('option', option);
     fd.append('name', toolFile.name || 'file');
-    if (toolFile.size > BIG_FILE) {
-      fd.append('upload_id', await uploadInPieces(toolFile, pct => { status.textContent = `${t('burnUploading')} ${pct}%`; }));
+    if (toolFile.size > SMALL_FILE) {
+      // Under 24 MB the pieces are small, so the percent moves on a slow phone connection too.
+      status.textContent = `${t('burnUploading')} 0%`;
+      fd.append('upload_id', await uploadInPieces(toolFile, pct => { status.textContent = `${t('burnUploading')} ${pct}%`; toolProgress(pct); },
+        toolFile.size > BIG_FILE ? PIECE : SMALL_PIECE));
     } else {
       status.textContent = t('burnUploading');
       fd.append('file', toolFile);
     }
     const res = await fetch('/convert', { method: 'POST', body: fd });
     if (!res.ok) track('fail', 'server:' + res.status);
-    if (!res.ok) return done('❌ ' + errText(res.status, t((res.status === 400 && { pauses: 'pauseRules', vertical: 'vertRules' }[kind]) || 'errRequestFailed')));
+    if (!res.ok) {
+      const reason = res.status === 429 || res.status === 413 ? '' : toolReason((await res.json().catch(() => ({}))).detail);
+      return done('❌ ' + (reason || errText(res.status, t((res.status === 400 && { pauses: 'pauseRules', vertical: 'vertRules' }[kind]) || 'errRequestFailed'))));
+    }
     const { job_id } = await res.json();
     track('try', kind);
     etStage('wait');
     while (true) {
       const st = await jobStatus(job_id);
       if (!st || st.status === 'error' || st.detail) { track('fail', 'job'); return done('❌ ' + t('errRequestFailed')); }
-      if (st.status === 'queued') status.textContent = t('burnQueued');
-      if (st.status === 'working') { status.textContent = `${t('toolWorking')} ${st.progress || 0}%`; etStage('work'); }
+      if (st.status === 'queued') { status.textContent = t('burnQueued'); toolProgress(0); }
+      if (st.status === 'working') { status.textContent = `${t('toolWorking')} ${st.progress || 0}%`; toolProgress(st.progress || 0); etStage('work'); }
       if (st.status === 'done' && kind === 'pauses' && !st.cuts) { track('no_speech', 'no_pauses'); return done(t('pauseNone')); }
       if (st.status === 'done') {
         dl.href = `/burn/${job_id}/file`;
@@ -2999,7 +3047,9 @@ document.getElementById('tool-run').addEventListener('click', async () => {
             document.getElementById('clean-ab').style.display = '';
           }
         }
-        return done(msg);
+        done(`✓ ${tx('done')} · ${msg}`);
+        if (toolKind === kind && TOOL_APP !== 'vertical') dl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
       }
     }
   } catch (e) { if (etJob && etJob.kind === kind) track('fail', 'conn'); done('❌ ' + (e.message || t('errRequestFailed'))); }
