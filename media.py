@@ -487,7 +487,7 @@ async def convert(
             raise HTTPException(400, "Видеото вече е вертикално.")
         if info["dur"] > CONVERT_MAX_SEC:
             raise HTTPException(400, "Файлът е по-дълъг от 60 минути.")
-        check_quota(request, "convert", kind)
+        check_quota(request, "convert")
     except HTTPException:
         _rm(src)
         raise

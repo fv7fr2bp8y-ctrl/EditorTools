@@ -2992,17 +2992,17 @@ document.getElementById('tool-file').addEventListener('change', e => {
 });
 // Texts of the tool card that came later than the big tables above.
 const TOOL_X = {
-  bg: { drop: 'Пусни файл тук', dropVideo: 'Пусни видео тук', playTop: 'Вземи го от', done: 'Готово', coffee: 'Почерпи ме кафе', free: 'Безплатно: по {n} файла на ден за всеки инструмент, без регистрация.',
+  bg: { drop: 'Пусни файл тук', dropVideo: 'Пусни видео тук', playTop: 'Вземи го от', done: 'Готово', coffee: 'Почерпи ме кафе', free: 'Безплатно: {n} файла на ден за тези инструменти, без регистрация.',
         noAudio: 'Във файла няма звук.', noVideo: 'Във файла няма видео.', tooLong: 'Файлът е по-дълъг от 60 минути.', cantOpen: 'Файлът не се отваря. Опитай с MP4, MOV, MP3 или WAV.', expired: 'Качването прекъсна. Избери файла отново.' },
-  en: { drop: 'Drop a file here', dropVideo: 'Drop a video here', playTop: 'Get it on', done: 'Done', coffee: 'Buy me a coffee', free: 'Free: {n} files a day for each tool, no sign-up.',
+  en: { drop: 'Drop a file here', dropVideo: 'Drop a video here', playTop: 'Get it on', done: 'Done', coffee: 'Buy me a coffee', free: 'Free: {n} files a day for these tools, no sign-up.',
         noAudio: 'The file has no sound.', noVideo: 'The file has no video.', tooLong: 'The file is longer than 60 minutes.', cantOpen: 'The file cannot be opened. Try MP4, MOV, MP3 or WAV.', expired: 'The upload was interrupted. Choose the file again.' },
-  de: { drop: 'Datei hier ablegen', dropVideo: 'Video hier ablegen', playTop: 'Jetzt bei', done: 'Fertig', coffee: 'Spendier mir einen Kaffee', free: 'Kostenlos: {n} Dateien pro Tag für jedes Werkzeug, ohne Anmeldung.',
+  de: { drop: 'Datei hier ablegen', dropVideo: 'Video hier ablegen', playTop: 'Jetzt bei', done: 'Fertig', coffee: 'Spendier mir einen Kaffee', free: 'Kostenlos: {n} Dateien pro Tag für diese Werkzeuge, ohne Anmeldung.',
         noAudio: 'Die Datei hat keinen Ton.', noVideo: 'Die Datei enthält kein Video.', tooLong: 'Die Datei ist länger als 60 Minuten.', cantOpen: 'Die Datei lässt sich nicht öffnen. Versuch es mit MP4, MOV, MP3 oder WAV.', expired: 'Der Upload wurde unterbrochen. Wähle die Datei erneut.' },
-  fr: { drop: 'Dépose un fichier ici', dropVideo: 'Dépose une vidéo ici', playTop: 'Disponible sur', done: 'Terminé', coffee: 'Offre-moi un café', free: 'Gratuit : {n} fichiers par jour pour chaque outil, sans inscription.',
+  fr: { drop: 'Dépose un fichier ici', dropVideo: 'Dépose une vidéo ici', playTop: 'Disponible sur', done: 'Terminé', coffee: 'Offre-moi un café', free: 'Gratuit : {n} fichiers par jour pour ces outils, sans inscription.',
         noAudio: 'Le fichier n\'a pas de son.', noVideo: 'Le fichier ne contient pas de vidéo.', tooLong: 'Le fichier dure plus de 60 minutes.', cantOpen: 'Le fichier ne s\'ouvre pas. Essaie MP4, MOV, MP3 ou WAV.', expired: 'L\'envoi a été interrompu. Choisis le fichier à nouveau.' },
-  es: { drop: 'Suelta un archivo aquí', dropVideo: 'Suelta un vídeo aquí', playTop: 'Disponible en', done: 'Listo', coffee: 'Invítame a un café', free: 'Gratis: {n} archivos al día para cada herramienta, sin registro.',
+  es: { drop: 'Suelta un archivo aquí', dropVideo: 'Suelta un vídeo aquí', playTop: 'Disponible en', done: 'Listo', coffee: 'Invítame a un café', free: 'Gratis: {n} archivos al día para estas herramientas, sin registro.',
         noAudio: 'El archivo no tiene sonido.', noVideo: 'El archivo no tiene vídeo.', tooLong: 'El archivo dura más de 60 minutos.', cantOpen: 'El archivo no se puede abrir. Prueba con MP4, MOV, MP3 o WAV.', expired: 'La subida se interrumpió. Elige el archivo otra vez.' },
-  pt: { drop: 'Solte um arquivo aqui', dropVideo: 'Solte um vídeo aqui', playTop: 'Disponível no', done: 'Pronto', coffee: 'Me paga um café', free: 'Grátis: {n} arquivos por dia em cada ferramenta, sem cadastro.',
+  pt: { drop: 'Solte um arquivo aqui', dropVideo: 'Solte um vídeo aqui', playTop: 'Disponível no', done: 'Pronto', coffee: 'Me paga um café', free: 'Grátis: {n} arquivos por dia nessas ferramentas, sem cadastro.',
         noAudio: 'O arquivo não tem som.', noVideo: 'O arquivo não tem vídeo.', tooLong: 'O arquivo tem mais de 60 minutos.', cantOpen: 'O arquivo não abre. Tente MP4, MOV, MP3 ou WAV.', expired: 'O envio foi interrompido. Escolha o arquivo de novo.' },
 };
 const tx = k => (TOOL_X[currentUiLang] || TOOL_X.en)[k];
