@@ -13,7 +13,7 @@ import re
 import sqlite3
 import hashlib
 from html import escape as html_escape
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, StreamingResponse, FileResponse, Response
@@ -232,13 +232,15 @@ def save_quota(data: dict):
         pass
 
 
-def check_quota(request: Request, kind: str):
-    """Free users are counted per IP, Pro subscribers per subscription token."""
+def check_quota(request: Request, kind: str, tool: str = ""):
+    """Free users are counted per IP, Pro subscribers per subscription token.
+    With `tool` the free count is kept for that tool alone, so three MP3 files
+    do not use up the vertical videos. Pro keeps one shared count."""
     token = request.headers.get("x-pro-token", "")
     if pro.is_pro(token):
         check_and_increment("pro:" + token, kind, QUOTA_LIMITS[kind][1])
     else:
-        check_and_increment(get_client_ip(request), kind, QUOTA_LIMITS[kind][0])
+        check_and_increment(get_client_ip(request), f"{kind}:{tool}" if tool else kind, QUOTA_LIMITS[kind][0])
 
 
 def check_and_increment(ip: str, kind: str, limit: int):
@@ -780,6 +782,10 @@ async def stats(request: Request, key: str = ""):
         today_uniq = q("SELECT COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND day=?", (today,))[0]["n"]
         by_day = q("SELECT day, COUNT(*) views, COUNT(DISTINCT ip_hash) uniq "
                    "FROM events WHERE event='pageview' GROUP BY day ORDER BY day DESC LIMIT 30")
+        did_by_day = {r["day"]: r for r in q(
+            "SELECT day, COUNT(DISTINCT CASE WHEN event IN ('try','start') THEN ip_hash END) started, "
+            "COUNT(DISTINCT CASE WHEN event='result' THEN ip_hash END) done "
+            "FROM events WHERE event IN ('try','start','result') GROUP BY day")}
         by_device = q("SELECT device, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' GROUP BY device ORDER BY n DESC")
         by_browser = q("SELECT browser, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' GROUP BY browser ORDER BY n DESC")
         by_lang = q("SELECT ui_lang, COUNT(DISTINCT ip_hash) n FROM events WHERE event='pageview' AND ui_lang<>'' GROUP BY ui_lang ORDER BY n DESC")
@@ -883,9 +889,49 @@ async def stats(request: Request, key: str = ""):
         f"<tr><td>{html_escape(str(r['k']))}</td><td>{r['n']}</td><td>{r['av']} сек</td><td>{r['mx']} сек</td></tr>"
         for r in waits) or "<tr><td colspan=4 style='color:#8E8AA4'>Няма данни още</td></tr>"
 
+    did = lambda day, k: (did_by_day.get(day) or {k: 0})[k]
     day_rows = "".join(
-        f"<tr><td>{r['day']}</td><td>{r['views']}</td><td>{r['uniq']}</td></tr>" for r in by_day
-    ) or "<tr><td colspan=3 style='color:#8E8AA4'>Няма данни още</td></tr>"
+        f"<tr><td>{r['day']}</td><td>{r['views']}</td><td>{r['uniq']}</td><td>{did(r['day'], 'started')}</td><td>{did(r['day'], 'done')}</td></tr>"
+        for r in by_day
+    ) or "<tr><td colspan=5 style='color:#8E8AA4'>Няма данни още</td></tr>"
+
+    # The last 30 calendar days, oldest first, days without visits included.
+    uniq_by_day = {r["day"]: r["uniq"] for r in by_day}
+    days = [(date.today() - timedelta(days=i)).isoformat() for i in range(29, -1, -1)]
+
+    def day_chart(series):
+        """Bars per day as inline SVG. series: [(name, colour, {day: n})], one or two of them."""
+        W, H, left, top, bottom = 880, 190, 34, 12, 24
+        top_n = max([1] + [vals.get(d, 0) for _, _, vals in series for d in days])
+        step = max(1, -(-top_n // 4))
+        top_n = step * 4
+        slot = (W - left - 6) / len(days)
+        bar = (slot - 4 - 2 * (len(series) - 1)) / len(series)
+        y = lambda n: top + (H - top - bottom) * (1 - n / top_n)
+        out = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{html_escape(", ".join(n for n, _, _ in series))} по дни">']
+        for n in range(0, top_n + 1, step):
+            out.append(f'<line x1="{left}" x2="{W - 6}" y1="{y(n):.1f}" y2="{y(n):.1f}" stroke="rgba(255,255,255,.07)"/>'
+                       f'<text x="{left - 6}" y="{y(n) + 4:.1f}" text-anchor="end">{n}</text>')
+        for i, d in enumerate(days):
+            x0 = left + i * slot + 2
+            label = f"{d[8:]}.{d[5:7]}"
+            if i % 5 == 4 or i == 0:
+                out.append(f'<text x="{x0 + (slot - 4) / 2:.1f}" y="{H - 7}" text-anchor="middle">{label}</text>')
+            for k, (name, colour, vals) in enumerate(series):
+                n = vals.get(d, 0)
+                h = max(0, y(0) - y(n))
+                x = x0 + k * (bar + 2)
+                out.append(f'<g><title>{label}: {n} {html_escape(name.lower())}</title>'
+                           f'<rect x="{x:.1f}" y="{top}" width="{bar:.1f}" height="{H - top - bottom}" fill="transparent"/>'
+                           + (f'<rect x="{x:.1f}" y="{y(n):.1f}" width="{bar:.1f}" height="{h:.1f}" rx="{min(3, bar / 2, h / 2):.1f}" fill="{colour}"/>' if n else "")
+                           + "</g>")
+        out.append("</svg>")
+        legend = "".join(f'<span><i style="background:{c}"></i>{html_escape(n)}</span>' for n, c, _ in series) if len(series) > 1 else ""
+        return f'<div class="chart">{"<div class=legend>" + legend + "</div>" if legend else ""}{"".join(out)}</div>'
+
+    chart_visitors = day_chart([("Посетители", "#8B7BFF", uniq_by_day)])
+    chart_did = day_chart([("Започнали", "#8B7BFF", {d: did(d, "started") for d in days}),
+                           ("Получили резултат", "#CF8A2A", {d: did(d, "done") for d in days})])
 
     html = f"""<!DOCTYPE html><html lang="bg"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -909,6 +955,12 @@ async def stats(request: Request, key: str = ""):
   .bar {{ position:relative; background:rgba(255,255,255,.05); border-radius:6px; height:22px; display:flex; align-items:center; }}
   .barfill {{ position:absolute; left:0; top:0; height:100%; background:linear-gradient(90deg,#5B4BE8,#7C6BFF); border-radius:6px; }}
   .bar span {{ position:relative; padding-left:8px; font-size:.8rem; font-weight:600; }}
+  .chart {{ background:#1A1726; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:14px 12px 8px; }}
+  .chart svg {{ display:block; width:100%; height:auto; }}
+  .chart text {{ fill:#9A96B0; font-size:11px; font-family:inherit; }}
+  .chart g:hover rect[fill="transparent"] {{ fill:rgba(255,255,255,.06); }}
+  .legend {{ display:flex; gap:16px; font-size:.8rem; color:#DEDCEA; margin:0 0 8px 34px; }}
+  .legend i {{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }}
   .scroll {{ overflow-x:auto; }}
   .scroll td:not(:first-child), .scroll th:not(:first-child) {{ text-align:right; }}
   .grid2 {{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }}
@@ -922,6 +974,11 @@ async def stats(request: Request, key: str = ""):
     <div class="card"><div class="n">{today_views}</div><div class="l">Днес посещения</div></div>
     <div class="card"><div class="n">{today_uniq}</div><div class="l">Днес уникални</div></div>
   </div>
+  <h2>👥 Посетители по дни (30 дни)</h2>
+  {chart_visitors}
+  <h2>▶️ Започнали и получили резултат по дни (посетители)</h2>
+  {chart_did}
+  <div class="sub" style="margin-top:6px">Разликата между двете колони е хората, които са започнали и не са стигнали до резултат. Числата по дни са и в таблицата най-долу.</div>
   <h2>🛠 Използване на функции</h2>
   <div class="cards">
     <div class="card"><div class="n">{feat['transcribe']}</div><div class="l">Транскрипции</div></div>
@@ -965,7 +1022,7 @@ async def stats(request: Request, key: str = ""):
     <div><h2>📍 Държава</h2><table><tbody>{rows(by_country,'country','n')}</tbody></table></div>
   </div>
   <h2>📅 Последни 30 дни</h2>
-  <table><thead><tr><th>Ден</th><th>Посещения</th><th>Уникални</th></tr></thead><tbody>{day_rows}</tbody></table>
+  <table><thead><tr><th>Ден</th><th>Посещения</th><th>Уникални</th><th>Започнали</th><th>С резултат</th></tr></thead><tbody>{day_rows}</tbody></table>
 </div></body></html>"""
     return html
 

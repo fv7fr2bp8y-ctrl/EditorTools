@@ -420,6 +420,17 @@
   .tools-opt { width: auto; min-width: 0; padding: 7px 28px 7px 10px; font-size: 13px; }
   .tools-status { font-size: 14px; color: var(--et-body); }
   .tools-status:empty { display: none; }
+  /* "Субтитри" on the site is for video: no audio formats, no microphone */
+  html[data-tool="subs"] .dz-chip:nth-child(n+4), html[data-tool="subs"] .mic-divider, html[data-tool="subs"] #mic-btn { display: none; }
+  /* The tool card picks a file the same way the transcript card does */
+  .pick-icon, .pick-sub { display: none; }
+  html[data-view] .tools-pick { flex-direction: column; gap: 6px; min-height: 0; padding: 26px 16px; }
+  html[data-view] .pick-icon { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 6px; border-radius: 13px;
+    background: var(--et-surface); border: 1px solid var(--et-border-strong); color: var(--et-accent); }
+  html[data-view] #tool-pick-label { font-size: 16px; font-weight: 700; color: var(--et-ink); }
+  html[data-view] .pick-sub { display: block; font-size: 13.5px; font-weight: 600; color: var(--et-accent); }
+  html[data-view] .tools-file.none { display: none; }
+  html[data-view] .vert-frame { width: 135px; height: 240px; }
   .tools-result #tool-dl { flex: 1 1 200px; justify-content: center; min-height: 48px; border-radius: 14px; font-size: 15px; }
   #tool-prog .prog-track { height: 8px; }
   #tool-free { font-size: 12.5px; }
@@ -523,6 +534,8 @@
     .coffee-btn { width: 40px; height: 40px; padding: 0; justify-content: center; flex-shrink: 0; }
     .brand-mark { width: 48px; height: 48px; border-radius: 13px; }
     .tool-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .tool-nav [data-view="vertical"] { order: -2; }
+    .tool-nav [data-view="subs"] { order: -1; }
     .tool-nav button { min-height: 66px; padding: 8px 3px; gap: 5px; font-size: 11.5px; border-radius: 12px; }
   }
   html.app-subs #tools-anchor, html.app-subs #free-tts-anchor,
@@ -912,7 +925,7 @@
     <div class="tools-hint" id="tool-hint"></div>
     <div class="tools-hint" id="tool-free"></div>
     <div class="tools-row">
-      <label class="toolbar-btn tools-pick"><input type="file" id="tool-file" accept="video/*,audio/*" hidden><span id="tool-pick-label">Избери файл</span></label>
+      <label class="toolbar-btn tools-pick"><input type="file" id="tool-file" accept="video/*,audio/*" hidden><span class="pick-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m8 7 4-4 4 4"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg></span><span id="tool-pick-label">Избери файл</span><span class="pick-sub" id="tool-pick-sub"></span></label>
       <span class="tools-file" id="tool-file-name">Няма избран файл</span>
     </div>
     <div class="tools-row">
@@ -1014,6 +1027,7 @@ function viewFromUrl() {
 let view = APP_MODE ? '' : viewFromUrl();
 function applyView() {
   if (view) document.documentElement.dataset.view = { text: 'text', subs: 'text', tts: 'tts' }[view] || 'tool';
+  if (view) document.documentElement.dataset.tool = view;
 }
 applyView();
 /* ---------- I18N ---------- */
@@ -2308,7 +2322,7 @@ function renderSegmentList() {
 
 function renderSrtList() {
   srtListEl.innerHTML = '';
-  segments.forEach((s, i) => {
+  subCues(segments).forEach((s, i) => {
     const block = document.createElement('div');
     block.className = 'srt-block';
     block.innerHTML = `
@@ -2327,7 +2341,38 @@ function fmtSRT(sec) {
   return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms).padStart(3,'0')}`;
 }
 function fmtCue(sec) { return activeTab === 'vtt' ? fmtSRT(sec).replace(',', '.') : fmtSRT(sec); }
+// A subtitle is at most two lines (about 84 characters). Longer segments are cut
+// at words, at a comma or full stop where one is near, and share the time by length.
+function subCues(segs, max = 84) {
+  const out = [];
+  segs.forEach(s => {
+    const text = s.text.trim();
+    if (text.length <= max) { out.push({ start: s.start, end: s.end, text }); return; }
+    const ws = text.split(/\s+/), target = text.length / Math.ceil(text.length / max);
+    const span = Math.max(0.01, s.end - s.start), total = ws.reduce((a, w) => a + w.length + 1, 0);
+    let part = [], len = 0, pos = 0, from = s.start;
+    ws.forEach((w, i) => {
+      part.push(w); len += w.length + 1; pos += w.length + 1;
+      const last = i === ws.length - 1, next = ws[i + 1];
+      if (last || len >= target || (len >= target * 0.7 && /[.,;:!?]$/.test(w)) || len + next.length > max) {
+        const end = last ? s.end : s.start + span * pos / total;
+        out.push({ start: from, end, text: part.join(' ') });
+        from = end; part = []; len = 0;
+      }
+    });
+    // No orphan at the end ("за видеото си."): the last two cues share their words more evenly.
+    const z = out[out.length - 1], y = out[out.length - 2];
+    if (y && y.start >= s.start && z.text.length < y.text.length / 2) {
+      const yw = y.text.split(' '), zw = z.text.split(' ');
+      while (yw.length > 1 && zw.join(' ').length + yw[yw.length - 1].length < yw.join(' ').length - yw[yw.length - 1].length) zw.unshift(yw.pop());
+      y.text = yw.join(' '); z.text = zw.join(' ');
+      y.end = z.start = y.start + (z.end - y.start) * y.text.length / (y.text.length + z.text.length);
+    }
+  });
+  return out;
+}
 function toVTT(segs) {
+  segs = subCues(segs);
   return 'WEBVTT\n\n' + segs.map((s, i) => `${i+1}\n${fmtSRT(s.start).replace(',', '.')} --> ${fmtSRT(s.end).replace(',', '.')}\n${s.text.trim()}\n`).join('\n');
 }
 function exportContent() {
@@ -2337,6 +2382,7 @@ function exportContent() {
   return { content: toSRT(segments), ext: 'srt' };
 }
 function toSRT(segs) {
+  segs = subCues(segs);
   return segs.map((s, i) => `${i+1}\n${fmtSRT(s.start)} --> ${fmtSRT(s.end)}\n${s.text.trim()}\n`).join('\n');
 }
 
@@ -2878,9 +2924,12 @@ function renderTools() {
   document.getElementById('clean-after-label').textContent = t('cleanAfter');
   document.getElementById('tool-file').accept = toolKind === 'vertical' ? 'video/*' : 'video/*,audio/*';
   document.getElementById('tool-hint').textContent = t({ mp3: 'toolHintMp3', compress: 'toolHintCompress', clean: 'toolHintClean', pauses: 'toolHintPauses', vertical: 'toolHintVertical' }[toolKind]);
-  document.getElementById('tool-pick-label').textContent = t('toolPick');
+  document.getElementById('tool-pick-label').textContent = APP_MODE ? t('toolPick') : tx(toolKind === 'vertical' || toolKind === 'compress' ? 'dropVideo' : 'drop');
+  document.getElementById('tool-pick-sub').textContent = `${t('dzOr')} ${t('dzChoose')}`;
+  document.getElementById('tool-file-name').classList.toggle('none', !toolFile);
   document.getElementById('tool-free').textContent = APP_MODE || (window.etPro && window.etPro.active && window.etPro.active()) ? '' : tx('free').replace('{n}', FREE_TOOLS_PER_DAY);
   document.getElementById('play-badge-top').textContent = tx('playTop');
+  document.querySelector('.coffee-label').textContent = document.querySelector('.coffee-btn').title = tx('coffee');
   document.getElementById('tool-file-name').textContent = toolFile ? `${toolFile.name} · ${fmtMB(toolFile.size)}` : t('toolNoFile');
   document.getElementById('tool-opt-label').textContent = t({ mp3: 'mp3Quality', compress: 'compressLevel', clean: 'cleanOpt', pauses: 'pausePace', vertical: 'vertFrame' }[toolKind]);
   const sel = document.getElementById('tool-opt'), keep = sel.dataset.kind === toolKind ? sel.value : null;
@@ -2943,17 +2992,17 @@ document.getElementById('tool-file').addEventListener('change', e => {
 });
 // Texts of the tool card that came later than the big tables above.
 const TOOL_X = {
-  bg: { playTop: 'Вземи го от', done: 'Готово', free: 'Безплатно: {n} файла на ден за тези инструменти, без регистрация.',
+  bg: { drop: 'Пусни файл тук', dropVideo: 'Пусни видео тук', playTop: 'Вземи го от', done: 'Готово', coffee: 'Почерпи ме кафе', free: 'Безплатно: по {n} файла на ден за всеки инструмент, без регистрация.',
         noAudio: 'Във файла няма звук.', noVideo: 'Във файла няма видео.', tooLong: 'Файлът е по-дълъг от 60 минути.', cantOpen: 'Файлът не се отваря. Опитай с MP4, MOV, MP3 или WAV.', expired: 'Качването прекъсна. Избери файла отново.' },
-  en: { playTop: 'Get it on', done: 'Done', free: 'Free: {n} files a day for these tools, no sign-up.',
+  en: { drop: 'Drop a file here', dropVideo: 'Drop a video here', playTop: 'Get it on', done: 'Done', coffee: 'Buy me a coffee', free: 'Free: {n} files a day for each tool, no sign-up.',
         noAudio: 'The file has no sound.', noVideo: 'The file has no video.', tooLong: 'The file is longer than 60 minutes.', cantOpen: 'The file cannot be opened. Try MP4, MOV, MP3 or WAV.', expired: 'The upload was interrupted. Choose the file again.' },
-  de: { playTop: 'Jetzt bei', done: 'Fertig', free: 'Kostenlos: {n} Dateien pro Tag für diese Werkzeuge, ohne Anmeldung.',
+  de: { drop: 'Datei hier ablegen', dropVideo: 'Video hier ablegen', playTop: 'Jetzt bei', done: 'Fertig', coffee: 'Spendier mir einen Kaffee', free: 'Kostenlos: {n} Dateien pro Tag für jedes Werkzeug, ohne Anmeldung.',
         noAudio: 'Die Datei hat keinen Ton.', noVideo: 'Die Datei enthält kein Video.', tooLong: 'Die Datei ist länger als 60 Minuten.', cantOpen: 'Die Datei lässt sich nicht öffnen. Versuch es mit MP4, MOV, MP3 oder WAV.', expired: 'Der Upload wurde unterbrochen. Wähle die Datei erneut.' },
-  fr: { playTop: 'Disponible sur', done: 'Terminé', free: 'Gratuit : {n} fichiers par jour pour ces outils, sans inscription.',
+  fr: { drop: 'Dépose un fichier ici', dropVideo: 'Dépose une vidéo ici', playTop: 'Disponible sur', done: 'Terminé', coffee: 'Offre-moi un café', free: 'Gratuit : {n} fichiers par jour pour chaque outil, sans inscription.',
         noAudio: 'Le fichier n\'a pas de son.', noVideo: 'Le fichier ne contient pas de vidéo.', tooLong: 'Le fichier dure plus de 60 minutes.', cantOpen: 'Le fichier ne s\'ouvre pas. Essaie MP4, MOV, MP3 ou WAV.', expired: 'L\'envoi a été interrompu. Choisis le fichier à nouveau.' },
-  es: { playTop: 'Disponible en', done: 'Listo', free: 'Gratis: {n} archivos al día para estas herramientas, sin registro.',
+  es: { drop: 'Suelta un archivo aquí', dropVideo: 'Suelta un vídeo aquí', playTop: 'Disponible en', done: 'Listo', coffee: 'Invítame a un café', free: 'Gratis: {n} archivos al día para cada herramienta, sin registro.',
         noAudio: 'El archivo no tiene sonido.', noVideo: 'El archivo no tiene vídeo.', tooLong: 'El archivo dura más de 60 minutos.', cantOpen: 'El archivo no se puede abrir. Prueba con MP4, MOV, MP3 o WAV.', expired: 'La subida se interrumpió. Elige el archivo otra vez.' },
-  pt: { playTop: 'Disponível no', done: 'Pronto', free: 'Grátis: {n} arquivos por dia nessas ferramentas, sem cadastro.',
+  pt: { drop: 'Solte um arquivo aqui', dropVideo: 'Solte um vídeo aqui', playTop: 'Disponível no', done: 'Pronto', coffee: 'Me paga um café', free: 'Grátis: {n} arquivos por dia em cada ferramenta, sem cadastro.',
         noAudio: 'O arquivo não tem som.', noVideo: 'O arquivo não tem vídeo.', tooLong: 'O arquivo tem mais de 60 minutos.', cantOpen: 'O arquivo não abre. Tente MP4, MOV, MP3 ou WAV.', expired: 'O envio foi interrompido. Escolha o arquivo de novo.' },
 };
 const tx = k => (TOOL_X[currentUiLang] || TOOL_X.en)[k];
